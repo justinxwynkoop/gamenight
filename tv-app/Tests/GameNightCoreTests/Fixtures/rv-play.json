@@ -1,0 +1,219 @@
+{
+  "room": {
+    "mode": "players",
+    "modeSetting": "auto",
+    "teamCount": 0,
+    "fixedTeams": 0,
+    "picksSides": false,
+    "individualsOnly": true,
+    "maxPlayers": 2,
+    "individualMax": 5,
+    "teamSize": 5,
+    "teams": [],
+    "units": [
+      {
+        "id": "p1",
+        "name": "Dad",
+        "color": "#ef4444",
+        "score": 0,
+        "connected": true,
+        "members": 1
+      },
+      {
+        "id": "p2",
+        "name": "Maya",
+        "color": "#f97316",
+        "score": 0,
+        "connected": true,
+        "members": 1
+      }
+    ],
+    "gameId": "reversi",
+    "inProgress": true,
+    "removeBlocked": "Players can only be removed before the game starts (end the game first)",
+    "settings": {
+      "sound": true,
+      "volume": 70,
+      "lateJoin": false,
+      "ping": 0
+    }
+  },
+  "game": {
+    "game": "reversi",
+    "scoreFormat": "none",
+    "lobbyTitle": "Reversi",
+    "phase": "playing",
+    "status": "playing",
+    "minPlayers": 2,
+    "maxPlayers": 2,
+    "hosted": false,
+    "size": 8,
+    "players": [
+      {
+        "id": "p1",
+        "name": "Dad",
+        "color": "#ef4444",
+        "disc": "black",
+        "seat": 0,
+        "connected": true,
+        "wins": 0,
+        "discs": 5
+      },
+      {
+        "id": "p2",
+        "name": "Maya",
+        "color": "#f97316",
+        "disc": "white",
+        "seat": 1,
+        "connected": true,
+        "wins": 0,
+        "discs": 2
+      }
+    ],
+    "board": [
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        0,
+        0,
+        0,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        1,
+        0,
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        0,
+        1,
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    ],
+    "turn": 1,
+    "firstMover": 0,
+    "legal": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        5,
+        3
+      ]
+    ],
+    "hover": {
+      "row": 1,
+      "col": 1,
+      "flips": [
+        [
+          2,
+          2
+        ]
+      ]
+    },
+    "last": {
+      "seat": 0,
+      "row": 2,
+      "col": 1,
+      "n": 3,
+      "flips": [
+        [
+          2,
+          2
+        ]
+      ]
+    },
+    "pass": null,
+    "moves": 3,
+    "games": 0,
+    "counts": [
+      5,
+      2
+    ],
+    "winner": null,
+    "draw": false,
+    "lineText": {
+      "text": "Maya’s move",
+      "next": "The disc is marked: place it!"
+    }
+  }
+}

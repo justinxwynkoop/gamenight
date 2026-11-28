@@ -33,6 +33,11 @@ const CARDS = {
     tags: [['👥', '2 players'], ['🔴', 'Four in a row']],
     blurb: 'Drop your discs and get four in a row. Pick a column on your phone; the board is on the TV.',
   },
+  reversi: {
+    title: 'Reversi', art: '/menu/reversi.webp', accent: '#2fa845',
+    tags: [['👥', '2 players'], ['⚫', 'Flip their discs']],
+    blurb: 'Trap their discs between yours and flip them. Pick a square on your phone; the board is on the TV.',
+  },
   guysvsgals: {
     title: 'Guys vs Gals', art: '/menu/guysvsgals.webp', accent: '#ff4fa3',
     tags: [['⚔️', 'Guys against Gals'], ['🏆', 'Tug of war or pawn race']],
