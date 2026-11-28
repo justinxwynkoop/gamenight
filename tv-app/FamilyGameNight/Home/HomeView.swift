@@ -244,6 +244,7 @@ struct GameHost: View {
         case .guysvsgals: JeopardyRootView(title: "Guys vs Gals", onExit: exit)
         case .connectfour: JeopardyRootView(title: "Connect Four", onExit: exit)
         case .reversi: JeopardyRootView(title: "Reversi", onExit: exit)
+        case .lastcard: JeopardyRootView(title: "Last Card", onExit: exit)
         }
     }
 }

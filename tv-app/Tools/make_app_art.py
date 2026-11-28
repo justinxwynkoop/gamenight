@@ -2,7 +2,7 @@
 screen tiles (Singo Night, Jeopardy, Family Feud, Spy Night, Pie Chase, Guys vs Gals).
 
 `python3 Tools/make_app_art.py <Assets.xcassets> spynight [menu.webp]` draws only the Spy Night tile (and the website's menu picture);
-`... piechase [menu.webp]` the same for Pie Chase, `... guysvsgals [menu.webp]` for Guys vs Gals and `... connectfour [menu.webp]` for Connect Four and `... reversi [menu.webp]` for Reversi.
+`... piechase [menu.webp]` the same for Pie Chase, `... guysvsgals [menu.webp]` for Guys vs Gals and `... connectfour [menu.webp]` for Connect Four `... reversi [menu.webp]` for Reversi and `... lastcard [menu.webp]` for Last Card.
 
 Usage: python3 Tools/make_app_art.py FamilyGameNight/Assets.xcassets
 
@@ -792,6 +792,83 @@ def reversi_tile(w, h):
     return img.convert("RGB")
 
 
+def lastcard_tile(w, h):
+    """Last Card: a fan of five cards (red 7, yellow skip, green +2, blue 9, wild) over a dark table, and the title."""
+    ss = 3
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (10, 14, 40, 255))
+    img.alpha_composite(radial(W, H, W * 0.5, H * 0.3, H * 0.9, (70, 110, 255), 0.45))
+    cw, ch = int(H * 0.32), int(H * 0.46)
+    symfont = ImageFont.truetype(os.path.join(APP_FONTS, "Unbounded-Black.ttf"), int(cw * 0.46))
+    smallfont = ImageFont.truetype(os.path.join(APP_FONTS, "Unbounded-Black.ttf"), int(cw * 0.16))
+
+    def card(col, sym, wild=False):
+        c = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+        d = ImageDraw.Draw(c)
+        d.rounded_rectangle([0, 0, cw - 1, ch - 1], radius=cw * 0.12, fill=(255, 255, 255, 255))
+        m = cw * 0.06
+        face = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+        fd = ImageDraw.Draw(face)
+        if wild:
+            for i, wc in enumerate(((229, 57, 53), (30, 136, 229), (67, 160, 71), (253, 216, 53))):
+                fd.pieslice([-cw * 0.4, ch / 2 - cw * 1.1, cw * 1.4, ch / 2 + cw * 1.1], i * 90 - 90, i * 90, fill=wc + (255,))
+        else:
+            fd.rectangle([0, 0, cw, ch], fill=col + (255,))
+        mask = Image.new("L", (cw, ch), 0)
+        ImageDraw.Draw(mask).rounded_rectangle([m, m, cw - m, ch - m], radius=cw * 0.09, fill=255)
+        c.paste(face, (0, 0), mask)
+        ov = Image.new("RGBA", (cw * 2, ch * 2), (0, 0, 0, 0))
+        od = ImageDraw.Draw(ov)
+        od.ellipse([cw * 0.28, ch * 0.62, cw * 1.72, ch * 1.38], fill=(255, 255, 255, 255) if not wild else (14, 19, 48, 255))
+        ov = ov.rotate(24, resample=Image.BICUBIC, center=(cw, ch)).crop((cw // 2, ch // 2, cw // 2 + cw, ch // 2 + ch))
+        ovm = Image.new("L", (cw, ch), 0)
+        ovm.paste(ov.split()[3], (0, 0))
+        clipped = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+        clipped.paste(ov, (0, 0), ImageChops.multiply(ovm, mask))
+        c.alpha_composite(clipped)
+        dd = ImageDraw.Draw(c)
+        fillc = (255, 255, 255, 255) if wild else col + (255,)
+        if sym == "skip":
+            rr = cw * 0.2
+            lw = max(4, int(cw * 0.07))
+            dd.ellipse([cw / 2 - rr, ch / 2 - rr, cw / 2 + rr, ch / 2 + rr], outline=fillc, width=lw)
+            dd.line([cw / 2 - rr * 0.7, ch / 2 + rr * 0.7, cw / 2 + rr * 0.7, ch / 2 - rr * 0.7], fill=fillc, width=lw)
+            dd.ellipse([cw * 0.14 - 6, ch * 0.07 + 2, cw * 0.14 + 22, ch * 0.07 + 30], outline=(255, 255, 255, 255), width=4)
+        else:
+            bb = dd.textbbox((0, 0), sym, font=symfont)
+            dd.text(((cw - (bb[2] - bb[0])) / 2 - bb[0], (ch - (bb[3] - bb[1])) / 2 - bb[1]), sym, font=symfont, fill=fillc)
+            sb = dd.textbbox((0, 0), sym, font=smallfont)
+            dd.text((cw * 0.14 - sb[0], ch * 0.07 - sb[1]), sym, font=smallfont, fill=(255, 255, 255, 255))
+        return c
+
+    from PIL import ImageChops
+    cards = [((229, 57, 53), "7", False), ((253, 216, 53), "skip", False), ((67, 160, 71), "+2", False), ((30, 136, 229), "9", False), ((0, 0, 0), "+4", True)]
+    angles = [-18, -9, 0, 9, 18]
+    import math
+    for i, ((col, sym, wild), ang) in enumerate(zip(cards, angles)):
+        c = card(col, sym, wild)
+        sh = Image.new("RGBA", (cw + 60, ch + 60), (0, 0, 0, 0))
+        sh.paste((0, 0, 0, 150), (30, 38), c.split()[3])
+        sh = sh.filter(ImageFilter.GaussianBlur(radius=H * 0.012))
+        sh.alpha_composite(c, (30, 30))
+        rot = sh.rotate(-ang, resample=Image.BICUBIC, expand=True)
+        cx = W * 0.5 + (i - 2) * cw * 0.74
+        cy = H * 0.38 + abs(i - 2) * H * 0.03
+        img.alpha_composite(rot, (int(cx - rot.width / 2), int(cy - rot.height / 2)))
+    img = img.resize((w, h), Image.LANCZOS)
+    shade = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ImageDraw.Draw(shade).rounded_rectangle([-w * 0.02, h * 0.7, w * 1.02, h * 1.02], radius=h * 0.1, fill=(6, 8, 28, 225))
+    img.alpha_composite(shade.filter(ImageFilter.GaussianBlur(radius=h * 0.04)))
+    front = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    title = ImageFont.truetype(os.path.join(APP_FONTS, "Unbounded-Black.ttf"), int(h * 0.125))
+    gradient_text(front, (w * 0.37, h * 0.82), "LAST", title, (255, 214, 214), (229, 57, 53), stroke=int(h * 0.008), stroke_fill=(50, 6, 6, 255), shadow=0.04, glow=(229, 57, 53, 120))
+    gradient_text(front, (w * 0.69, h * 0.82), "CARD", title, (255, 246, 176), (242, 162, 0), stroke=int(h * 0.008), stroke_fill=(60, 30, 0, 255), shadow=0.04, glow=(253, 216, 53, 140))
+    tag = ImageFont.truetype(os.path.join(APP_FONTS, "Outfit-ExtraBold.ttf"), int(h * 0.055))
+    gradient_text(front, (w / 2, h * 0.935), "2-10 PLAYERS \u00b7 SECRET HANDS", tag, (255, 236, 140), (255, 190, 50), shadow=0.06, spacing=h * 0.01)
+    img.alpha_composite(front)
+    return img.convert("RGB")
+
+
 # ---------- Writing the asset catalog ----------
 
 def save_stack(root, name, size, scales):
@@ -862,6 +939,12 @@ def main():
         save_tile(assets, "Tile-Reversi", reversi_tile)
         if len(sys.argv) > 3:
             reversi_tile(840, 504).save(sys.argv[3], quality=88)
+        return
+    if len(sys.argv) > 2 and sys.argv[2] == "lastcard":
+        # Only the Last Card tile (and its picture for the website's menu).
+        save_tile(assets, "Tile-LastCard", lastcard_tile)
+        if len(sys.argv) > 3:
+            lastcard_tile(840, 504).save(sys.argv[3], quality=88)
         return
     if len(sys.argv) > 2 and sys.argv[2] == "guysvsgals":
         # Only the Guys vs Gals tile (and its picture for the website's menu).

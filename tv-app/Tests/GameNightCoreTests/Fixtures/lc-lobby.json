@@ -1,0 +1,106 @@
+{
+  "room": {
+    "mode": "players",
+    "modeSetting": "auto",
+    "teamCount": 0,
+    "fixedTeams": 0,
+    "picksSides": false,
+    "individualsOnly": true,
+    "maxPlayers": 10,
+    "individualMax": 5,
+    "teamSize": 5,
+    "teams": [],
+    "units": [
+      {
+        "id": "p1",
+        "name": "Dad",
+        "color": "#ef4444",
+        "score": 0,
+        "connected": true,
+        "members": 1
+      },
+      {
+        "id": "p2",
+        "name": "Leo",
+        "color": "#f97316",
+        "score": 0,
+        "connected": true,
+        "members": 1
+      },
+      {
+        "id": "p3",
+        "name": "Maya",
+        "color": "#eab308",
+        "score": 0,
+        "connected": true,
+        "members": 1
+      }
+    ],
+    "gameId": "lastcard",
+    "inProgress": false,
+    "removeBlocked": null,
+    "settings": {
+      "sound": true,
+      "volume": 70,
+      "lateJoin": false,
+      "ping": 0
+    }
+  },
+  "game": {
+    "game": "lastcard",
+    "scoreFormat": "none",
+    "lobbyTitle": "Last Card",
+    "phase": "lobby",
+    "status": "lobby",
+    "minPlayers": 2,
+    "maxPlayers": 10,
+    "hosted": false,
+    "players": [
+      {
+        "id": "p1",
+        "name": "Dad",
+        "color": "#ef4444",
+        "connected": true,
+        "cards": 0,
+        "called": false,
+        "wins": 0,
+        "seat": 0
+      },
+      {
+        "id": "p2",
+        "name": "Leo",
+        "color": "#f97316",
+        "connected": true,
+        "cards": 0,
+        "called": false,
+        "wins": 0,
+        "seat": 1
+      },
+      {
+        "id": "p3",
+        "name": "Maya",
+        "color": "#eab308",
+        "connected": true,
+        "cards": 0,
+        "called": false,
+        "wins": 0,
+        "seat": 2
+      }
+    ],
+    "top": null,
+    "color": null,
+    "dir": 1,
+    "turn": null,
+    "drawCount": 0,
+    "discardCount": 0,
+    "catchable": null,
+    "last": null,
+    "moves": 0,
+    "games": 0,
+    "winner": null,
+    "lineText": {
+      "text": "Ready to play",
+      "next": "Anyone presses Start on their phone"
+    }
+  }
+}
