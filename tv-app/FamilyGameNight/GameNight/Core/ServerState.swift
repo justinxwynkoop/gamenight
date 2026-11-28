@@ -41,6 +41,8 @@ struct ServerState: Decodable, Equatable {
             game = .reversi(try container.decode(ReversiState.self, forKey: .game))
         case "lastcard":
             game = .lastCard(try container.decode(LastCardState.self, forKey: .game))
+        case "cardgolf":
+            game = .cardGolf(try container.decode(CardGolfState.self, forKey: .game))
         default:
             game = .unsupported(id: header.game)
         }
@@ -92,6 +94,7 @@ struct ServerState: Decodable, Equatable {
         case .connectFour(let state): return state.phase != "lobby"
         case .reversi(let state): return state.phase != "lobby"
         case .lastCard(let state): return state.phase != "lobby"
+        case .cardGolf(let state): return state.phase != "lobby"
         default: return false
         }
     }
@@ -108,6 +111,12 @@ struct ServerState: Decodable, Equatable {
         return nil
     }
 
+    /// The Card Golf state, when that is the active game.
+    var cardGolf: CardGolfState? {
+        if case .cardGolf(let state) = game { return state }
+        return nil
+    }
+
     /// The big title on the lobby screen: the question set's name, or a generic one.
     var lobbyTitle: String {
         switch game {
@@ -119,6 +128,7 @@ struct ServerState: Decodable, Equatable {
         case .connectFour(let state): return state.lobbyTitle
         case .reversi(let state): return state.lobbyTitle
         case .lastCard(let state): return state.lobbyTitle
+        case .cardGolf(let state): return state.lobbyTitle
         default: return "Game Night"
         }
     }
@@ -139,6 +149,7 @@ enum ActiveGame: Equatable {
     case connectFour(ConnectFourState)
     case reversi(ReversiState)
     case lastCard(LastCardState)
+    case cardGolf(CardGolfState)
     /// A game the server runs that this app has no screens for yet.
     case unsupported(id: String)
 }

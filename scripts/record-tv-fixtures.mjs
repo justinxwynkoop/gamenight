@@ -463,3 +463,35 @@ save('host-answering');
   for (let i = 0; i < 2000 && lg.phase === 'playing'; i++) turn();
   saveL('win');
 }
+
+// Card Golf: what the Apple TV reads at each step (cg-*.json): the lobby, a hole in progress with a card in hand, the
+// score card after the first hole, and the final score card after nine holes. Three players; every turn takes the deck
+// card and swaps it into the first face-down card.
+{
+  const groom = new Room({ games: GAMES, now: () => 1000, random: () => 0.41 });
+  groom.chooseGame('cardgolf');
+  const gps = ['Dad', 'Leo', 'Maya'].map((name) => { const p = groom.join({ name }); groom.setConnected(p.id, true); return p; });
+  const gg = groom.game;
+  const saveG = (name) => { writeFileSync(path.join(out, `cg-${name}.json`), JSON.stringify(groom.publicView(), null, 2)); console.log('recorded cg', name); };
+  const flips = () => { for (const p of gps) { groom.playerMessage(p.id, { t: 'flip', slot: 0 }); groom.playerMessage(p.id, { t: 'flip', slot: 1 }); } };
+  const turn = () => {
+    const p = gps[gg.turn];
+    groom.playerMessage(p.id, { t: 'take', from: 'deck' });
+    const slot = gg.grids[p.id].findIndex((s) => !s.up);
+    groom.playerMessage(p.id, { t: 'swap', slot: slot >= 0 ? slot : 0 });
+  };
+  saveG('lobby');
+  groom.playerMessage(gps[2].id, { t: 'start' });
+  flips();
+  for (let i = 0; i < 4; i++) turn();
+  groom.playerMessage(gps[gg.turn].id, { t: 'take', from: 'deck' });
+  saveG('play');
+  groom.playerMessage(gps[gg.turn].id, { t: 'swap', slot: gg.grids[gps[gg.turn].id].findIndex((s) => !s.up) });
+  for (let hole = 1; hole <= 9; hole++) {
+    while (gg.phase === 'playing') turn();
+    if (hole === 1) saveG('holeover');
+    groom.playerMessage(gps[0].id, { t: 'next-hole' });
+    if (hole < 9) flips();
+  }
+  saveG('win');
+}

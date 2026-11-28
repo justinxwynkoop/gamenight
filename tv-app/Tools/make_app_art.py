@@ -2,7 +2,7 @@
 screen tiles (Singo Night, Jeopardy, Family Feud, Spy Night, Pie Chase, Guys vs Gals).
 
 `python3 Tools/make_app_art.py <Assets.xcassets> spynight [menu.webp]` draws only the Spy Night tile (and the website's menu picture);
-`... piechase [menu.webp]` the same for Pie Chase, `... guysvsgals [menu.webp]` for Guys vs Gals and `... connectfour [menu.webp]` for Connect Four `... reversi [menu.webp]` for Reversi and `... lastcard [menu.webp]` for Last Card.
+`... piechase [menu.webp]` the same for Pie Chase, `... guysvsgals [menu.webp]` for Guys vs Gals and `... connectfour [menu.webp]` for Connect Four `... reversi [menu.webp]` for Reversi `... lastcard [menu.webp]` for Last Card and `... cardgolf [menu.webp]` for Card Golf.
 
 Usage: python3 Tools/make_app_art.py FamilyGameNight/Assets.xcassets
 
@@ -869,6 +869,70 @@ def lastcard_tile(w, h):
     return img.convert("RGB")
 
 
+def cardgolf_tile(w, h):
+    """Card Golf: a green fairway with two rows of three cards (some face down, a matched column), a flag, and the title."""
+    ss = 3
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (5, 28, 20, 255))
+    img.alpha_composite(radial(W, H, W * 0.5, H * 0.35, H * 0.95, (50, 200, 110), 0.55))
+    d = ImageDraw.Draw(img)
+    # Rolling fairway bands along the bottom of the picture area.
+    for i, (y, col) in enumerate(((0.62, (28, 120, 70, 255)), (0.70, (22, 100, 58, 255)))):
+        d.ellipse([-W * 0.2, H * y, W * 1.2, H * (y + 0.6)], fill=col)
+    cw, ch = int(H * 0.19), int(H * 0.265)
+    gap = int(cw * 0.16)
+    font = ImageFont.truetype(os.path.join(APP_FONTS, "Unbounded-Black.ttf"), int(cw * 0.5))
+    tones = {"low": (25, 181, 165), "a": (63, 163, 77), "b": (201, 151, 0), "c": (224, 70, 58)}
+
+    def tone(v):
+        return tones["low"] if v <= 0 else tones["a"] if v <= 4 else tones["b"] if v <= 8 else tones["c"]
+
+    layout = [[7, None, 3], [7, 11, None]]    # None = face down; the two 7s in column 0 are a match
+    gw = 3 * cw + 2 * gap
+    gx, gy = (W - gw) / 2 + W * 0.04, H * 0.09
+    for r in range(2):
+        for c in range(3):
+            x = gx + c * (cw + gap)
+            y = gy + r * (ch + gap)
+            v = layout[r][c]
+            sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            ImageDraw.Draw(sh).rounded_rectangle([x + 6, y + 14, x + cw + 6, y + ch + 14], radius=cw * 0.12, fill=(0, 0, 0, 140))
+            img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(radius=H * 0.01)))
+            d = ImageDraw.Draw(img)
+            if v is None:
+                d.rounded_rectangle([x, y, x + cw, y + ch], radius=cw * 0.12, fill=(31, 122, 84, 255), outline=(255, 255, 255, 255), width=max(4, int(cw * 0.05)))
+                for k in range(-ch, cw + ch, int(cw * 0.22)):
+                    d.line([x + max(0, k), y + max(0, -k), x + min(cw, k + ch), y + min(ch, ch - k + ch)], fill=(26, 106, 72, 255), width=3)
+                d.rounded_rectangle([x, y, x + cw, y + ch], radius=cw * 0.12, outline=(255, 255, 255, 255), width=max(4, int(cw * 0.05)))
+            else:
+                glow = (r == 0 and c == 0) or (r == 1 and c == 0)
+                if glow:
+                    d.rounded_rectangle([x - 8, y - 8, x + cw + 8, y + ch + 8], radius=cw * 0.14, outline=(255, 255, 255, 255), width=8)
+                d.rounded_rectangle([x, y, x + cw, y + ch], radius=cw * 0.12, fill=(255, 255, 255, 255))
+                d.rounded_rectangle([x + cw * 0.07, y + cw * 0.07, x + cw * 0.93, y + ch - cw * 0.07], radius=cw * 0.09, outline=tone(v) + (220,), width=max(3, int(cw * 0.05)))
+                t = str(v)
+                bb = d.textbbox((0, 0), t, font=font)
+                d.text((x + (cw - (bb[2] - bb[0])) / 2 - bb[0], y + (ch - (bb[3] - bb[1])) / 2 - bb[1]), t, font=font, fill=tone(v) + (255,))
+    # The flag: a pole in the left of the picture, with a red pennant.
+    fx, fy0, fy1 = W * 0.17, H * 0.2, H * 0.62
+    d = ImageDraw.Draw(img)
+    d.line([fx, fy0, fx, fy1], fill=(240, 240, 240, 255), width=int(H * 0.012))
+    d.polygon([(fx, fy0), (fx + H * 0.13, fy0 + H * 0.05), (fx, fy0 + H * 0.1)], fill=(224, 70, 58, 255))
+    d.ellipse([fx - H * 0.05, fy1 - H * 0.012, fx + H * 0.05, fy1 + H * 0.025], fill=(0, 0, 0, 120))
+    img = img.resize((w, h), Image.LANCZOS)
+    shade = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ImageDraw.Draw(shade).rounded_rectangle([-w * 0.02, h * 0.72, w * 1.02, h * 1.02], radius=h * 0.1, fill=(3, 16, 12, 225))
+    img.alpha_composite(shade.filter(ImageFilter.GaussianBlur(radius=h * 0.04)))
+    front = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    title = ImageFont.truetype(os.path.join(APP_FONTS, "Unbounded-Black.ttf"), int(h * 0.125))
+    gradient_text(front, (w * 0.37, h * 0.82), "CARD", title, (230, 255, 240), (90, 200, 140), stroke=int(h * 0.008), stroke_fill=(2, 36, 20, 255), shadow=0.04, glow=(80, 220, 140, 120))
+    gradient_text(front, (w * 0.72, h * 0.82), "GOLF", title, (255, 246, 176), (242, 162, 0), stroke=int(h * 0.008), stroke_fill=(60, 30, 0, 255), shadow=0.04, glow=(250, 204, 21, 140))
+    tag = ImageFont.truetype(os.path.join(APP_FONTS, "Outfit-ExtraBold.ttf"), int(h * 0.055))
+    gradient_text(front, (w / 2, h * 0.935), "2-6 PLAYERS \u00b7 NINE HOLES", tag, (255, 236, 140), (255, 190, 50), shadow=0.06, spacing=h * 0.01)
+    img.alpha_composite(front)
+    return img.convert("RGB")
+
+
 # ---------- Writing the asset catalog ----------
 
 def save_stack(root, name, size, scales):
@@ -945,6 +1009,12 @@ def main():
         save_tile(assets, "Tile-LastCard", lastcard_tile)
         if len(sys.argv) > 3:
             lastcard_tile(840, 504).save(sys.argv[3], quality=88)
+        return
+    if len(sys.argv) > 2 and sys.argv[2] == "cardgolf":
+        # Only the Card Golf tile (and its picture for the website's menu).
+        save_tile(assets, "Tile-CardGolf", cardgolf_tile)
+        if len(sys.argv) > 3:
+            cardgolf_tile(840, 504).save(sys.argv[3], quality=88)
         return
     if len(sys.argv) > 2 and sys.argv[2] == "guysvsgals":
         # Only the Guys vs Gals tile (and its picture for the website's menu).

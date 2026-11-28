@@ -438,6 +438,32 @@ again** (the next player goes first) or **End game** (two taps) to go back to th
 dropped off, anyone else can press **skip their turn**: the absent player draws a card and loses the turn. Nobody can be
 removed from the room while a game is under way. The TV only ever shows how many cards each player holds.
 
+## Card Golf
+
+A golf card game for **2 to 6 players** over **nine holes**, each on their own phone with the table on the TV. No host
+needed. (An original golf-style card game: "Play Nine" is a product name.) The lowest total score after nine holes wins.
+
+**Starting.** Everyone joins with the room code. Anyone taps **Start game** once at least two are in. Each player has six
+cards in two rows of three, all face down, and turns two of them over to start (everyone at once, any two).
+
+**A turn.** Take the top card of the **deck** or the top card of the **discard pile** (tap it on your phone).
+- A card from the **discard pile** has to be swapped in: tap one of your six cards, which goes on the discard pile, and
+  the new card takes its place face up.
+- A card from the **deck** can be swapped the same way, or you can **throw it away and flip a card**: the card goes on
+  the discard pile and you turn one of your face-down cards over instead.
+
+**Scoring.** Cards are worth their number (0 to 12), and the four **Hole-in-One** cards are worth **-5**. **Two cards of
+the same number in a column (one above the other) score nothing**, both of them. Each hole's score is the six cards added
+up that way. The TV and your phone show what each player is *showing* so far (their face-up cards).
+
+**Ending a hole.** When a player turns their last card face up, everyone else gets **one more turn**, then every card is
+turned over and the hole is scored. Anyone presses **Next hole** on their phone; the next player starts each hole.
+
+**Winning.** After nine holes the lowest total wins (a tie is shared). Anyone can press **Play again** (the scores start
+again) or **End game** (two taps) to go back to the lobby. If the player to move has dropped off, anyone else can press
+**skip them**: a card is turned over for them and the turn moves on. Nobody can be removed from the room while a game is
+under way.
+
 ## Players and teams
 
 - **Jeopardy** is always individuals, up to ten players.

@@ -168,7 +168,8 @@ try {
   const towardHq = (ids, texts) => ids[texts.findIndex((x) => /win the wedge/.test(x))] ?? ids[0];
   for (let n = 0; n < 40 && !wedgeSeen; n++) await turn(towardHq);
   if (!wedgeSeen) fail('nobody won a wedge in 40 rolls');
-  if ((await wedgesOf(champion)) < 1) fail('the first player has no wedge on their phone');
+  // The phone can lag the TV by a moment: wait for the wedge to show up there (it must, or this times out and fails).
+  await until(async () => (await wedgesOf(champion)) >= 1, 'the first player to have a wedge on their phone');
 
   // The TV page is reloaded mid-game: it picks up where it was. While it is down, the first player is given the other
   // wedges in the saved game (playing out every one would take minutes), so the end game can be played for real.

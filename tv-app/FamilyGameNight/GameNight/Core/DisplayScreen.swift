@@ -18,6 +18,7 @@ enum DisplayScreen: Equatable {
     case connectFour
     case reversi
     case lastCard
+    case cardGolf
     case unsupported(id: String)
 
     static func screen(for state: ServerState) -> DisplayScreen {
@@ -40,6 +41,8 @@ enum DisplayScreen: Equatable {
             return reversiScreen(for: game, inProgress: state.room.inProgress)   // GameNight/Core/ReversiState.swift
         case .lastCard(let game):
             return lastCardScreen(for: game, inProgress: state.room.inProgress)   // GameNight/Core/LastCardState.swift
+        case .cardGolf(let game):
+            return cardGolfScreen(for: game, inProgress: state.room.inProgress)   // GameNight/Core/CardGolfState.swift
         case .jeopardy(let game):
             switch game.phase {
             case .lobby: return .lobby

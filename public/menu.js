@@ -43,6 +43,11 @@ const CARDS = {
     tags: [['👥', '2–10 players'], ['🃏', 'Secret hands']],
     blurb: 'Match the top card by colour or number and be first out. Your hand is on your phone; the table is on the TV.',
   },
+  cardgolf: {
+    title: 'Card Golf', art: '/menu/cardgolf.webp', accent: '#3fa34d',
+    tags: [['👥', '2–6 players'], ['⛳', 'Nine holes']],
+    blurb: 'Nine holes of golf with cards: swap, match columns, keep your score low. Play on your phone; the table is on the TV.',
+  },
   guysvsgals: {
     title: 'Guys vs Gals', art: '/menu/guysvsgals.webp', accent: '#ff4fa3',
     tags: [['⚔️', 'Guys against Gals'], ['🏆', 'Tug of war or pawn race']],

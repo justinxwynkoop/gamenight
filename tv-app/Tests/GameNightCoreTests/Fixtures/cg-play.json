@@ -1,0 +1,197 @@
+{
+  "room": {
+    "mode": "players",
+    "modeSetting": "auto",
+    "teamCount": 0,
+    "fixedTeams": 0,
+    "picksSides": false,
+    "individualsOnly": true,
+    "maxPlayers": 6,
+    "individualMax": 5,
+    "teamSize": 5,
+    "teams": [],
+    "units": [
+      {
+        "id": "p1",
+        "name": "Dad",
+        "color": "#ef4444",
+        "score": 0,
+        "connected": true,
+        "members": 1
+      },
+      {
+        "id": "p2",
+        "name": "Leo",
+        "color": "#f97316",
+        "score": 0,
+        "connected": true,
+        "members": 1
+      },
+      {
+        "id": "p3",
+        "name": "Maya",
+        "color": "#eab308",
+        "score": 0,
+        "connected": true,
+        "members": 1
+      }
+    ],
+    "gameId": "cardgolf",
+    "inProgress": true,
+    "removeBlocked": "Players can only be removed before the game starts (end the game first)",
+    "settings": {
+      "sound": true,
+      "volume": 70,
+      "lateJoin": false,
+      "ping": 0
+    }
+  },
+  "game": {
+    "game": "cardgolf",
+    "scoreFormat": "none",
+    "lobbyTitle": "Card Golf",
+    "phase": "playing",
+    "status": "playing",
+    "minPlayers": 2,
+    "maxPlayers": 6,
+    "hosted": false,
+    "holes": 9,
+    "hole": 1,
+    "opened": true,
+    "players": [
+      {
+        "id": "p1",
+        "seat": 0,
+        "name": "Dad",
+        "color": "#ef4444",
+        "connected": true,
+        "wins": 0,
+        "grid": [
+          {
+            "up": true,
+            "value": 5
+          },
+          {
+            "up": true,
+            "value": 5
+          },
+          {
+            "up": true,
+            "value": 11
+          },
+          {
+            "up": true,
+            "value": 10
+          },
+          {
+            "up": false,
+            "value": null
+          },
+          {
+            "up": false,
+            "value": null
+          }
+        ],
+        "flipped": 4,
+        "visible": 31,
+        "scores": [],
+        "total": 0
+      },
+      {
+        "id": "p2",
+        "seat": 1,
+        "name": "Leo",
+        "color": "#f97316",
+        "connected": true,
+        "wins": 0,
+        "grid": [
+          {
+            "up": true,
+            "value": 5
+          },
+          {
+            "up": true,
+            "value": 12
+          },
+          {
+            "up": true,
+            "value": 11
+          },
+          {
+            "up": false,
+            "value": null
+          },
+          {
+            "up": false,
+            "value": null
+          },
+          {
+            "up": false,
+            "value": null
+          }
+        ],
+        "flipped": 3,
+        "visible": 28,
+        "scores": [],
+        "total": 0
+      },
+      {
+        "id": "p3",
+        "seat": 2,
+        "name": "Maya",
+        "color": "#eab308",
+        "connected": true,
+        "wins": 0,
+        "grid": [
+          {
+            "up": true,
+            "value": 12
+          },
+          {
+            "up": true,
+            "value": 4
+          },
+          {
+            "up": true,
+            "value": 4
+          },
+          {
+            "up": false,
+            "value": null
+          },
+          {
+            "up": false,
+            "value": null
+          },
+          {
+            "up": false,
+            "value": null
+          }
+        ],
+        "flipped": 3,
+        "visible": 20,
+        "scores": [],
+        "total": 0
+      }
+    ],
+    "turn": 1,
+    "discardTop": -5,
+    "drawCount": 84,
+    "held": {
+      "value": 4,
+      "from": "deck"
+    },
+    "finisher": null,
+    "last": {
+      "n": 4,
+      "text": "Leo took a card from the deck"
+    },
+    "moves": 4,
+    "games": 0,
+    "winners": [],
+    "lineText": {
+      "text": "Leo’s turn",
+      "next": "Leo took a card from the deck"
+    }
+  }
+}
