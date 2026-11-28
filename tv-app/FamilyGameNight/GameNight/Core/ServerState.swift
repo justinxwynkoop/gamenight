@@ -39,6 +39,8 @@ struct ServerState: Decodable, Equatable {
             game = .connectFour(try container.decode(ConnectFourState.self, forKey: .game))
         case "reversi":
             game = .reversi(try container.decode(ReversiState.self, forKey: .game))
+        case "lastcard":
+            game = .lastCard(try container.decode(LastCardState.self, forKey: .game))
         default:
             game = .unsupported(id: header.game)
         }
@@ -89,6 +91,7 @@ struct ServerState: Decodable, Equatable {
         case .guysVsGals(let state): return state.phase != .lobby
         case .connectFour(let state): return state.phase != "lobby"
         case .reversi(let state): return state.phase != "lobby"
+        case .lastCard(let state): return state.phase != "lobby"
         default: return false
         }
     }
@@ -96,6 +99,12 @@ struct ServerState: Decodable, Equatable {
     /// The Reversi state, when that is the active game.
     var reversi: ReversiState? {
         if case .reversi(let state) = game { return state }
+        return nil
+    }
+
+    /// The Last Card state, when that is the active game.
+    var lastCard: LastCardState? {
+        if case .lastCard(let state) = game { return state }
         return nil
     }
 
@@ -109,6 +118,7 @@ struct ServerState: Decodable, Equatable {
         case .guysVsGals(let state): return state.lobbyTitle
         case .connectFour(let state): return state.lobbyTitle
         case .reversi(let state): return state.lobbyTitle
+        case .lastCard(let state): return state.lobbyTitle
         default: return "Game Night"
         }
     }
@@ -128,6 +138,7 @@ enum ActiveGame: Equatable {
     case guysVsGals(GuysVsGalsState)
     case connectFour(ConnectFourState)
     case reversi(ReversiState)
+    case lastCard(LastCardState)
     /// A game the server runs that this app has no screens for yet.
     case unsupported(id: String)
 }

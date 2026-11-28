@@ -13,6 +13,7 @@ enum FamilyGame: String, CaseIterable, Identifiable {
     case guysvsgals
     case connectfour
     case reversi
+    case lastcard
 
     var id: String { rawValue }
 
@@ -94,6 +95,7 @@ enum FamilyGame: String, CaseIterable, Identifiable {
         case .guysvsgals: return "Guys vs Gals"
         case .connectfour: return "Connect Four"
         case .reversi: return "Reversi"
+        case .lastcard: return "Last Card"
         }
     }
 
@@ -108,6 +110,7 @@ enum FamilyGame: String, CaseIterable, Identifiable {
         case .guysvsgals: return "The Guys answer about gal stuff, the Gals about guy stuff. Pull the trophy to your side, or race your pawns across."
         case .connectfour: return "Drop your discs and get four in a row. Pick a column on your phone; the board is on the TV."
         case .reversi: return "Trap their discs between yours and flip them. Pick a square on your phone; the board is on the TV."
+        case .lastcard: return "Match the top card by colour or number and be first out. Your hand is on your phone; the table is on the TV."
         }
     }
 
@@ -138,6 +141,9 @@ enum FamilyGame: String, CaseIterable, Identifiable {
         case .reversi:
             return GameFacts(players: "2 players", host: .notNeeded, devices: .each,
                              devicesNote: "Each player picks their square on their own phone")
+        case .lastcard:
+            return GameFacts(players: "2–10 players", host: .notNeeded, devices: .each,
+                             devicesNote: "Everyone holds their hand on their own phone")
         }
     }
 
@@ -152,6 +158,7 @@ enum FamilyGame: String, CaseIterable, Identifiable {
         case .guysvsgals: return "Tile-GuysVsGals"
         case .connectfour: return "Tile-ConnectFour"
         case .reversi: return "Tile-Reversi"
+        case .lastcard: return "Tile-LastCard"
         }
     }
 
@@ -166,6 +173,7 @@ enum FamilyGame: String, CaseIterable, Identifiable {
         case .guysvsgals: return Color(red: 1.0, green: 0.31, blue: 0.64)
         case .connectfour: return Color(red: 0.98, green: 0.80, blue: 0.08)
         case .reversi: return Color(red: 0.18, green: 0.66, blue: 0.27)
+        case .lastcard: return Color(red: 0.90, green: 0.22, blue: 0.21)
         }
     }
 }

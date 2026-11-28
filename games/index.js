@@ -9,5 +9,6 @@ import piechase from './piechase/index.js';
 import guysvsgals from './guysvsgals/index.js';
 import connectfour from './connectfour/index.js';
 import reversi from './reversi/index.js';
+import lastcard from './lastcard/index.js';
 
-export const GAMES = Object.fromEntries([jeopardy, feud, singo, spynight, piechase, guysvsgals, connectfour, reversi].map((g) => [g.id, g]));
+export const GAMES = Object.fromEntries([jeopardy, feud, singo, spynight, piechase, guysvsgals, connectfour, reversi, lastcard].map((g) => [g.id, g]));

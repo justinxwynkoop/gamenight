@@ -38,6 +38,11 @@ const CARDS = {
     tags: [['👥', '2 players'], ['⚫', 'Flip their discs']],
     blurb: 'Trap their discs between yours and flip them. Pick a square on your phone; the board is on the TV.',
   },
+  lastcard: {
+    title: 'Last Card', art: '/menu/lastcard.webp', accent: '#e53935',
+    tags: [['👥', '2–10 players'], ['🃏', 'Secret hands']],
+    blurb: 'Match the top card by colour or number and be first out. Your hand is on your phone; the table is on the TV.',
+  },
   guysvsgals: {
     title: 'Guys vs Gals', art: '/menu/guysvsgals.webp', accent: '#ff4fa3',
     tags: [['⚔️', 'Guys against Gals'], ['🏆', 'Tug of war or pawn race']],

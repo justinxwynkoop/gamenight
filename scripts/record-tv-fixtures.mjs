@@ -437,3 +437,29 @@ save('host-answering');
   while (rg.phase === 'playing') { const [row, col] = first(); rroom.playerMessage(mover().id, { t: 'place', row, col }); }
   saveR('win');
 }
+
+// Last Card: what the Apple TV reads at each step (lc-*.json): the lobby, a game after a few turns, and a finished game.
+// Three players always play their first playable card (a Wild picks red), and draw when they cannot.
+{
+  const lroom = new Room({ games: GAMES, now: () => 1000, random: () => 0.37 });
+  lroom.chooseGame('lastcard');
+  const names = ['Dad', 'Leo', 'Maya'];
+  const lps = names.map((name) => { const p = lroom.join({ name }); lroom.setConnected(p.id, true); return p; });
+  const lg = lroom.game;
+  const saveL = (name) => { writeFileSync(path.join(out, `lc-${name}.json`), JSON.stringify(lroom.publicView(), null, 2)); console.log('recorded lc', name); };
+  const turn = () => {
+    const p = lps[lg.turn];
+    const me = lroom.playerView(p.id).game.me;
+    if (me.playable.length) {
+      const card = me.hand.find((c) => c.id === me.playable[0]);
+      lroom.playerMessage(p.id, { t: 'play', card: card.id, color: 'red' });
+    } else if (me.canPass) lroom.playerMessage(p.id, { t: 'pass' });
+    else lroom.playerMessage(p.id, { t: 'draw' });
+  };
+  saveL('lobby');
+  lroom.playerMessage(lps[2].id, { t: 'start' });
+  for (let i = 0; i < 4; i++) turn();
+  saveL('play');
+  for (let i = 0; i < 2000 && lg.phase === 'playing'; i++) turn();
+  saveL('win');
+}

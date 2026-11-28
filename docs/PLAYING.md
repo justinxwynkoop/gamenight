@@ -413,6 +413,31 @@ player can press **Play again** (the other colour goes first) or **End game** (t
 also clears the win counts. A host page, if there is one, can start, end and play again too. Nobody can be removed from
 the room while a game is under way.
 
+## Last Card
+
+A card game for **2 to 10 players**, each with a secret hand on their own phone and the table on the TV. No host
+needed. (It is the classic family "Uno"-style game, under an original name: Uno is a trademark.)
+
+**Starting.** Everyone joins with the room code. Anyone taps **Start game** once at least two are in. Everyone is dealt
+seven cards and the first card turned up is always a number card.
+
+**A turn.** Play a card that matches the top card by **colour** or by **number/symbol**, or **draw** one. If the card
+you draw can be played you may play it (and only it) or keep it and pass. On your phone the cards you can play are
+bright: tap one, then press **Play** (a Wild asks for a colour).
+
+**The special cards.** **Skip** loses the next player's turn; **Reverse** turns the order around (with two players it
+acts like Skip); **Draw Two** makes the next player draw two and lose their turn; **Wild** lets you pick the colour;
+**Wild Draw Four** picks the colour and the next player draws four and loses their turn, but it can only be played when
+you hold no card of the current colour (the game checks, so there is no bluffing to argue about).
+
+**Last card!** When you are down to one or two cards, press **Last card!** on your phone. If you are down to one card and
+have not called, anyone can press **Catch** before the next player moves, and you draw two.
+
+**Winning.** The first player out of cards wins; wins are counted until the game is ended. Anyone can press **Play
+again** (the next player goes first) or **End game** (two taps) to go back to the lobby. If the player to move has
+dropped off, anyone else can press **skip their turn**: the absent player draws a card and loses the turn. Nobody can be
+removed from the room while a game is under way. The TV only ever shows how many cards each player holds.
+
 ## Players and teams
 
 - **Jeopardy** is always individuals, up to ten players.

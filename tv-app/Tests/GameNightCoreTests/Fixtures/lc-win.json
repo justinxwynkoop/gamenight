@@ -1,0 +1,113 @@
+{
+  "room": {
+    "mode": "players",
+    "modeSetting": "auto",
+    "teamCount": 0,
+    "fixedTeams": 0,
+    "picksSides": false,
+    "individualsOnly": true,
+    "maxPlayers": 10,
+    "individualMax": 5,
+    "teamSize": 5,
+    "teams": [],
+    "units": [
+      {
+        "id": "p1",
+        "name": "Dad",
+        "color": "#ef4444",
+        "score": 0,
+        "connected": true,
+        "members": 1
+      },
+      {
+        "id": "p2",
+        "name": "Leo",
+        "color": "#f97316",
+        "score": 0,
+        "connected": true,
+        "members": 1
+      },
+      {
+        "id": "p3",
+        "name": "Maya",
+        "color": "#eab308",
+        "score": 0,
+        "connected": true,
+        "members": 1
+      }
+    ],
+    "gameId": "lastcard",
+    "inProgress": true,
+    "removeBlocked": "Players can only be removed before the game starts (end the game first)",
+    "settings": {
+      "sound": true,
+      "volume": 70,
+      "lateJoin": false,
+      "ping": 0
+    }
+  },
+  "game": {
+    "game": "lastcard",
+    "scoreFormat": "none",
+    "lobbyTitle": "Last Card",
+    "phase": "over",
+    "status": "over",
+    "minPlayers": 2,
+    "maxPlayers": 10,
+    "hosted": false,
+    "players": [
+      {
+        "id": "p1",
+        "name": "Dad",
+        "color": "#ef4444",
+        "connected": true,
+        "cards": 3,
+        "called": false,
+        "wins": 0,
+        "seat": 0
+      },
+      {
+        "id": "p2",
+        "name": "Leo",
+        "color": "#f97316",
+        "connected": true,
+        "cards": 5,
+        "called": false,
+        "wins": 0,
+        "seat": 1
+      },
+      {
+        "id": "p3",
+        "name": "Maya",
+        "color": "#eab308",
+        "connected": true,
+        "cards": 0,
+        "called": false,
+        "wins": 1,
+        "seat": 2
+      }
+    ],
+    "top": {
+      "id": 88,
+      "color": "blue",
+      "kind": "7"
+    },
+    "color": "blue",
+    "dir": 1,
+    "turn": null,
+    "drawCount": 43,
+    "discardCount": 57,
+    "catchable": null,
+    "last": {
+      "n": 77,
+      "text": "Maya is out of cards"
+    },
+    "moves": 77,
+    "games": 1,
+    "winner": "p3",
+    "lineText": {
+      "text": "Maya wins!",
+      "next": "First out of cards"
+    }
+  }
+}

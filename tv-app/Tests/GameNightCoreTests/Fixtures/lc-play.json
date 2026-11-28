@@ -1,0 +1,113 @@
+{
+  "room": {
+    "mode": "players",
+    "modeSetting": "auto",
+    "teamCount": 0,
+    "fixedTeams": 0,
+    "picksSides": false,
+    "individualsOnly": true,
+    "maxPlayers": 10,
+    "individualMax": 5,
+    "teamSize": 5,
+    "teams": [],
+    "units": [
+      {
+        "id": "p1",
+        "name": "Dad",
+        "color": "#ef4444",
+        "score": 0,
+        "connected": true,
+        "members": 1
+      },
+      {
+        "id": "p2",
+        "name": "Leo",
+        "color": "#f97316",
+        "score": 0,
+        "connected": true,
+        "members": 1
+      },
+      {
+        "id": "p3",
+        "name": "Maya",
+        "color": "#eab308",
+        "score": 0,
+        "connected": true,
+        "members": 1
+      }
+    ],
+    "gameId": "lastcard",
+    "inProgress": true,
+    "removeBlocked": "Players can only be removed before the game starts (end the game first)",
+    "settings": {
+      "sound": true,
+      "volume": 70,
+      "lateJoin": false,
+      "ping": 0
+    }
+  },
+  "game": {
+    "game": "lastcard",
+    "scoreFormat": "none",
+    "lobbyTitle": "Last Card",
+    "phase": "playing",
+    "status": "playing",
+    "minPlayers": 2,
+    "maxPlayers": 10,
+    "hosted": false,
+    "players": [
+      {
+        "id": "p1",
+        "name": "Dad",
+        "color": "#ef4444",
+        "connected": true,
+        "cards": 5,
+        "called": false,
+        "wins": 0,
+        "seat": 0
+      },
+      {
+        "id": "p2",
+        "name": "Leo",
+        "color": "#f97316",
+        "connected": true,
+        "cards": 6,
+        "called": false,
+        "wins": 0,
+        "seat": 1
+      },
+      {
+        "id": "p3",
+        "name": "Maya",
+        "color": "#eab308",
+        "connected": true,
+        "cards": 6,
+        "called": false,
+        "wins": 0,
+        "seat": 2
+      }
+    ],
+    "top": {
+      "id": 36,
+      "color": "yellow",
+      "kind": "6"
+    },
+    "color": "yellow",
+    "dir": 1,
+    "turn": 1,
+    "drawCount": 86,
+    "discardCount": 5,
+    "catchable": null,
+    "last": {
+      "n": 4,
+      "text": "Dad played Yellow 6"
+    },
+    "moves": 4,
+    "games": 0,
+    "winner": null,
+    "lineText": {
+      "text": "Leo’s turn",
+      "next": "Dad played Yellow 6"
+    }
+  }
+}
