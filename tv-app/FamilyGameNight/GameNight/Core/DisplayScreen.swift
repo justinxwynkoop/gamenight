@@ -15,6 +15,7 @@ enum DisplayScreen: Equatable {
     case spyNight
     case pieChase
     case guysVsGals
+    case connectFour
     case unsupported(id: String)
 
     static func screen(for state: ServerState) -> DisplayScreen {
@@ -31,6 +32,8 @@ enum DisplayScreen: Equatable {
             return pieChaseScreen(for: game, inProgress: state.room.inProgress)   // GameNight/Core/PieChaseState.swift
         case .guysVsGals(let game):
             return guysVsGalsScreen(for: game, inProgress: state.room.inProgress)   // GameNight/Core/GuysVsGalsState.swift
+        case .connectFour(let game):
+            return connectFourScreen(for: game, inProgress: state.room.inProgress)   // GameNight/Core/ConnectFourState.swift
         case .jeopardy(let game):
             switch game.phase {
             case .lobby: return .lobby

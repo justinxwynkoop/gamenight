@@ -2,7 +2,7 @@
 screen tiles (Singo Night, Jeopardy, Family Feud, Spy Night, Pie Chase, Guys vs Gals).
 
 `python3 Tools/make_app_art.py <Assets.xcassets> spynight [menu.webp]` draws only the Spy Night tile (and the website's menu picture);
-`... piechase [menu.webp]` the same for Pie Chase, and `... guysvsgals [menu.webp]` for Guys vs Gals.
+`... piechase [menu.webp]` the same for Pie Chase, `... guysvsgals [menu.webp]` for Guys vs Gals and `... connectfour [menu.webp]` for Connect Four.
 
 Usage: python3 Tools/make_app_art.py FamilyGameNight/Assets.xcassets
 
@@ -646,6 +646,93 @@ def gvg_tile(w, h):
     return img.convert("RGB")
 
 
+
+def c4_tile(w, h):
+    """Connect Four: a blue board seen from the front, discs in the holes and a diagonal of four in yellow, and the title."""
+    blue, red, yellow = (42, 95, 240), (239, 68, 68), (250, 204, 21)
+    ss = 3
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (8, 12, 40, 255))
+    img.alpha_composite(radial(W, H, W * 0.5, H * 0.32, H * 0.9, (60, 100, 255), 0.5))
+    d = ImageDraw.Draw(img)
+    for i in range(60):
+        x = (i * 397) % W
+        y = (i * 211) % int(H * 0.6)
+        rr = ss * (1 + i % 3)
+        d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=(255, 255, 255, 36 + (i * 13) % 56))
+    # The board: seven columns, five rows showing, discs behind round holes.
+    cols, rows = 7, 5
+    cell = H * 0.118
+    bw, bh = cols * cell, rows * cell
+    bx, by = (W - bw) / 2, H * 0.08
+    shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).rounded_rectangle([bx, by + H * 0.025, bx + bw, by + bh + H * 0.025], radius=cell * 0.4, fill=(0, 0, 0, 170))
+    img.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(radius=H * 0.025)))
+    layout = [
+        "..y....",
+        ".yry...",
+        ".ryrr..",
+        "yrryry.",
+        "rryrryr",
+    ]
+    # Row 0 is the top. Columns/rows of the winning diagonal (bottom-left to top-right) are drawn brighter.
+    win = {(4, 2), (3, 3), (2, 4), (1, 5)}
+    board = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    bd = ImageDraw.Draw(board)
+    bd.rounded_rectangle([bx, by, bx + bw, by + bh], radius=cell * 0.4, fill=blue + (255,))
+    bd.rounded_rectangle([bx + cell * 0.04, by + cell * 0.04, bx + bw - cell * 0.04, by + bh - cell * 0.04], radius=cell * 0.38, outline=(160, 190, 255, 120), width=max(2, int(cell * 0.03)))
+    hole = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    discs = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    hd = ImageDraw.Draw(hole)
+    dd = ImageDraw.Draw(discs)
+    r = cell * 0.4
+    for rr_ in range(rows):
+        for cc in range(cols):
+            cx, cy = bx + (cc + 0.5) * cell, by + (rr_ + 0.5) * cell
+            hd.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(0, 0, 0, 255))
+            ch = layout[rr_][cc]
+            if ch in "ry":
+                col = red if ch == "r" else yellow
+                rad = r * 0.98
+                dd.ellipse([cx - rad, cy - rad, cx + rad, cy + rad], fill=col + (255,))
+                dd.ellipse([cx - rad * 0.68, cy - rad * 0.68, cx + rad * 0.68, cy + rad * 0.68], outline=tuple(int(v * 0.78) for v in col) + (255,), width=max(2, int(cell * 0.03)))
+                dd.ellipse([cx - rad * 0.55, cy - rad * 0.62, cx - rad * 0.15, cy - rad * 0.3], fill=(255, 255, 255, 110))
+            else:
+                dd.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(10, 14, 50, 255))
+    # Cut the holes out of the board, put the discs behind it.
+    mask = hole.split()[3]
+    board_alpha = board.split()[3]
+    from PIL import ImageChops
+    board.putalpha(ImageChops.subtract(board_alpha, mask))
+    img.alpha_composite(discs)
+    # The winning four glow.
+    glowl = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(glowl)
+    for (rr_, cc) in win:
+        cx, cy = bx + (cc + 0.5) * cell, by + (rr_ + 0.5) * cell
+        gd.ellipse([cx - r * 1.12, cy - r * 1.12, cx + r * 1.12, cy + r * 1.12], outline=(255, 255, 255, 255), width=max(3, int(cell * 0.07)))
+    img.alpha_composite(glowl.filter(ImageFilter.GaussianBlur(radius=H * 0.008)))
+    img.alpha_composite(board)
+    glow2 = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    gd2 = ImageDraw.Draw(glow2)
+    for (rr_, cc) in win:
+        cx, cy = bx + (cc + 0.5) * cell, by + (rr_ + 0.5) * cell
+        gd2.ellipse([cx - r * 1.04, cy - r * 1.04, cx + r * 1.04, cy + r * 1.04], outline=(255, 255, 255, 235), width=max(3, int(cell * 0.05)))
+    img.alpha_composite(glow2)
+    img = img.resize((w, h), Image.LANCZOS)
+    shade = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ImageDraw.Draw(shade).rounded_rectangle([-w * 0.02, h * 0.7, w * 1.02, h * 1.02], radius=h * 0.1, fill=(4, 6, 24, 220))
+    img.alpha_composite(shade.filter(ImageFilter.GaussianBlur(radius=h * 0.04)))
+    front = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    title = ImageFont.truetype(os.path.join(APP_FONTS, "Unbounded-Black.ttf"), int(h * 0.125))
+    gradient_text(front, (w * 0.34, h * 0.82), "CONNECT", title, (214, 234, 255), blue, stroke=int(h * 0.008), stroke_fill=(6, 10, 40, 255), shadow=0.04, glow=blue + (120,))
+    gradient_text(front, (w * 0.76, h * 0.82), "FOUR", title, (255, 246, 176), (242, 162, 0), stroke=int(h * 0.008), stroke_fill=(60, 30, 0, 255), shadow=0.04, glow=yellow + (140,))
+    tag = ImageFont.truetype(os.path.join(APP_FONTS, "Outfit-ExtraBold.ttf"), int(h * 0.055))
+    gradient_text(front, (w / 2, h * 0.935), "TWO PLAYERS · FOUR IN A ROW", tag, (255, 236, 140), (255, 190, 50), shadow=0.06, spacing=h * 0.01)
+    img.alpha_composite(front)
+    return img.convert("RGB")
+
+
 # ---------- Writing the asset catalog ----------
 
 def save_stack(root, name, size, scales):
@@ -704,6 +791,12 @@ def main():
         save_tile(assets, "Tile-PieChase", pie_tile)
         if len(sys.argv) > 3:
             pie_tile(840, 504).save(sys.argv[3], quality=88)
+        return
+    if len(sys.argv) > 2 and sys.argv[2] == "connectfour":
+        # Only the Connect Four tile (and its picture for the website's menu).
+        save_tile(assets, "Tile-ConnectFour", c4_tile)
+        if len(sys.argv) > 3:
+            c4_tile(840, 504).save(sys.argv[3], quality=88)
         return
     if len(sys.argv) > 2 and sys.argv[2] == "guysvsgals":
         # Only the Guys vs Gals tile (and its picture for the website's menu).

@@ -28,6 +28,11 @@ const CARDS = {
     tags: [['🎲', '2 to 6 players or teams'], ['🥧', 'Six wedges']],
     blurb: 'Roll, move round the wheel and answer to win a wedge in every category. Then race to the hub.',
   },
+  connectfour: {
+    title: 'Connect Four', art: '/menu/connectfour.webp', accent: '#3b73ff',
+    tags: [['👥', '2 players'], ['🔴', 'Four in a row']],
+    blurb: 'Drop your discs and get four in a row. Pick a column on your phone; the board is on the TV.',
+  },
   guysvsgals: {
     title: 'Guys vs Gals', art: '/menu/guysvsgals.webp', accent: '#ff4fa3',
     tags: [['⚔️', 'Guys against Gals'], ['🏆', 'Tug of war or pawn race']],

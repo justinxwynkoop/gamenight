@@ -395,3 +395,24 @@ save('host-answering');
   }
   saveSpy('gameover');
 }
+
+// Connect Four: what the Apple TV reads at each step (c4-*.json): the lobby, a game with a disc hovering over a column,
+// and Red's win with four stacked in column 0 (the winning squares are listed).
+{
+  const croom = new Room({ games: GAMES, now: () => 1000, random: () => 0.5 });
+  croom.chooseGame('connectfour');
+  const red = croom.join({ name: 'Dad' }); croom.setConnected(red.id, true);
+  const yellow = croom.join({ name: 'Maya' }); croom.setConnected(yellow.id, true);
+  const cg = croom.game;
+  const saveC = (name) => { writeFileSync(path.join(out, `c4-${name}.json`), JSON.stringify(croom.publicView(), null, 2)); console.log('recorded c4', name); };
+  const move = (col) => croom.playerMessage((cg.turn === 0 ? red : yellow).id, { t: 'drop', col });
+  saveC('lobby');
+  croom.playerMessage(yellow.id, { t: 'start' });
+  move(3); move(3); move(2);
+  croom.playerMessage((cg.turn === 0 ? red : yellow).id, { t: 'pick', col: 4 });
+  saveC('hover');
+  croom.playerMessage((cg.turn === 0 ? red : yellow).id, { t: 'drop', col: 4 });
+  croom.playerMessage(yellow.id, { t: 'end-game' }); croom.playerMessage(yellow.id, { t: 'start' });
+  for (const col of [0, 1, 0, 1, 0, 1, 0]) move(col);
+  saveC('win');
+}
