@@ -16,6 +16,7 @@
 button.cg-card { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 button.cg-card.pick { outline: 3px dashed rgba(255, 255, 255, .85); outline-offset: 2px; animation: cg-beat 1.1s ease-in-out infinite; }
 @keyframes cg-beat { 50% { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { button.cg-card.pick, .cg-status.mine, .cg-card.fresh, .cg-held { animation: none; } }
 
 /* a player's six cards: two rows of three, the columns pair up */
 .cg-grid { display: grid; grid-template-columns: repeat(3, auto); gap: calc(var(--cg-w, 56px) * .12); justify-content: center; }

@@ -1,0 +1,116 @@
+{
+  "room": {
+    "mode": "players",
+    "modeSetting": "auto",
+    "teamCount": 0,
+    "fixedTeams": 0,
+    "picksSides": false,
+    "individualsOnly": true,
+    "maxPlayers": 6,
+    "individualMax": 5,
+    "teamSize": 5,
+    "teams": [],
+    "units": [
+      {
+        "id": "p1",
+        "name": "Dad",
+        "color": "#ef4444",
+        "score": 0,
+        "connected": true,
+        "members": 1
+      },
+      {
+        "id": "p2",
+        "name": "Leo",
+        "color": "#f97316",
+        "score": 0,
+        "connected": true,
+        "members": 1
+      },
+      {
+        "id": "p3",
+        "name": "Maya",
+        "color": "#eab308",
+        "score": 0,
+        "connected": true,
+        "members": 1
+      }
+    ],
+    "gameId": "cardgolf",
+    "inProgress": false,
+    "removeBlocked": null,
+    "settings": {
+      "sound": true,
+      "volume": 70,
+      "lateJoin": false,
+      "ping": 0
+    }
+  },
+  "game": {
+    "game": "cardgolf",
+    "scoreFormat": "none",
+    "lobbyTitle": "Card Golf",
+    "phase": "lobby",
+    "status": "lobby",
+    "minPlayers": 2,
+    "maxPlayers": 6,
+    "hosted": false,
+    "holes": 9,
+    "hole": 0,
+    "opened": false,
+    "players": [
+      {
+        "id": "p1",
+        "seat": 0,
+        "name": "Dad",
+        "color": "#ef4444",
+        "connected": true,
+        "wins": 0,
+        "grid": [],
+        "flipped": 0,
+        "visible": 0,
+        "scores": [],
+        "total": 0
+      },
+      {
+        "id": "p2",
+        "seat": 1,
+        "name": "Leo",
+        "color": "#f97316",
+        "connected": true,
+        "wins": 0,
+        "grid": [],
+        "flipped": 0,
+        "visible": 0,
+        "scores": [],
+        "total": 0
+      },
+      {
+        "id": "p3",
+        "seat": 2,
+        "name": "Maya",
+        "color": "#eab308",
+        "connected": true,
+        "wins": 0,
+        "grid": [],
+        "flipped": 0,
+        "visible": 0,
+        "scores": [],
+        "total": 0
+      }
+    ],
+    "turn": null,
+    "discardTop": null,
+    "drawCount": 0,
+    "held": null,
+    "finisher": null,
+    "last": null,
+    "moves": 0,
+    "games": 0,
+    "winners": [],
+    "lineText": {
+      "text": "Ready to play",
+      "next": "Anyone presses Start on their phone"
+    }
+  }
+}

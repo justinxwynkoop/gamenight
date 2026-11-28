@@ -1,0 +1,226 @@
+{
+  "room": {
+    "mode": "players",
+    "modeSetting": "auto",
+    "teamCount": 0,
+    "fixedTeams": 0,
+    "picksSides": false,
+    "individualsOnly": true,
+    "maxPlayers": 6,
+    "individualMax": 5,
+    "teamSize": 5,
+    "teams": [],
+    "units": [
+      {
+        "id": "p1",
+        "name": "Dad",
+        "color": "#ef4444",
+        "score": 0,
+        "connected": true,
+        "members": 1
+      },
+      {
+        "id": "p2",
+        "name": "Leo",
+        "color": "#f97316",
+        "score": 0,
+        "connected": true,
+        "members": 1
+      },
+      {
+        "id": "p3",
+        "name": "Maya",
+        "color": "#eab308",
+        "score": 0,
+        "connected": true,
+        "members": 1
+      }
+    ],
+    "gameId": "cardgolf",
+    "inProgress": true,
+    "removeBlocked": "Players can only be removed before the game starts (end the game first)",
+    "settings": {
+      "sound": true,
+      "volume": 70,
+      "lateJoin": false,
+      "ping": 0
+    }
+  },
+  "game": {
+    "game": "cardgolf",
+    "scoreFormat": "none",
+    "lobbyTitle": "Card Golf",
+    "phase": "over",
+    "status": "over",
+    "minPlayers": 2,
+    "maxPlayers": 6,
+    "hosted": false,
+    "holes": 9,
+    "hole": 9,
+    "opened": true,
+    "players": [
+      {
+        "id": "p1",
+        "seat": 0,
+        "name": "Dad",
+        "color": "#ef4444",
+        "connected": true,
+        "wins": 1,
+        "grid": [
+          {
+            "up": true,
+            "value": 5
+          },
+          {
+            "up": true,
+            "value": 5
+          },
+          {
+            "up": true,
+            "value": 11
+          },
+          {
+            "up": true,
+            "value": 4
+          },
+          {
+            "up": true,
+            "value": 4
+          },
+          {
+            "up": true,
+            "value": 9
+          }
+        ],
+        "flipped": 6,
+        "visible": 38,
+        "scores": [
+          45,
+          37,
+          38,
+          45,
+          37,
+          38,
+          45,
+          37,
+          38
+        ],
+        "total": 360
+      },
+      {
+        "id": "p2",
+        "seat": 1,
+        "name": "Leo",
+        "color": "#f97316",
+        "connected": true,
+        "wins": 0,
+        "grid": [
+          {
+            "up": true,
+            "value": 5
+          },
+          {
+            "up": true,
+            "value": 12
+          },
+          {
+            "up": true,
+            "value": 4
+          },
+          {
+            "up": true,
+            "value": 10
+          },
+          {
+            "up": true,
+            "value": 10
+          },
+          {
+            "up": true,
+            "value": 3
+          }
+        ],
+        "flipped": 6,
+        "visible": 44,
+        "scores": [
+          45,
+          52,
+          44,
+          45,
+          52,
+          44,
+          45,
+          52,
+          44
+        ],
+        "total": 423
+      },
+      {
+        "id": "p3",
+        "seat": 2,
+        "name": "Maya",
+        "color": "#eab308",
+        "connected": true,
+        "wins": 0,
+        "grid": [
+          {
+            "up": true,
+            "value": 12
+          },
+          {
+            "up": true,
+            "value": 4
+          },
+          {
+            "up": true,
+            "value": 11
+          },
+          {
+            "up": true,
+            "value": 10
+          },
+          {
+            "up": true,
+            "value": 10
+          },
+          {
+            "up": true,
+            "value": 4
+          }
+        ],
+        "flipped": 6,
+        "visible": 51,
+        "scores": [
+          43,
+          36,
+          51,
+          43,
+          36,
+          51,
+          43,
+          36,
+          51
+        ],
+        "total": 390
+      }
+    ],
+    "turn": null,
+    "discardTop": 4,
+    "drawCount": 77,
+    "held": null,
+    "finisher": 2,
+    "last": {
+      "n": 12,
+      "text": "Leo put a 3 in place of a 4. That was the last hole"
+    },
+    "moves": 12,
+    "games": 1,
+    "winners": [
+      "p1"
+    ],
+    "lineText": {
+      "text": "Dad wins!",
+      "next": "Lowest score after nine holes"
+    }
+  }
+}
