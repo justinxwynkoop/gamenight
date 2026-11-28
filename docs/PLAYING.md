@@ -393,6 +393,26 @@ draw. Wins are counted until the game is ended. Either player can press **Play a
 **End game** (two taps) to go back to the lobby, which also clears the win counts. A host page, if there is one, can
 start, end and play again too. Nobody can be removed from the room while a game is under way.
 
+## Reversi
+
+Two players, each on their own phone, no host needed. The board is on the TV: eight by eight. Players take turns
+placing a disc so that it **traps one or more of the other player's discs** in a straight line (across, up and down, or
+diagonally) between the new disc and another of their own. Every trapped disc flips to the mover's colour. The player
+with the most discs when the game ends wins. (It is the classic game also sold under the name Othello.)
+
+**Starting.** The two players join with the room code (a third is told the game is full). Either one taps **Start game**
+once both are in. The first player to join is Black and moves first.
+
+**A move.** On your turn your phone marks the squares you can play. Tap one: the discs it would flip are outlined, and
+on the TV the square is marked too. Tap another to change your mind, then press **Place!**. The discs flip on the TV. If
+you have no legal move you are passed over automatically (the TV says so); if neither player can move, or the board is
+full, the game ends.
+
+**Winning.** The player with more discs wins (equal counts are a draw). Wins are counted until the game is ended. Either
+player can press **Play again** (the other colour goes first) or **End game** (two taps) to go back to the lobby, which
+also clears the win counts. A host page, if there is one, can start, end and play again too. Nobody can be removed from
+the room while a game is under way.
+
 ## Players and teams
 
 - **Jeopardy** is always individuals, up to ten players.

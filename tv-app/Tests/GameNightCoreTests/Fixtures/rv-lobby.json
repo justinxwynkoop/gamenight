@@ -1,0 +1,174 @@
+{
+  "room": {
+    "mode": "players",
+    "modeSetting": "auto",
+    "teamCount": 0,
+    "fixedTeams": 0,
+    "picksSides": false,
+    "individualsOnly": true,
+    "maxPlayers": 2,
+    "individualMax": 5,
+    "teamSize": 5,
+    "teams": [],
+    "units": [
+      {
+        "id": "p1",
+        "name": "Dad",
+        "color": "#ef4444",
+        "score": 0,
+        "connected": true,
+        "members": 1
+      },
+      {
+        "id": "p2",
+        "name": "Maya",
+        "color": "#f97316",
+        "score": 0,
+        "connected": true,
+        "members": 1
+      }
+    ],
+    "gameId": "reversi",
+    "inProgress": false,
+    "removeBlocked": null,
+    "settings": {
+      "sound": true,
+      "volume": 70,
+      "lateJoin": false,
+      "ping": 0
+    }
+  },
+  "game": {
+    "game": "reversi",
+    "scoreFormat": "none",
+    "lobbyTitle": "Reversi",
+    "phase": "lobby",
+    "status": "lobby",
+    "minPlayers": 2,
+    "maxPlayers": 2,
+    "hosted": false,
+    "size": 8,
+    "players": [
+      {
+        "id": "p1",
+        "name": "Dad",
+        "color": "#ef4444",
+        "disc": "black",
+        "seat": 0,
+        "connected": true,
+        "wins": 0,
+        "discs": 2
+      },
+      {
+        "id": "p2",
+        "name": "Maya",
+        "color": "#f97316",
+        "disc": "white",
+        "seat": 1,
+        "connected": true,
+        "wins": 0,
+        "discs": 2
+      }
+    ],
+    "board": [
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        1,
+        0,
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        0,
+        1,
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    ],
+    "turn": null,
+    "firstMover": null,
+    "legal": [],
+    "hover": null,
+    "last": null,
+    "pass": null,
+    "moves": 0,
+    "games": 0,
+    "counts": [
+      2,
+      2
+    ],
+    "winner": null,
+    "draw": false,
+    "lineText": {
+      "text": "Ready to play",
+      "next": "Either player presses Start on their phone"
+    }
+  }
+}

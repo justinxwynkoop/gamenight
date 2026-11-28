@@ -5646,11 +5646,11 @@
     /** The team's guess: the most votes; a tie goes to whichever of the tied answers was picked first. */
     teamPick() {
       const c = this.card;
-      const counts = /* @__PURE__ */ new Map();
-      for (const v of Object.values(c?.votes ?? {})) counts.set(v, (counts.get(v) ?? 0) + 1);
-      if (!counts.size) return null;
-      const best = Math.max(...counts.values());
-      const tied = new Set([...counts].filter(([, n]) => n === best).map(([v]) => v));
+      const counts2 = /* @__PURE__ */ new Map();
+      for (const v of Object.values(c?.votes ?? {})) counts2.set(v, (counts2.get(v) ?? 0) + 1);
+      if (!counts2.size) return null;
+      const best = Math.max(...counts2.values());
+      const tied = new Set([...counts2].filter(([, n]) => n === best).map(([v]) => v));
       for (const id of c.voteOrder) if (tied.has(c.votes[id])) return c.votes[id];
       return [...tied][0];
     }
@@ -7062,8 +7062,308 @@
     create: (room) => new ConnectFourGame(room)
   };
 
+  // games/reversi/game.js
+  var GAME8 = "reversi";
+  var NAME4 = "Reversi";
+  var SIZE = 8;
+  var PLAYERS2 = 2;
+  var DISCS2 = ["black", "white"];
+  function startBoard() {
+    const b = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
+    const m = SIZE / 2;
+    b[m - 1][m - 1] = 1;
+    b[m][m] = 1;
+    b[m - 1][m] = 0;
+    b[m][m - 1] = 0;
+    return b;
+  }
+  var DIRS = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
+  var inside = (r, c) => r >= 0 && r < SIZE && c >= 0 && c < SIZE;
+  function flipsFor(board, row, col, seat) {
+    if (!inside(row, col) || board[row][col] !== null) return [];
+    const flips = [];
+    for (const [dr, dc] of DIRS) {
+      const run = [];
+      let r = row + dr;
+      let c = col + dc;
+      while (inside(r, c) && board[r][c] === 1 - seat) {
+        run.push([r, c]);
+        r += dr;
+        c += dc;
+      }
+      if (run.length && inside(r, c) && board[r][c] === seat) flips.push(...run);
+    }
+    return flips;
+  }
+  function legalMoves(board, seat) {
+    const out = [];
+    for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) if (flipsFor(board, r, c, seat).length) out.push([r, c]);
+    return out;
+  }
+  function counts(board) {
+    const n = [0, 0];
+    for (const row of board) for (const x of row) if (x === 0 || x === 1) n[x] += 1;
+    return n;
+  }
+  var _ReversiGame_instances, reset_fn5, changed_fn8, seatOf_fn2, player_fn4, begin_fn2, square_fn, finish_fn, line_fn5;
+  var ReversiGame = class {
+    constructor(room) {
+      __privateAdd(this, _ReversiGame_instances);
+      this.room = room;
+      __privateMethod(this, _ReversiGame_instances, reset_fn5).call(this);
+    }
+    // ---------- the room's side of the contract ----------
+    inProgress() {
+      return this.phase !== "lobby";
+    }
+    /** The two players are the game: nobody can be removed once it has started. */
+    removeBlocked() {
+      return this.phase === "lobby" ? null : "Players can only be removed before the game starts (end the game first)";
+    }
+    playerRemoved() {
+    }
+    // ---------- starting, ending, playing again ----------
+    start() {
+      if (this.phase !== "lobby") fail("The game is already under way");
+      const players = this.room.players;
+      if (players.length < PLAYERS2) fail(`Reversi needs ${PLAYERS2} players (there ${players.length === 1 ? "is 1" : `are ${players.length}`})`);
+      this.seats = players.slice(0, PLAYERS2).map((p) => p.id);
+      this.wins = [0, 0];
+      this.games = 0;
+      this.firstMover = 0;
+      __privateMethod(this, _ReversiGame_instances, begin_fn2).call(this);
+    }
+    /** Back to the lobby: the board is cleared and the wins start from nothing. */
+    endGame() {
+      __privateMethod(this, _ReversiGame_instances, reset_fn5).call(this);
+      this.room.resetScores();
+      __privateMethod(this, _ReversiGame_instances, changed_fn8).call(this);
+    }
+    /** Another game with the same two players. Whoever moved second last time moves first. */
+    playAgain() {
+      if (this.phase !== "over") fail("The game is not over yet");
+      this.firstMover = 1 - this.firstMover;
+      __privateMethod(this, _ReversiGame_instances, begin_fn2).call(this);
+    }
+    /** The player to move taps a square: everyone sees where the disc would go (the TV marks it). */
+    pick(pid, row, col) {
+      if (this.phase !== "playing") return;
+      if (__privateMethod(this, _ReversiGame_instances, seatOf_fn2).call(this, pid) !== this.turn) fail("It is not your move");
+      const [r, c] = __privateMethod(this, _ReversiGame_instances, square_fn).call(this, row, col);
+      if (!flipsFor(this.board, r, c, this.turn).length) fail("You can only play where you trap some of their discs");
+      this.hover = { row: r, col: c };
+      __privateMethod(this, _ReversiGame_instances, changed_fn8).call(this);
+    }
+    /** The player to move places a disc. */
+    place(pid, row, col) {
+      if (this.phase !== "playing") fail("There is no game to play right now");
+      const seat = __privateMethod(this, _ReversiGame_instances, seatOf_fn2).call(this, pid);
+      if (seat < 0) fail("You are not playing this game");
+      if (seat !== this.turn) fail("It is not your move");
+      const [r, c] = __privateMethod(this, _ReversiGame_instances, square_fn).call(this, row, col);
+      const flips = flipsFor(this.board, r, c, seat);
+      if (!flips.length) fail("You can only play where you trap some of their discs");
+      this.board[r][c] = seat;
+      for (const [fr, fc] of flips) this.board[fr][fc] = seat;
+      this.moves += 1;
+      this.last = { seat, row: r, col: c, n: this.moves, flips: flips.map((x) => x.slice()) };
+      this.hover = null;
+      this.pass = null;
+      if (legalMoves(this.board, 1 - seat).length) {
+        this.turn = 1 - seat;
+      } else if (legalMoves(this.board, seat).length) {
+        this.pass = { seat: 1 - seat, n: this.moves };
+      } else {
+        __privateMethod(this, _ReversiGame_instances, finish_fn).call(this);
+      }
+      __privateMethod(this, _ReversiGame_instances, changed_fn8).call(this);
+    }
+    // ---------- who may do what ----------
+    /** Host page and TV actions. */
+    act(action) {
+      switch (action) {
+        case "start":
+          return this.start();
+        case "endGame":
+          return this.endGame();
+        case "playAgain":
+          return this.playAgain();
+        default:
+          throw new GameError(`Unknown action ${action}`);
+      }
+    }
+    /** A message from a phone: either player may start, end and play again (no host to ask). */
+    onPlayer(player, msg) {
+      const pid = player.id;
+      switch (msg.t) {
+        case "start":
+          this.start();
+          return void 0;
+        case "end-game":
+          this.endGame();
+          return void 0;
+        case "play-again":
+          this.playAgain();
+          return void 0;
+        case "pick":
+          this.pick(pid, msg.row, msg.col);
+          return void 0;
+        case "place":
+          this.place(pid, msg.row, msg.col);
+          return { t: "ack", what: "place" };
+        default:
+          return void 0;
+      }
+    }
+    /** Everything is public: there are no secrets in Reversi. */
+    publicView() {
+      const players = this.phase === "lobby" ? this.room.players.map((p, i) => ({ p, seat: i })) : this.seats.map((id, seat) => ({ p: __privateMethod(this, _ReversiGame_instances, player_fn4).call(this, id), seat }));
+      const n = counts(this.board);
+      const playing = this.phase === "playing";
+      return {
+        game: GAME8,
+        scoreFormat: "none",
+        lobbyTitle: NAME4,
+        phase: this.phase,
+        status: this.phase,
+        minPlayers: PLAYERS2,
+        maxPlayers: PLAYERS2,
+        hosted: this.room.hosts > 0,
+        size: SIZE,
+        players: players.filter((x) => x.p).map(({ p, seat }) => ({ id: p.id, name: p.name, color: p.color, disc: DISCS2[seat] ?? DISCS2[1], seat, connected: this.room.connected.has(p.id), wins: this.wins[seat] ?? 0, discs: n[seat] ?? 0 })),
+        board: this.board.map((row) => row.slice()),
+        turn: playing ? this.turn : null,
+        firstMover: this.phase === "lobby" ? null : this.firstMover,
+        legal: playing ? legalMoves(this.board, this.turn) : [],
+        hover: playing && this.hover ? { ...this.hover, flips: flipsFor(this.board, this.hover.row, this.hover.col, this.turn) } : null,
+        last: this.last ? { ...this.last, flips: this.last.flips.map((x) => x.slice()) } : null,
+        pass: playing && this.pass ? { ...this.pass } : null,
+        moves: this.moves,
+        games: this.games,
+        counts: n,
+        winner: this.phase === "over" ? this.winner : null,
+        draw: this.phase === "over" ? this.draw : false,
+        lineText: __privateMethod(this, _ReversiGame_instances, line_fn5).call(this)
+      };
+    }
+    /** A phone: the shared view, and which seat this player is (and whether it is their move). */
+    playerView(player) {
+      const v = this.publicView();
+      const seat = __privateMethod(this, _ReversiGame_instances, seatOf_fn2).call(this, player.id);
+      v.me = { id: player.id, seat: this.phase === "lobby" ? this.room.players.findIndex((p) => p.id === player.id) : seat, myTurn: this.phase === "playing" && seat === this.turn, playing: this.phase === "lobby" || seat >= 0 };
+      return v;
+    }
+    hostView() {
+      return this.publicView();
+    }
+    // ---------- saving ----------
+    toJSON() {
+      return { phase: this.phase, seats: this.seats, board: this.board, turn: this.turn, firstMover: this.firstMover, hover: this.hover, last: this.last, pass: this.pass, moves: this.moves, winner: this.winner, draw: this.draw, games: this.games, wins: this.wins };
+    }
+    restore(data) {
+      __privateMethod(this, _ReversiGame_instances, reset_fn5).call(this);
+      this.phase = ["lobby", "playing", "over"].includes(data.phase) ? data.phase : "lobby";
+      this.seats = Array.isArray(data.seats) ? data.seats.slice(0, 2) : [null, null];
+      const ok = Array.isArray(data.board) && data.board.length === SIZE && data.board.every((r) => Array.isArray(r) && r.length === SIZE);
+      this.board = ok ? data.board.map((r) => r.map((x) => x === 0 || x === 1 ? x : null)) : startBoard();
+      this.turn = data.turn === 1 ? 1 : 0;
+      this.firstMover = data.firstMover === 1 ? 1 : 0;
+      this.hover = data.hover && Number.isInteger(data.hover.row) && Number.isInteger(data.hover.col) ? { row: data.hover.row, col: data.hover.col } : null;
+      this.last = data.last && Array.isArray(data.last.flips) ? data.last : null;
+      this.pass = data.pass ?? null;
+      this.moves = int(data.moves) || 0;
+      this.winner = data.winner === 0 || data.winner === 1 ? data.winner : null;
+      this.draw = !!data.draw;
+      this.games = int(data.games) || 0;
+      this.wins = Array.isArray(data.wins) ? [int(data.wins[0]) || 0, int(data.wins[1]) || 0] : [0, 0];
+      if (!ok && this.phase !== "lobby") this.phase = "lobby";
+    }
+  };
+  _ReversiGame_instances = new WeakSet();
+  reset_fn5 = function() {
+    this.phase = "lobby";
+    this.seats = [null, null];
+    this.board = startBoard();
+    this.turn = 0;
+    this.firstMover = 0;
+    this.hover = null;
+    this.last = null;
+    this.pass = null;
+    this.moves = 0;
+    this.winner = null;
+    this.draw = false;
+    this.games = 0;
+    this.wins = [0, 0];
+  };
+  changed_fn8 = function() {
+    this.room.changed();
+  };
+  seatOf_fn2 = function(pid) {
+    return this.seats.indexOf(pid);
+  };
+  player_fn4 = function(id) {
+    return this.room.players.find((p) => p.id === id) ?? null;
+  };
+  begin_fn2 = function() {
+    this.board = startBoard();
+    this.turn = this.firstMover;
+    this.hover = null;
+    this.last = null;
+    this.pass = null;
+    this.moves = 0;
+    this.winner = null;
+    this.draw = false;
+    this.phase = "playing";
+    __privateMethod(this, _ReversiGame_instances, changed_fn8).call(this);
+  };
+  // ---------- moves ----------
+  square_fn = function(row, col) {
+    const r = int(row);
+    const c = int(col);
+    if (!(r >= 0 && r < SIZE && c >= 0 && c < SIZE)) fail("Pick a square on the board");
+    return [r, c];
+  };
+  finish_fn = function() {
+    const [black, white] = counts(this.board);
+    this.games += 1;
+    if (black === white) this.draw = true;
+    else {
+      this.winner = black > white ? 0 : 1;
+      this.wins[this.winner] += 1;
+    }
+    this.phase = "over";
+  };
+  // ---------- views ----------
+  line_fn5 = function() {
+    const name = (seat) => __privateMethod(this, _ReversiGame_instances, player_fn4).call(this, this.seats[seat])?.name ?? "Someone";
+    switch (this.phase) {
+      case "lobby": {
+        const n = this.room.players.length;
+        return n < PLAYERS2 ? { text: "Waiting for players", next: `Reversi is for ${PLAYERS2} players` } : { text: "Ready to play", next: "Either player presses Start on their phone" };
+      }
+      case "playing": {
+        const passed = this.pass ? `${name(this.pass.seat)} had no move and passed. ` : "";
+        return { text: `${name(this.turn)}\u2019s move`, next: `${passed}${this.hover ? "The disc is marked: place it!" : "Pick a square on your phone"}` };
+      }
+      default:
+        return this.draw ? { text: "It\u2019s a draw!", next: "Same number of discs" } : { text: `${name(this.winner)} wins!`, next: "The most discs" };
+    }
+  };
+
+  // games/reversi/index.js
+  var reversi_default = {
+    id: "reversi",
+    name: NAME4,
+    description: "Trap their discs between yours and flip them. Most discs wins. Two players, on their phones, with the board on the TV. No host needed.",
+    // Always two players, each on their own phone. Nothing to load: no question sets.
+    needs: { individuals: true },
+    maxPlayers: PLAYERS2,
+    validateContent: () => fail("Reversi has no question sets"),
+    create: (room) => new ReversiGame(room)
+  };
+
   // games/index.js
-  var GAMES = Object.fromEntries([jeopardy_default, feud_default, singo_default, spynight_default, piechase_default, guysvsgals_default, connectfour_default].map((g) => [g.id, g]));
+  var GAMES = Object.fromEntries([jeopardy_default, feud_default, singo_default, spynight_default, piechase_default, guysvsgals_default, connectfour_default, reversi_default].map((g) => [g.id, g]));
 
   // room.js
   var VERSION = 2;

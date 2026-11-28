@@ -2,7 +2,7 @@
 screen tiles (Singo Night, Jeopardy, Family Feud, Spy Night, Pie Chase, Guys vs Gals).
 
 `python3 Tools/make_app_art.py <Assets.xcassets> spynight [menu.webp]` draws only the Spy Night tile (and the website's menu picture);
-`... piechase [menu.webp]` the same for Pie Chase, `... guysvsgals [menu.webp]` for Guys vs Gals and `... connectfour [menu.webp]` for Connect Four.
+`... piechase [menu.webp]` the same for Pie Chase, `... guysvsgals [menu.webp]` for Guys vs Gals and `... connectfour [menu.webp]` for Connect Four and `... reversi [menu.webp]` for Reversi.
 
 Usage: python3 Tools/make_app_art.py FamilyGameNight/Assets.xcassets
 
@@ -733,6 +733,65 @@ def c4_tile(w, h):
     return img.convert("RGB")
 
 
+def reversi_tile(w, h):
+    """Reversi: a green board seen from above with a mid-game position of black and white discs, and the title."""
+    green, black, white = (23, 128, 63), (24, 26, 36), (245, 246, 250)
+    ss = 3
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (6, 20, 16, 255))
+    img.alpha_composite(radial(W, H, W * 0.5, H * 0.3, H * 0.9, (40, 190, 110), 0.5))
+    d = ImageDraw.Draw(img)
+    n = 8
+    cell = H * 0.088
+    bs = cell * n
+    bx, by = (W - bs) / 2, H * 0.06
+    shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).rounded_rectangle([bx, by + H * 0.025, bx + bs, by + bs + H * 0.025], radius=cell * 0.3, fill=(0, 0, 0, 170))
+    img.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(radius=H * 0.025)))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([bx, by, bx + bs, by + bs], radius=cell * 0.3, fill=green + (255,), outline=(120, 220, 160, 140), width=max(2, int(cell * 0.04)))
+    for i in range(1, n):
+        d.line([bx + i * cell, by, bx + i * cell, by + bs], fill=(0, 40, 20, 150), width=max(1, int(cell * 0.03)))
+        d.line([bx, by + i * cell, bx + bs, by + i * cell], fill=(0, 40, 20, 150), width=max(1, int(cell * 0.03)))
+    layout = [
+        "........",
+        "...b....",
+        "..bwb...",
+        ".bwwwb..",
+        "..bwbw..",
+        "...bw...",
+        "....b...",
+        "........",
+    ]
+    discs = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    dd = ImageDraw.Draw(discs)
+    r = cell * 0.42
+    for rr_ in range(n):
+        for cc in range(n):
+            ch = layout[rr_][cc]
+            if ch not in "bw":
+                continue
+            cx, cy = bx + (cc + 0.5) * cell, by + (rr_ + 0.5) * cell
+            col = black if ch == "b" else white
+            dd.ellipse([cx - r, cy - r + cell * 0.05, cx + r, cy + r + cell * 0.05], fill=(0, 0, 0, 120))
+            dd.ellipse([cx - r, cy - r, cx + r, cy + r], fill=col + (255,))
+            rim = (70, 76, 96, 255) if ch == "b" else (178, 182, 200, 255)
+            dd.ellipse([cx - r * 0.7, cy - r * 0.7, cx + r * 0.7, cy + r * 0.7], outline=rim, width=max(2, int(cell * 0.03)))
+            dd.ellipse([cx - r * 0.58, cy - r * 0.66, cx - r * 0.18, cy - r * 0.32], fill=(255, 255, 255, 120 if ch == "b" else 190))
+    img.alpha_composite(discs)
+    img = img.resize((w, h), Image.LANCZOS)
+    shade = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ImageDraw.Draw(shade).rounded_rectangle([-w * 0.02, h * 0.72, w * 1.02, h * 1.02], radius=h * 0.1, fill=(3, 14, 10, 225))
+    img.alpha_composite(shade.filter(ImageFilter.GaussianBlur(radius=h * 0.04)))
+    front = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    title = ImageFont.truetype(os.path.join(APP_FONTS, "Unbounded-Black.ttf"), int(h * 0.14))
+    gradient_text(front, (w / 2, h * 0.835), "REVERSI", title, (255, 255, 255), (170, 190, 205), stroke=int(h * 0.008), stroke_fill=(4, 28, 16, 255), shadow=0.04, glow=(80, 220, 140, 120))
+    tag = ImageFont.truetype(os.path.join(APP_FONTS, "Outfit-ExtraBold.ttf"), int(h * 0.055))
+    gradient_text(front, (w / 2, h * 0.94), "TWO PLAYERS · FLIP THEIR DISCS", tag, (255, 236, 140), (255, 190, 50), shadow=0.06, spacing=h * 0.01)
+    img.alpha_composite(front)
+    return img.convert("RGB")
+
+
 # ---------- Writing the asset catalog ----------
 
 def save_stack(root, name, size, scales):
@@ -797,6 +856,12 @@ def main():
         save_tile(assets, "Tile-ConnectFour", c4_tile)
         if len(sys.argv) > 3:
             c4_tile(840, 504).save(sys.argv[3], quality=88)
+        return
+    if len(sys.argv) > 2 and sys.argv[2] == "reversi":
+        # Only the Reversi tile (and its picture for the website's menu).
+        save_tile(assets, "Tile-Reversi", reversi_tile)
+        if len(sys.argv) > 3:
+            reversi_tile(840, 504).save(sys.argv[3], quality=88)
         return
     if len(sys.argv) > 2 and sys.argv[2] == "guysvsgals":
         # Only the Guys vs Gals tile (and its picture for the website's menu).

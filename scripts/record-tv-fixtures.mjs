@@ -416,3 +416,24 @@ save('host-answering');
   for (const col of [0, 1, 0, 1, 0, 1, 0]) move(col);
   saveC('win');
 }
+
+// Reversi: what the Apple TV reads at each step (rv-*.json): the lobby, a game after three moves with a square picked
+// (the discs it would flip are listed), and a finished game (Black takes the last square).
+{
+  const rroom = new Room({ games: GAMES, now: () => 1000, random: () => 0.5 });
+  rroom.chooseGame('reversi');
+  const black = rroom.join({ name: 'Dad' }); rroom.setConnected(black.id, true);
+  const white = rroom.join({ name: 'Maya' }); rroom.setConnected(white.id, true);
+  const rg = rroom.game;
+  const saveR = (name) => { writeFileSync(path.join(out, `rv-${name}.json`), JSON.stringify(rroom.publicView(), null, 2)); console.log('recorded rv', name); };
+  const mover = () => (rg.turn === 0 ? black : white);
+  const first = () => rg.publicView().legal[0];
+  saveR('lobby');
+  rroom.playerMessage(white.id, { t: 'start' });
+  for (let i = 0; i < 3; i++) { const [row, col] = first(); rroom.playerMessage(mover().id, { t: 'place', row, col }); }
+  { const [row, col] = first(); rroom.playerMessage(mover().id, { t: 'pick', row, col }); }
+  saveR('play');
+  // Play it out by always taking the first legal square.
+  while (rg.phase === 'playing') { const [row, col] = first(); rroom.playerMessage(mover().id, { t: 'place', row, col }); }
+  saveR('win');
+}

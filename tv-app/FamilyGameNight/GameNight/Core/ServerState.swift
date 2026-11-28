@@ -37,6 +37,8 @@ struct ServerState: Decodable, Equatable {
             game = .guysVsGals(try container.decode(GuysVsGalsState.self, forKey: .game))
         case "connectfour":
             game = .connectFour(try container.decode(ConnectFourState.self, forKey: .game))
+        case "reversi":
+            game = .reversi(try container.decode(ReversiState.self, forKey: .game))
         default:
             game = .unsupported(id: header.game)
         }
@@ -78,9 +80,37 @@ struct ServerState: Decodable, Equatable {
         return nil
     }
 
+    /// Whether the active game has left its lobby (the game menu then offers End game). Feud and Singo end from their own screens.
+    var gameHasStarted: Bool {
+        switch game {
+        case .jeopardy(let state): return state.phase != .lobby
+        case .spyNight(let state): return state.phase != .lobby
+        case .pieChase(let state): return state.phase != .lobby
+        case .guysVsGals(let state): return state.phase != .lobby
+        case .connectFour(let state): return state.phase != "lobby"
+        case .reversi(let state): return state.phase != "lobby"
+        default: return false
+        }
+    }
+
+    /// The Reversi state, when that is the active game.
+    var reversi: ReversiState? {
+        if case .reversi(let state) = game { return state }
+        return nil
+    }
+
     /// The big title on the lobby screen: the question set's name, or a generic one.
     var lobbyTitle: String {
-        jeopardy?.lobbyTitle ?? feud?.lobbyTitle ?? spyNight?.lobbyTitle ?? pieChase?.lobbyTitle ?? guysVsGals?.lobbyTitle ?? connectFour?.lobbyTitle ?? "Game Night"
+        switch game {
+        case .jeopardy(let state): return state.lobbyTitle
+        case .feud(let state): return state.lobbyTitle
+        case .spyNight(let state): return state.lobbyTitle
+        case .pieChase(let state): return state.lobbyTitle
+        case .guysVsGals(let state): return state.lobbyTitle
+        case .connectFour(let state): return state.lobbyTitle
+        case .reversi(let state): return state.lobbyTitle
+        default: return "Game Night"
+        }
     }
 }
 
@@ -97,6 +127,7 @@ enum ActiveGame: Equatable {
     case pieChase(PieChaseState)
     case guysVsGals(GuysVsGalsState)
     case connectFour(ConnectFourState)
+    case reversi(ReversiState)
     /// A game the server runs that this app has no screens for yet.
     case unsupported(id: String)
 }
