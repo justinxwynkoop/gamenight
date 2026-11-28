@@ -1,0 +1,165 @@
+{
+  "room": {
+    "mode": "players",
+    "modeSetting": "auto",
+    "teamCount": 0,
+    "fixedTeams": 0,
+    "picksSides": false,
+    "individualsOnly": true,
+    "maxPlayers": 2,
+    "individualMax": 5,
+    "teamSize": 5,
+    "teams": [],
+    "units": [
+      {
+        "id": "p1",
+        "name": "Dad",
+        "color": "#ef4444",
+        "score": 0,
+        "connected": true,
+        "members": 1
+      },
+      {
+        "id": "p2",
+        "name": "Maya",
+        "color": "#f97316",
+        "score": 0,
+        "connected": true,
+        "members": 1
+      }
+    ],
+    "gameId": "connectfour",
+    "inProgress": true,
+    "removeBlocked": "Players can only be removed before the game starts (end the game first)",
+    "settings": {
+      "sound": true,
+      "volume": 70,
+      "lateJoin": false,
+      "ping": 0
+    }
+  },
+  "game": {
+    "game": "connectfour",
+    "scoreFormat": "none",
+    "lobbyTitle": "Connect Four",
+    "phase": "over",
+    "status": "over",
+    "minPlayers": 2,
+    "maxPlayers": 2,
+    "hosted": false,
+    "cols": 7,
+    "rows": 6,
+    "connect": 4,
+    "players": [
+      {
+        "id": "p1",
+        "name": "Dad",
+        "color": "#ef4444",
+        "disc": "red",
+        "seat": 0,
+        "connected": true,
+        "wins": 1
+      },
+      {
+        "id": "p2",
+        "name": "Maya",
+        "color": "#f97316",
+        "disc": "yellow",
+        "seat": 1,
+        "connected": true,
+        "wins": 0
+      }
+    ],
+    "board": [
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        0,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        0,
+        1,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        0,
+        1,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        0,
+        1,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    ],
+    "turn": null,
+    "firstMover": 0,
+    "hover": null,
+    "last": {
+      "seat": 0,
+      "col": 0,
+      "row": 2,
+      "n": 7
+    },
+    "moves": 7,
+    "games": 1,
+    "winner": 0,
+    "line": [
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        5,
+        0
+      ]
+    ],
+    "draw": false,
+    "lineText": {
+      "text": "Dad wins!",
+      "next": "Four in a row"
+    }
+  }
+}

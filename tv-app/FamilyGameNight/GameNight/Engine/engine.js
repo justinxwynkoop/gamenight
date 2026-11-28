@@ -6786,8 +6786,284 @@
     create: (room) => new GuysVsGalsGame(room)
   };
 
+  // games/connectfour/game.js
+  var GAME7 = "connectfour";
+  var NAME3 = "Connect Four";
+  var COLS2 = 7;
+  var ROWS2 = 6;
+  var CONNECT = 4;
+  var PLAYERS = 2;
+  var DISCS = ["red", "yellow"];
+  var emptyBoard = () => Array.from({ length: ROWS2 }, () => Array(COLS2).fill(null));
+  function landingRow(board, col) {
+    for (let r = ROWS2 - 1; r >= 0; r--) if (board[r][col] === null) return r;
+    return -1;
+  }
+  var DIRECTIONS = [[0, 1], [1, 0], [1, 1], [1, -1]];
+  function winningLine(board, row, col) {
+    const seat = board[row][col];
+    if (seat === null) return null;
+    for (const [dr, dc] of DIRECTIONS) {
+      const line = [[row, col]];
+      for (const sign of [1, -1]) {
+        let r = row + dr * sign;
+        let c = col + dc * sign;
+        while (r >= 0 && r < ROWS2 && c >= 0 && c < COLS2 && board[r][c] === seat) {
+          line.push([r, c]);
+          r += dr * sign;
+          c += dc * sign;
+        }
+      }
+      if (line.length >= CONNECT) return line.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    }
+    return null;
+  }
+  var _ConnectFourGame_instances, reset_fn4, changed_fn7, seatOf_fn, player_fn3, begin_fn, line_fn4;
+  var ConnectFourGame = class {
+    constructor(room) {
+      __privateAdd(this, _ConnectFourGame_instances);
+      this.room = room;
+      __privateMethod(this, _ConnectFourGame_instances, reset_fn4).call(this);
+    }
+    // ---------- the room's side of the contract ----------
+    inProgress() {
+      return this.phase !== "lobby";
+    }
+    /** The two players are the game: nobody can be removed once it has started. */
+    removeBlocked() {
+      return this.phase === "lobby" ? null : "Players can only be removed before the game starts (end the game first)";
+    }
+    playerRemoved() {
+    }
+    // ---------- starting, ending, playing again ----------
+    start() {
+      if (this.phase !== "lobby") fail("The game is already under way");
+      const players = this.room.players;
+      if (players.length < PLAYERS) fail(`Connect Four needs ${PLAYERS} players (there ${players.length === 1 ? "is 1" : `are ${players.length}`})`);
+      this.seats = players.slice(0, PLAYERS).map((p) => p.id);
+      this.wins = [0, 0];
+      this.games = 0;
+      this.firstMover = 0;
+      __privateMethod(this, _ConnectFourGame_instances, begin_fn).call(this);
+    }
+    /** Back to the lobby: the board is cleared and the wins start from nothing. */
+    endGame() {
+      __privateMethod(this, _ConnectFourGame_instances, reset_fn4).call(this);
+      this.room.resetScores();
+      __privateMethod(this, _ConnectFourGame_instances, changed_fn7).call(this);
+    }
+    /** Another game with the same two players. Whoever moved second last time moves first. */
+    playAgain() {
+      if (this.phase !== "over") fail("The game is not over yet");
+      this.firstMover = 1 - this.firstMover;
+      __privateMethod(this, _ConnectFourGame_instances, begin_fn).call(this);
+    }
+    // ---------- moves ----------
+    /** The player to move taps a column: everyone sees where the disc would fall (the TV shows it hovering). */
+    pick(pid, col) {
+      if (this.phase !== "playing") return;
+      if (__privateMethod(this, _ConnectFourGame_instances, seatOf_fn).call(this, pid) !== this.turn) fail("It is not your move");
+      const c = int(col);
+      if (!(c >= 0 && c < COLS2)) fail("Pick one of the seven columns");
+      if (landingRow(this.board, c) < 0) fail("That column is full");
+      this.hover = c;
+      __privateMethod(this, _ConnectFourGame_instances, changed_fn7).call(this);
+    }
+    /** The player to move drops a disc into a column. */
+    drop(pid, col) {
+      if (this.phase !== "playing") fail("There is no game to play right now");
+      const seat = __privateMethod(this, _ConnectFourGame_instances, seatOf_fn).call(this, pid);
+      if (seat < 0) fail("You are not playing this game");
+      if (seat !== this.turn) fail("It is not your move");
+      const c = int(col);
+      if (!(c >= 0 && c < COLS2)) fail("Pick one of the seven columns");
+      const row = landingRow(this.board, c);
+      if (row < 0) fail("That column is full: pick another");
+      this.board[row][c] = seat;
+      this.moves += 1;
+      this.last = { seat, col: c, row, n: this.moves };
+      this.hover = null;
+      const line = winningLine(this.board, row, c);
+      if (line) {
+        this.winner = seat;
+        this.line = line;
+        this.wins[seat] += 1;
+        this.games += 1;
+        this.phase = "over";
+      } else if (this.moves >= ROWS2 * COLS2) {
+        this.draw = true;
+        this.games += 1;
+        this.phase = "over";
+      } else {
+        this.turn = 1 - seat;
+      }
+      __privateMethod(this, _ConnectFourGame_instances, changed_fn7).call(this);
+    }
+    // ---------- who may do what ----------
+    /** Host page and TV actions. */
+    act(action) {
+      switch (action) {
+        case "start":
+          return this.start();
+        case "endGame":
+          return this.endGame();
+        case "playAgain":
+          return this.playAgain();
+        default:
+          throw new GameError(`Unknown action ${action}`);
+      }
+    }
+    /** A message from a phone: either player may start, end and play again (no host to ask). */
+    onPlayer(player, msg) {
+      const pid = player.id;
+      switch (msg.t) {
+        case "start":
+          this.start();
+          return void 0;
+        case "end-game":
+          this.endGame();
+          return void 0;
+        case "play-again":
+          this.playAgain();
+          return void 0;
+        case "pick":
+          this.pick(pid, msg.col);
+          return void 0;
+        case "drop":
+          this.drop(pid, msg.col);
+          return { t: "ack", what: "drop" };
+        default:
+          return void 0;
+      }
+    }
+    /** Everything is public: there are no secrets in Connect Four. */
+    publicView() {
+      const players = this.phase === "lobby" ? this.room.players.map((p, i) => ({ p, seat: i })) : this.seats.map((id, seat) => ({ p: __privateMethod(this, _ConnectFourGame_instances, player_fn3).call(this, id), seat }));
+      return {
+        game: GAME7,
+        scoreFormat: "none",
+        lobbyTitle: NAME3,
+        phase: this.phase,
+        status: this.phase,
+        minPlayers: PLAYERS,
+        maxPlayers: PLAYERS,
+        hosted: this.room.hosts > 0,
+        cols: COLS2,
+        rows: ROWS2,
+        connect: CONNECT,
+        players: players.filter((x) => x.p).map(({ p, seat }) => ({ id: p.id, name: p.name, color: p.color, disc: DISCS[seat] ?? DISCS[1], seat, connected: this.room.connected.has(p.id), wins: this.wins[seat] ?? 0 })),
+        board: this.board.map((row) => row.slice()),
+        turn: this.phase === "playing" ? this.turn : null,
+        firstMover: this.phase === "lobby" ? null : this.firstMover,
+        hover: this.phase === "playing" ? this.hover : null,
+        last: this.last ? { ...this.last } : null,
+        moves: this.moves,
+        games: this.games,
+        winner: this.phase === "over" ? this.winner : null,
+        line: this.phase === "over" && this.line ? this.line.map((x) => x.slice()) : null,
+        draw: this.phase === "over" ? this.draw : false,
+        lineText: __privateMethod(this, _ConnectFourGame_instances, line_fn4).call(this)
+      };
+    }
+    /** A phone: the shared view, and which seat this player is (and whether it is their move). */
+    playerView(player) {
+      const v = this.publicView();
+      const seat = __privateMethod(this, _ConnectFourGame_instances, seatOf_fn).call(this, player.id);
+      v.me = { id: player.id, seat: this.phase === "lobby" ? this.room.players.findIndex((p) => p.id === player.id) : seat, myTurn: this.phase === "playing" && seat === this.turn, playing: this.phase === "lobby" || seat >= 0 };
+      return v;
+    }
+    hostView() {
+      return this.publicView();
+    }
+    // ---------- saving ----------
+    toJSON() {
+      return { phase: this.phase, seats: this.seats, board: this.board, turn: this.turn, firstMover: this.firstMover, hover: this.hover, last: this.last, moves: this.moves, winner: this.winner, line: this.line, draw: this.draw, games: this.games, wins: this.wins };
+    }
+    restore(data) {
+      __privateMethod(this, _ConnectFourGame_instances, reset_fn4).call(this);
+      this.phase = ["lobby", "playing", "over"].includes(data.phase) ? data.phase : "lobby";
+      this.seats = Array.isArray(data.seats) ? data.seats.slice(0, 2) : [null, null];
+      const ok = Array.isArray(data.board) && data.board.length === ROWS2 && data.board.every((r) => Array.isArray(r) && r.length === COLS2);
+      this.board = ok ? data.board.map((r) => r.map((x) => x === 0 || x === 1 ? x : null)) : emptyBoard();
+      this.turn = data.turn === 1 ? 1 : 0;
+      this.firstMover = data.firstMover === 1 ? 1 : 0;
+      this.hover = Number.isInteger(data.hover) ? data.hover : null;
+      this.last = data.last ?? null;
+      this.moves = int(data.moves) || 0;
+      this.winner = data.winner === 0 || data.winner === 1 ? data.winner : null;
+      this.line = Array.isArray(data.line) ? data.line : null;
+      this.draw = !!data.draw;
+      this.games = int(data.games) || 0;
+      this.wins = Array.isArray(data.wins) ? [int(data.wins[0]) || 0, int(data.wins[1]) || 0] : [0, 0];
+      if (!ok && this.phase !== "lobby") this.phase = "lobby";
+    }
+  };
+  _ConnectFourGame_instances = new WeakSet();
+  reset_fn4 = function() {
+    this.phase = "lobby";
+    this.seats = [null, null];
+    this.board = emptyBoard();
+    this.turn = 0;
+    this.firstMover = 0;
+    this.hover = null;
+    this.last = null;
+    this.moves = 0;
+    this.winner = null;
+    this.line = null;
+    this.draw = false;
+    this.games = 0;
+    this.wins = [0, 0];
+  };
+  changed_fn7 = function() {
+    this.room.changed();
+  };
+  seatOf_fn = function(pid) {
+    return this.seats.indexOf(pid);
+  };
+  player_fn3 = function(id) {
+    return this.room.players.find((p) => p.id === id) ?? null;
+  };
+  begin_fn = function() {
+    this.board = emptyBoard();
+    this.turn = this.firstMover;
+    this.hover = null;
+    this.last = null;
+    this.moves = 0;
+    this.winner = null;
+    this.line = null;
+    this.draw = false;
+    this.phase = "playing";
+    __privateMethod(this, _ConnectFourGame_instances, changed_fn7).call(this);
+  };
+  // ---------- views ----------
+  line_fn4 = function() {
+    const name = (seat) => __privateMethod(this, _ConnectFourGame_instances, player_fn3).call(this, this.seats[seat])?.name ?? "Someone";
+    switch (this.phase) {
+      case "lobby": {
+        const n = this.room.players.length;
+        return n < PLAYERS ? { text: "Waiting for players", next: `Connect Four is for ${PLAYERS} players` } : { text: "Ready to play", next: "Either player presses Start on their phone" };
+      }
+      case "playing":
+        return { text: `${name(this.turn)}\u2019s move`, next: `Four in a row wins. ${this.hover !== null ? "The disc is hovering: drop it!" : "Pick a column on your phone"}` };
+      default:
+        return this.draw ? { text: "It\u2019s a draw!", next: "The board is full" } : { text: `${name(this.winner)} wins!`, next: "Four in a row" };
+    }
+  };
+
+  // games/connectfour/index.js
+  var connectfour_default = {
+    id: "connectfour",
+    name: NAME3,
+    description: "Drop discs into the board and get four in a row. Two players, on their phones, with the board on the TV. No host needed.",
+    // Always two players, each on their own phone. Nothing to load: no question sets.
+    needs: { individuals: true },
+    maxPlayers: PLAYERS,
+    validateContent: () => fail("Connect Four has no question sets"),
+    create: (room) => new ConnectFourGame(room)
+  };
+
   // games/index.js
-  var GAMES = Object.fromEntries([jeopardy_default, feud_default, singo_default, spynight_default, piechase_default, guysvsgals_default].map((g) => [g.id, g]));
+  var GAMES = Object.fromEntries([jeopardy_default, feud_default, singo_default, spynight_default, piechase_default, guysvsgals_default, connectfour_default].map((g) => [g.id, g]));
 
   // room.js
   var VERSION = 2;

@@ -375,6 +375,24 @@ an empty deck is played as Our Facts. A TV does not deal the same card twice unt
 the trophy sliding, right and wrong, music under a charade, a trophy won and a fanfare for the winners. Files uploaded
 for Guys vs Gals take their place.
 
+## Connect Four
+
+Two players, each on their own phone, no host needed. The board is on the TV: seven columns, six rows. Players take
+turns dropping a disc into a column, and the first to line up **four in a row** (across, up and down, or diagonally)
+wins.
+
+**Starting.** The two players join with the room code (a third is told the game is full). Either one taps **Start game**
+once both are in. The first player to join is Red and moves first.
+
+**A move.** On your turn, tap a column on your phone: a ghost disc shows where it would land, and on the TV the disc
+hovers over that column. Tap another column to change your mind, then press **Drop!**. The disc falls on the TV. A full
+column can't be picked.
+
+**Winning.** The four winning discs glow on the TV and the winner gets the fireworks. A full board with no four is a
+draw. Wins are counted until the game is ended. Either player can press **Play again** (the other colour goes first), or
+**End game** (two taps) to go back to the lobby, which also clears the win counts. A host page, if there is one, can
+start, end and play again too. Nobody can be removed from the room while a game is under way.
+
 ## Players and teams
 
 - **Jeopardy** is always individuals, up to ten players.

@@ -11,6 +11,7 @@ enum FamilyGame: String, CaseIterable, Identifiable {
     case spynight
     case piechase
     case guysvsgals
+    case connectfour
 
     var id: String { rawValue }
 
@@ -90,6 +91,7 @@ enum FamilyGame: String, CaseIterable, Identifiable {
         case .spynight: return "Spy Night"
         case .piechase: return "Pie Chase"
         case .guysvsgals: return "Guys vs Gals"
+        case .connectfour: return "Connect Four"
         }
     }
 
@@ -102,6 +104,7 @@ enum FamilyGame: String, CaseIterable, Identifiable {
         case .spynight: return "Most of you are the Resistance. A few are Spies. Your phone tells you which."
         case .piechase: return "Roll, move round the wheel and answer to win a wedge in all six categories. Then race back to the hub."
         case .guysvsgals: return "The Guys answer about gal stuff, the Gals about guy stuff. Pull the trophy to your side, or race your pawns across."
+        case .connectfour: return "Drop your discs and get four in a row. Pick a column on your phone; the board is on the TV."
         }
     }
 
@@ -126,6 +129,9 @@ enum FamilyGame: String, CaseIterable, Identifiable {
         case .guysvsgals:
             return GameFacts(players: "2–30 players, Guys against Gals", host: .optional, devices: .shared,
                              devicesNote: "Everyone plays on their own phone, or several share one")
+        case .connectfour:
+            return GameFacts(players: "2 players", host: .notNeeded, devices: .each,
+                             devicesNote: "Each player picks their column on their own phone")
         }
     }
 
@@ -138,6 +144,7 @@ enum FamilyGame: String, CaseIterable, Identifiable {
         case .spynight: return "Tile-SpyNight"
         case .piechase: return "Tile-PieChase"
         case .guysvsgals: return "Tile-GuysVsGals"
+        case .connectfour: return "Tile-ConnectFour"
         }
     }
 
@@ -150,6 +157,7 @@ enum FamilyGame: String, CaseIterable, Identifiable {
         case .spynight: return Color(red: 0.85, green: 0.18, blue: 0.27)
         case .piechase: return Color(red: 0.66, green: 0.33, blue: 0.97)
         case .guysvsgals: return Color(red: 1.0, green: 0.31, blue: 0.64)
+        case .connectfour: return Color(red: 0.98, green: 0.80, blue: 0.08)
         }
     }
 }
