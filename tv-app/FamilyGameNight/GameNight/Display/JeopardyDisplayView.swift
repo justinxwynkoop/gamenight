@@ -68,7 +68,7 @@ struct JeopardyDisplayView: View {
                     phonesNote: phonesNote,
                     joinURL: client.joinURL,
                     onNewRoom: client.isLocal ? { showMenu = false; client.newRoom() } : nil,
-                    onEndGame: client.isLocal && (client.state?.jeopardy.map { $0.phase != .lobby } ?? client.state?.spyNight.map { $0.phase != .lobby } ?? client.state?.pieChase.map { $0.phase != .lobby } ?? client.state?.guysVsGals.map { $0.phase != .lobby } ?? client.state?.connectFour.map { $0.phase != "lobby" } ?? client.state?.reversi.map { $0.phase != "lobby" } ?? false)
+                    onEndGame: client.isLocal && (client.state?.gameHasStarted ?? false)
                         ? { showMenu = false; client.act("endGame") } : nil,
                     onChangeServer: { showMenu = false; onChangeServer() },
                     onExit: { showMenu = false; onExit() },
