@@ -58,6 +58,7 @@
     "holes": 9,
     "hole": 0,
     "opened": false,
+    "cols": 4,
     "players": [
       {
         "id": "p1",

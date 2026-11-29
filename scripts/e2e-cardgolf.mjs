@@ -1,5 +1,5 @@
 // Plays Card Golf in a real browser (Chromium via Playwright): the website's TV page runs the game, three phones join
-// through a stand-in for Supabase Realtime, three phones play all nine holes (every turn: take from the deck and swap it into the first face-down card), then play again and end the game.
+// through a stand-in for Supabase Realtime, three phones play all nine holes (every turn: take from the deck and swap it into the first face-down card; with one card left face down, skip once), then play again and end the game.
 //   node scripts/e2e-cardgolf.mjs            (SHOT_DIR=<folder> saves screenshots of the TV and the phones)
 import http from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
@@ -71,7 +71,7 @@ try {
   await until(async () => (await tv.locator('.cg-lobby .cg-pl').count()) === 3, 'three players in the TV lobby');
   await shot(tv, 'lobby'); await shot(ann, 'phone-lobby');
   await cy.getByRole('button', { name: /^start game$/i }).click();   // anyone may start
-  await until(async () => (await tv.locator('.cg-players .cg-pl').count()) === 3, 'the table on the TV');
+  await until(async () => (await tv.locator('.cg-circle .cg-seat').count()) === 3, 'the table on the TV');
   let turns = 0;
   for (let hole = 1; hole <= 9; hole++) {
     // Everyone turns over two cards first.
@@ -82,10 +82,10 @@ try {
         await sleep(120);
       }
     }
-    await until(async () => /turn$/.test((await tv.locator('.cg-say').first().innerText()).split('\n')[0].trim()) || (await tv.locator('.cg-score').count()) > 0, `play to open on hole ${hole}`);
+    await until(async () => !/turns over two cards/.test(await tv.locator('.cg-now').first().innerText()) || (await tv.locator('.cg-sheet').count()) > 0, `play to open on hole ${hole}`);
     if (hole === 1) { await shot(tv, 'tv-opened'); await shot(ann, 'phone-opened'); }
     const end = Date.now() + 120_000;
-    while (Date.now() < end && !(await tv.locator('.cg-score').count())) {
+    while (Date.now() < end && !(await tv.locator('.cg-sheet').count())) {
       let who = null;
       for (const p of phones) if (await p.locator('.cg-status.mine').count()) { who = p; break; }
       if (!who) { await sleep(60); continue; }
@@ -99,28 +99,31 @@ try {
       turns += 1;
       await sleep(80);
     }
-    await until(async () => (await tv.locator('.cg-score').count()) > 0, `the score card after hole ${hole}`, 20000);
-    const rows = await tv.locator('.cg-score tbody tr').count();
-    if (rows !== 3) fail(`the score card should have 3 rows, has ${rows}`);
+    await until(async () => (await tv.locator('.cg-sheet').count()) > 0, `the score card after hole ${hole}`, 20000);
+    // The Play Nine score card: a column for each player, nine hole rows, a sub total after each from the second, and the total.
+    const rows = await tv.locator('.cg-sheet tbody tr').count();
+    if (rows !== 17) fail(`the score card should have 17 rows (9 holes, 7 sub totals and the total), has ${rows}`);
+    const heads = await tv.locator('.cg-sheet thead th').count();
+    if (heads !== 4) fail(`the score card should have a hole column and three players, has ${heads} columns`);
     if (hole === 1) { await shot(tv, 'tv-holeover'); await shot(bo, 'phone-holeover'); }
     if (hole < 9) {
       await bo.getByRole('button', { name: /^next hole/i }).click();
-      await until(async () => (await tv.locator('.cg-score').count()) === 0, `hole ${hole + 1} to start`);
+      await until(async () => (await tv.locator('.cg-sheet').count()) === 0, `hole ${hole + 1} to start`);
     } else {
       await bo.getByRole('button', { name: /^see the final scores$/i }).click();
     }
   }
-  await until(async () => (await tv.locator('.cg-banner').count()) > 0, 'the winner banner on the TV', 20000);
-  const banner = await tv.locator('.cg-banner').innerText();
+  await until(async () => (await tv.locator('.cg-now.win').count()) > 0, 'the winner banner on the TV', 20000);
+  const banner = await tv.locator('.cg-now.win').innerText();
   if (!/wins!|tie!/.test(banner)) fail(`unexpected result: ${banner}`);
-  const cols = await tv.locator('.cg-score thead th').count();
-  if (cols !== 11) fail(`the final score card should have nine holes plus name and total (11 columns), has ${cols}`);
+  const filled = await tv.locator('.cg-sheet tbody tr:not(.sub):not(.total) td:not(.hole):not(:empty)').count();
+  if (filled !== 27) fail(`the final score card should have all 27 hole scores filled in (9 holes x 3 players), has ${filled}`);
   console.log(`played ${turns} turns over 9 holes; result: ${banner}`);
   await shot(tv, 'tv-over');
   await until(async () => (await ann.getByRole('button', { name: /^play again$/i }).count()) > 0, 'Play again on the phone');
   await shot(bo, 'phone-over');
   await bo.getByRole('button', { name: /^play again$/i }).click();
-  await until(async () => (await tv.locator('.cg-banner').count()) === 0 && (await tv.locator('.cg-score').count()) === 0, 'a fresh game after Play again');
+  await until(async () => (await tv.locator('.cg-now.win').count()) === 0 && (await tv.locator('.cg-sheet').count()) === 0, 'a fresh game after Play again');
   await ann.getByRole('button', { name: /end game/i }).click();
   await ann.getByRole('button', { name: /tap again to end/i }).click();
   await until(async () => (await tv.locator('.cg-lobby').count()) > 0, 'the lobby after ending the game');

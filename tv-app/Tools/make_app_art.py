@@ -870,7 +870,7 @@ def lastcard_tile(w, h):
 
 
 def cardgolf_tile(w, h):
-    """Card Golf: a green fairway with two rows of three cards (some face down, a matched column), a flag, and the title."""
+    """Card Golf: a green fairway with two rows of four cards (some face down, two matched columns), a flag, and the title."""
     ss = 3
     W, H = w * ss, h * ss
     img = Image.new("RGBA", (W, H), (5, 28, 20, 255))
@@ -879,40 +879,62 @@ def cardgolf_tile(w, h):
     # Rolling fairway bands along the bottom of the picture area.
     for i, (y, col) in enumerate(((0.62, (28, 120, 70, 255)), (0.70, (22, 100, 58, 255)))):
         d.ellipse([-W * 0.2, H * y, W * 1.2, H * (y + 0.6)], fill=col)
-    cw, ch = int(H * 0.19), int(H * 0.265)
-    gap = int(cw * 0.16)
+    cw, ch = int(H * 0.15), int(H * 0.21)
+    gap = int(cw * 0.14)
     font = ImageFont.truetype(os.path.join(APP_FONTS, "Unbounded-Black.ttf"), int(cw * 0.5))
     tones = {"low": (25, 181, 165), "a": (63, 163, 77), "b": (201, 151, 0), "c": (224, 70, 58)}
 
     def tone(v):
         return tones["low"] if v <= 0 else tones["a"] if v <= 4 else tones["b"] if v <= 8 else tones["c"]
 
-    layout = [[7, None, 3], [7, 11, None]]    # None = face down; the two 7s in column 0 are a match
-    gw = 3 * cw + 2 * gap
-    gx, gy = (W - gw) / 2 + W * 0.04, H * 0.09
+    layout = [[7, None, 3, 9], [7, 11, None, 9]]    # None = face down; the 7s in column 0 and the 9s in column 3 are matches (a bonus)
+    gw = 4 * cw + 3 * gap
+    gx, gy = (W - gw) / 2 + W * 0.05, H * 0.12
+
+    def gradient(top, bottom):
+        g = Image.new("RGBA", (cw, ch))
+        gd = ImageDraw.Draw(g)
+        for y in range(ch):
+            t = y / max(1, ch - 1)
+            gd.line([(0, y), (cw, y)], fill=tuple(int(top[i] + (bottom[i] - top[i]) * t) for i in range(3)) + (255,))
+        return g
+
+    def card_image(v):
+        """A Play Nine style card: a pale sky face with green hills and the number, or a sunset back with a flag in the hole."""
+        face = v is not None
+        c = gradient((143, 211, 240), (201, 237, 249)) if face else gradient((249, 212, 35), (249, 161, 27))
+        cd = ImageDraw.Draw(c)
+        cd.ellipse([-cw * 0.45, ch * 0.74, cw * 1.45, ch * 1.3], fill=(79, 155, 58, 255))
+        cd.ellipse([cw * 0.0, ch * 0.8, cw * 2.2, ch * 1.3], fill=(140, 200, 75, 255))
+        if face:
+            t = str(v)
+            bb = cd.textbbox((0, 0), t, font=font)
+            cd.text(((cw - (bb[2] - bb[0])) / 2 - bb[0], ch * 0.36 - (bb[3] - bb[1]) / 2 - bb[1]), t, font=font, fill=(27, 27, 34, 255))
+            cd.polygon([(cw * 0.76, 0), (cw, 0), (cw, cw * 0.24)], fill=(255, 255, 255, 255))
+        else:
+            cd.rectangle([cw * 0.49, ch * 0.2, cw * 0.52, ch * 0.78], fill=(217, 239, 201, 255))
+            cd.polygon([(cw * 0.52, ch * 0.2), (cw * 0.86, ch * 0.27), (cw * 0.52, ch * 0.34)], fill=(122, 200, 70, 255))
+            cd.ellipse([cw * 0.37, ch * 0.78, cw * 0.63, ch * 0.83], fill=(27, 42, 20, 255))
+        mask = Image.new("L", (cw, ch), 0)
+        ImageDraw.Draw(mask).rounded_rectangle([0, 0, cw - 1, ch - 1], radius=cw * 0.1, fill=255)
+        out = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+        out.paste(c, (0, 0), mask)
+        ImageDraw.Draw(out).rounded_rectangle([0, 0, cw - 1, ch - 1], radius=cw * 0.1, outline=(27, 27, 34, 255), width=max(3, int(cw * 0.04)))
+        return out
+
     for r in range(2):
-        for c in range(3):
-            x = gx + c * (cw + gap)
-            y = gy + r * (ch + gap)
+        for c in range(4):
+            x = int(gx + c * (cw + gap))
+            y = int(gy + r * (ch + gap))
             v = layout[r][c]
             sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
             ImageDraw.Draw(sh).rounded_rectangle([x + 6, y + 14, x + cw + 6, y + ch + 14], radius=cw * 0.12, fill=(0, 0, 0, 140))
             img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(radius=H * 0.01)))
-            d = ImageDraw.Draw(img)
-            if v is None:
-                d.rounded_rectangle([x, y, x + cw, y + ch], radius=cw * 0.12, fill=(31, 122, 84, 255), outline=(255, 255, 255, 255), width=max(4, int(cw * 0.05)))
-                for k in range(-ch, cw + ch, int(cw * 0.22)):
-                    d.line([x + max(0, k), y + max(0, -k), x + min(cw, k + ch), y + min(ch, ch - k + ch)], fill=(26, 106, 72, 255), width=3)
-                d.rounded_rectangle([x, y, x + cw, y + ch], radius=cw * 0.12, outline=(255, 255, 255, 255), width=max(4, int(cw * 0.05)))
-            else:
-                glow = (r == 0 and c == 0) or (r == 1 and c == 0)
-                if glow:
-                    d.rounded_rectangle([x - 8, y - 8, x + cw + 8, y + ch + 8], radius=cw * 0.14, outline=(255, 255, 255, 255), width=8)
-                d.rounded_rectangle([x, y, x + cw, y + ch], radius=cw * 0.12, fill=(255, 255, 255, 255))
-                d.rounded_rectangle([x + cw * 0.07, y + cw * 0.07, x + cw * 0.93, y + ch - cw * 0.07], radius=cw * 0.09, outline=tone(v) + (220,), width=max(3, int(cw * 0.05)))
-                t = str(v)
-                bb = d.textbbox((0, 0), t, font=font)
-                d.text((x + (cw - (bb[2] - bb[0])) / 2 - bb[0], y + (ch - (bb[3] - bb[1])) / 2 - bb[1]), t, font=font, fill=tone(v) + (255,))
+            if c in (0, 3):    # the matched columns shine
+                glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+                ImageDraw.Draw(glow).rounded_rectangle([x - 8, y - 8, x + cw + 8, y + ch + 8], radius=cw * 0.14, outline=(246, 194, 27, 255), width=10)
+                img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(radius=3)))
+            img.alpha_composite(card_image(v), (x, y))
     # The flag: a pole in the left of the picture, with a red pennant.
     fx, fy0, fy1 = W * 0.17, H * 0.2, H * 0.62
     d = ImageDraw.Draw(img)

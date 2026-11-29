@@ -58,6 +58,7 @@
     "holes": 9,
     "hole": 1,
     "opened": true,
+    "cols": 4,
     "players": [
       {
         "id": "p1",
@@ -77,27 +78,35 @@
           },
           {
             "up": true,
-            "value": 11
-          },
-          {
-            "up": true,
-            "value": 10
-          },
-          {
-            "up": true,
             "value": 10
           },
           {
             "up": true,
             "value": 4
+          },
+          {
+            "up": true,
+            "value": 9
+          },
+          {
+            "up": true,
+            "value": 9
+          },
+          {
+            "up": true,
+            "value": 8
+          },
+          {
+            "up": true,
+            "value": 3
           }
         ],
-        "flipped": 6,
-        "visible": 45,
+        "flipped": 8,
+        "visible": 53,
         "scores": [
-          45
+          53
         ],
-        "total": 45
+        "total": 53
       },
       {
         "id": "p2",
@@ -109,19 +118,11 @@
         "grid": [
           {
             "up": true,
-            "value": 5
-          },
-          {
-            "up": true,
             "value": 12
           },
           {
             "up": true,
-            "value": 11
-          },
-          {
-            "up": true,
-            "value": 4
+            "value": 5
           },
           {
             "up": true,
@@ -130,14 +131,30 @@
           {
             "up": true,
             "value": 9
+          },
+          {
+            "up": true,
+            "value": 9
+          },
+          {
+            "up": true,
+            "value": 3
+          },
+          {
+            "up": true,
+            "value": 3
+          },
+          {
+            "up": true,
+            "value": 8
           }
         ],
-        "flipped": 6,
-        "visible": 45,
+        "flipped": 8,
+        "visible": 53,
         "scores": [
-          45
+          53
         ],
-        "total": 45
+        "total": 53
       },
       {
         "id": "p3",
@@ -149,19 +166,11 @@
         "grid": [
           {
             "up": true,
-            "value": 12
-          },
-          {
-            "up": true,
             "value": 4
           },
           {
             "up": true,
-            "value": 4
-          },
-          {
-            "up": true,
-            "value": 10
+            "value": 11
           },
           {
             "up": true,
@@ -170,31 +179,47 @@
           {
             "up": true,
             "value": 3
+          },
+          {
+            "up": true,
+            "value": 3
+          },
+          {
+            "up": true,
+            "value": 9
+          },
+          {
+            "up": true,
+            "value": 8
+          },
+          {
+            "up": true,
+            "value": 8
           }
         ],
-        "flipped": 6,
-        "visible": 43,
+        "flipped": 8,
+        "visible": 56,
         "scores": [
-          43
+          56
         ],
-        "total": 43
+        "total": 56
       }
     ],
     "turn": null,
-    "discardTop": 11,
-    "drawCount": 77,
+    "discardTop": 4,
+    "drawCount": 65,
     "held": null,
     "finisher": 0,
     "last": {
-      "n": 12,
-      "text": "Maya put a 3 in place of a 11"
+      "n": 18,
+      "text": "Maya put a 8 in place of a 4"
     },
-    "moves": 12,
+    "moves": 18,
     "games": 0,
     "winners": [],
     "lineText": {
       "text": "Hole 1 is over",
-      "next": "Maya put a 3 in place of a 11"
+      "next": "Maya put a 8 in place of a 4"
     }
   }
 }

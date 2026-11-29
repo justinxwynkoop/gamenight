@@ -458,23 +458,37 @@ removed from the room while a game is under way. The TV only ever shows how many
 ## Card Golf
 
 A golf card game for **2 to 6 players** over **nine holes**, each on their own phone with the table on the TV. No host
-needed. (An original golf-style card game: "Play Nine" is a product name.) The lowest total score after nine holes wins.
+needed. It follows the rules of the card game **Play Nine** (under an original name: "Play Nine" is a product name); the
+cards copy its look: a sunset back with a flag in a hole, and a sky-and-hill face. The lowest total score after nine holes
+wins.
 
-**Starting.** Everyone joins with the room code. Anyone taps **Start game** once at least two are in. Each player has six
-cards in two rows of three, all face down, and turns two of them over to start (everyone at once, any two).
+**Starting.** Everyone joins with the room code. Anyone taps **Start game** once at least two are in. Each player has
+**eight cards face down in two rows of four** and turns over any two of them to start (everyone at once).
 
-**A turn.** Take the top card of the **deck** or the top card of the **discard pile** (tap it on your phone).
-- A card from the **discard pile** has to be swapped in: tap one of your six cards, which goes on the discard pile, and
-  the new card takes its place face up.
-- A card from the **deck** can be swapped the same way, or you can **throw it away and flip a card**: the card goes on
-  the discard pile and you turn one of your face-down cards over instead.
+**A turn.** Take the top card of the **deck** or of the **discard pile** (tap it on your phone).
+- A card from the **deck** can replace any one of your eight cards, face up or face down (the card it replaces goes on the
+  discard pile for everyone to see), **or** you can throw it away and turn one of your face-down cards over.
+- A card from the **discard pile** has to replace one of your cards.
+- You must turn over or replace a card on every turn, and you may replace a face-up card again and again, as long as one
+  of your cards is still face down.
+- **Lining up the final putt:** with only one face-down card left you may **skip** a turn: draw from the deck and throw the
+  card away without using it (and keep the last card face down). You can skip again and again.
 
-**Scoring.** Cards are worth their number (0 to 12), and the four **Hole-in-One** cards are worth **-5**. **Two cards of
-the same number in a column (one above the other) score nothing**, both of them. Each hole's score is the six cards added
-up that way. The TV and your phone show what each player is *showing* so far (their face-up cards).
+**Scoring.** Every card counts its number, 0 to 12 (there are eight of each), and the four **Hole-in-One** cards count
+**-5**. Two cards of the same number in a column (one above the other) **cancel out for 0**. The same number matched in two,
+three or four columns earns a **bonus** of **-10**, **-15** or **-20** (the columns do not have to be next to each other). Hole-in-One
+cards never cancel: each counts -5 (a column of two is -10), but two columns of them earn a -10 bonus (four cards: -30). Columns
+that cancel glow white on the TV and phones, and columns that earn a bonus glow gold. The TV and your phone show what each
+player is *showing* so far (their face-up cards).
 
-**Ending a hole.** When a player turns their last card face up, everyone else gets **one more turn**, then every card is
-turned over and the hole is scored. Anyone presses **Next hole** on their phone; the next player starts each hole.
+**Ending a hole.** When a player turns their last card face up (turning it over or replacing it), play ends for them and
+everyone else gets **one more turn**; then every card is turned over and the hole is scored. Anyone presses **Next hole** on
+their phone; the player after the last one starts each hole.
+
+**The TV.** The players sit in a circle in turn order, with the deck, the discard pile and the card in hand in the middle
+and a ring showing the way round; the player whose turn it is has their name lit up. Between holes (and at the end) the
+**score card** shows, laid out like the Play Nine score card: a column for each player, a row for each hole, a sub total after
+each hole from the second, and the total.
 
 **Winning.** After nine holes the lowest total wins (a tie is shared). Anyone can press **Play again** (the scores start
 again) or **End game** (two taps) to go back to the lobby. If the player to move has dropped off, anyone else can press

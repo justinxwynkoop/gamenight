@@ -17,7 +17,7 @@ struct CGPlayer: Decodable, Equatable, Identifiable {
     var seat: Int
     var connected: Bool
     var wins: Int
-    /// Six slots: slot i is in column i % 3, row i / 3 (the two cards in a column pair up).
+    /// Eight slots in two rows of four: slot i is in column i % 4, row i / 4 (the two cards in a column pair up).
     var grid: [CGSlot]
     var flipped: Int
     /// The score of what is face up now.
@@ -28,6 +28,26 @@ struct CGPlayer: Decodable, Equatable, Identifiable {
 }
 
 /// The card the player to move has taken and not yet placed.
+extension CGPlayer {
+    /// What each of the four columns is doing, for the shine: `match` (two of the same number, face up: it cancels) and `bonus` (that
+    /// number is matched in two or more columns, or two columns of Hole-in-One cards: a bonus on top). The engine scores it
+    /// (games/cardgolf/game.js); this only decides what shines.
+    func columnStates(cols: Int = 4) -> [(match: Bool, bonus: Bool)] {
+        var states = Array(repeating: (match: false, bonus: false), count: cols)
+        guard grid.count == cols * 2 else { return states }
+        var byValue: [Int: [Int]] = [:]
+        var holeInOneColumns: [Int] = []
+        for c in 0 ..< cols {
+            let a = grid[c], b = grid[c + cols]
+            guard a.up, b.up, let x = a.value, x == b.value else { continue }
+            if x == -5 { holeInOneColumns.append(c) } else { states[c].match = true; byValue[x, default: []].append(c) }
+        }
+        for list in byValue.values where list.count >= 2 { for c in list { states[c].bonus = true } }
+        if holeInOneColumns.count >= 2 { for c in holeInOneColumns { states[c].bonus = true } }
+        return states
+    }
+}
+
 struct CGHeld: Decodable, Equatable {
     var value: Int
     /// "deck" or "discard".
@@ -70,6 +90,9 @@ struct CardGolfState: Decodable, Equatable {
     /// The winners' player ids once the game is over (more than one for a tie).
     var winners: [String]
     var lineText: CGLine
+
+    /// Columns in a player's grid.
+    var cols: Int?
 
     var isOver: Bool { phase == "over" }
     var showsScoreCard: Bool { phase == "holeover" || phase == "over" }
