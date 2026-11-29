@@ -2,7 +2,8 @@
 // card that matches the top card by colour or by number/symbol, or draw one. Skip, Reverse and Draw Two do what they say,
 // Wilds pick the colour, and a Wild Draw Four may only be played when you hold no card of the current colour. When you
 // are down to your last card you must call "Last card!" before the next player moves, or anyone can catch you and make
-// you draw two. The first to empty their hand wins.
+// you draw two (calling it with more than one card is a false alarm: you draw a card; and a player who draws has to call again
+// once they are back down to one). The first to empty their hand wins.
 //
 // (It is the classic family "Uno"-style game, with an original name: Uno is a trademark.)
 //
@@ -141,7 +142,7 @@ export class LastCardGame {
   #give(pid, n) {
     let got = 0;
     for (let i = 0; i < n; i++) { const c = this.#drawCard(); if (!c) break; this.hands[pid].push(c); got += 1; }
-    if (this.hands[pid].length > 2) delete this.called[pid];
+    if (got) delete this.called[pid];     // a card added to the hand: "Last card!" has to be called again once it is down to one
     return got;
   }
   #step(from, steps = 1) {
@@ -210,7 +211,7 @@ export class LastCardGame {
     this.moves += 1;
     if (!card) { this.turn = this.#step(this.turn); this.last = { n: this.moves, text: `${this.#name(pid)} could not draw: the piles are empty` }; this.#changed(); return; }
     hand.push(card);
-    if (hand.length > 2) delete this.called[pid];
+    delete this.called[pid];   // even a player who had called with one card: drawing means they must call again once down to one
     if (canPlay(card, this.#top, this.color, hand)) {
       this.drew = card.id;
       this.last = { n: this.moves, text: `${this.#name(pid)} drew a card` };
@@ -231,12 +232,21 @@ export class LastCardGame {
     this.last = { n: this.moves, text: `${this.#name(pid)} kept the card and passed` };
     this.#changed();
   }
-  /** "Last card!": allowed with one or two cards in hand (so it can be said before the second to last is played). */
+  /**
+   * "Last card!": said when you are down to one card. Said with any other number of cards it is a false alarm and you draw a
+   * card as a penalty. A player who draws (then plays it, or another card, and is down to one again) has to call again.
+   */
   callLast(pid) {
     if (this.phase !== 'playing') fail('There is no game to play right now');
     if (this.#seatOf(pid) < 0) fail('You are not playing this game');
     const n = this.hands[pid].length;
-    if (n > 2) fail('You can only call "Last card" with two cards or fewer');
+    if (n !== 1) {
+      this.#give(pid, 1);
+      this.last = { n: this.moves, text: `${this.#name(pid)} called Last card with ${n} cards and draws one` };
+      this.#changed();
+      return;
+    }
+    if (this.called[pid]) return;     // already called
     this.called[pid] = true;
     if (this.catchable === pid) this.catchable = null;
     this.last = { n: this.moves, text: `${this.#name(pid)} called Last card!` };
@@ -349,7 +359,8 @@ export class LastCardGame {
       drew: myTurn ? this.drew : null,
       canDraw: myTurn && this.drew === null,
       canPass: myTurn && this.drew !== null,
-      canCall: playing && seat >= 0 && hand.length <= 2 && !this.called[id],
+      canCall: playing && seat >= 0 && !(hand.length === 1 && this.called[id]),
+      lastCardDue: playing && seat >= 0 && hand.length === 1 && !this.called[id],
       canCatch: playing && this.catchable !== null && this.catchable !== id && seat >= 0,
       canSkipAway: playing && seat >= 0 && !myTurn && mover !== null && !this.room.connected.has(mover),
     };

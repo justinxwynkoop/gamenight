@@ -19,7 +19,7 @@ export function render(raw, ctx) {
   } else {
     body.push(card(eyebrow('Now'), h('div', { class: 'card-title' }, g.lineText.text), h('p', { class: 'dim' }, g.lineText.next),
       h('div', { class: 'lc-p' },
-        h('div', { class: 'lc-mid' }, h('div', { class: `lc-top ${g.color ?? ''}` }, g.top ? cardEl(g.top) : null)),
+        h('div', { class: 'lc-mid' }, h('div', { class: `lc-top ${g.color ?? ''}` }, g.top ? cardEl(g.top, { as: g.color }) : null)),
         h('div', { class: 'lc-others' }, g.players.map((p) => chip(g, p))))));
     if (g.phase === 'over') dock.push(button({ label: 'Play again', icon: 'refresh', kind: 'primary', size: 'lg', block: true, onclick: () => act('playAgain') }));
   }

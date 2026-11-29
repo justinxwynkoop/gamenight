@@ -77,7 +77,7 @@ try {
   for (const p of phones) { const n = await p.locator('.lc-hand .lc-card').count(); if (n !== 7) fail(`a phone should hold 7 cards, holds ${n}`); }
   let turns = 0; let draws = 0; let wilds = 0; let calls = 0; let catches = 0;
   const end = Date.now() + 170_000;
-  while (Date.now() < end && !(await tv.locator('.lc-banner').count())) {
+  while (Date.now() < end && !(await tv.locator('.lc-now.win').count())) {
     let who = null;
     for (const p of phones) if (await p.locator('.lc-status.mine').count()) { who = p; break; }
     if (!who) { await sleep(60); continue; }
@@ -100,15 +100,15 @@ try {
     }
     await sleep(80);
   }
-  await until(async () => (await tv.locator('.lc-banner').count()) > 0, 'the winner banner on the TV', 20000);
-  const banner = await tv.locator('.lc-banner').innerText();
+  await until(async () => (await tv.locator('.lc-now.win').count()) > 0, 'the winner banner on the TV', 20000);
+  const banner = await tv.locator('.lc-now.win').innerText();
   if (!/wins!/.test(banner)) fail(`unexpected result: ${banner}`);
   console.log(`played ${turns} cards, ${draws} draws, ${wilds} wilds, ${calls} calls, ${catches} catches; result: ${banner}`);
   await shot(tv, 'tv-over');
   await until(async () => (await ann.getByRole('button', { name: /^play again$/i }).count()) > 0, 'Play again on the phone');
   await shot(bo, 'phone-over');
   await bo.getByRole('button', { name: /^play again$/i }).click();
-  await until(async () => (await tv.locator('.lc-banner').count()) === 0, 'a fresh deal after Play again');
+  await until(async () => (await tv.locator('.lc-now.win').count()) === 0, 'a fresh deal after Play again');
   for (const p of phones) await until(async () => (await p.locator('.lc-hand .lc-card').count()) === 7, 'a phone to hold 7 new cards after Play again');
   await ann.getByRole('button', { name: /end game/i }).click();
   await ann.getByRole('button', { name: /tap again to end/i }).click();

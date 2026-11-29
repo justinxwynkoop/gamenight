@@ -7519,7 +7519,7 @@
         return;
       }
       hand.push(card);
-      if (hand.length > 2) delete this.called[pid];
+      delete this.called[pid];
       if (canPlay(card, __privateGet(this, _LastCardGame_instances, top_get), this.color, hand)) {
         this.drew = card.id;
         this.last = { n: this.moves, text: `${__privateMethod(this, _LastCardGame_instances, name_fn3).call(this, pid)} drew a card` };
@@ -7540,12 +7540,21 @@
       this.last = { n: this.moves, text: `${__privateMethod(this, _LastCardGame_instances, name_fn3).call(this, pid)} kept the card and passed` };
       __privateMethod(this, _LastCardGame_instances, changed_fn9).call(this);
     }
-    /** "Last card!": allowed with one or two cards in hand (so it can be said before the second to last is played). */
+    /**
+     * "Last card!": said when you are down to one card. Said with any other number of cards it is a false alarm and you draw a
+     * card as a penalty. A player who draws (then plays it, or another card, and is down to one again) has to call again.
+     */
     callLast(pid) {
       if (this.phase !== "playing") fail("There is no game to play right now");
       if (__privateMethod(this, _LastCardGame_instances, seatOf_fn3).call(this, pid) < 0) fail("You are not playing this game");
       const n = this.hands[pid].length;
-      if (n > 2) fail('You can only call "Last card" with two cards or fewer');
+      if (n !== 1) {
+        __privateMethod(this, _LastCardGame_instances, give_fn).call(this, pid, 1);
+        this.last = { n: this.moves, text: `${__privateMethod(this, _LastCardGame_instances, name_fn3).call(this, pid)} called Last card with ${n} cards and draws one` };
+        __privateMethod(this, _LastCardGame_instances, changed_fn9).call(this);
+        return;
+      }
+      if (this.called[pid]) return;
       this.called[pid] = true;
       if (this.catchable === pid) this.catchable = null;
       this.last = { n: this.moves, text: `${__privateMethod(this, _LastCardGame_instances, name_fn3).call(this, pid)} called Last card!` };
@@ -7676,7 +7685,8 @@
         drew: myTurn ? this.drew : null,
         canDraw: myTurn && this.drew === null,
         canPass: myTurn && this.drew !== null,
-        canCall: playing && seat >= 0 && hand.length <= 2 && !this.called[id],
+        canCall: playing && seat >= 0 && !(hand.length === 1 && this.called[id]),
+        lastCardDue: playing && seat >= 0 && hand.length === 1 && !this.called[id],
         canCatch: playing && this.catchable !== null && this.catchable !== id && seat >= 0,
         canSkipAway: playing && seat >= 0 && !myTurn && mover !== null && !this.room.connected.has(mover)
       };
@@ -7794,7 +7804,7 @@
       this.hands[pid].push(c);
       got += 1;
     }
-    if (this.hands[pid].length > 2) delete this.called[pid];
+    if (got) delete this.called[pid];
     return got;
   };
   step_fn = function(from, steps = 1) {

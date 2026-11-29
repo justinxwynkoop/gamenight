@@ -440,8 +440,15 @@ acts like Skip); **Draw Two** makes the next player draw two and lose their turn
 **Wild Draw Four** picks the colour and the next player draws four and loses their turn, but it can only be played when
 you hold no card of the current colour (the game checks, so there is no bluffing to argue about).
 
-**Last card!** When you are down to one or two cards, press **Last card!** on your phone. If you are down to one card and
-have not called, anyone can press **Catch** before the next player moves, and you draw two.
+**Last card!** When you are down to one card, press **Last card!** on your phone. If you have one card left and have not
+called, anyone can press **Catch** before the next player moves, and you draw two. Pressing it when you do *not* have
+exactly one card left is a false alarm: you draw a card as a penalty. If you had called, but then have to draw (and play
+the drawn card, or another, so you are down to one again), you have to call again.
+
+**On the TV.** The card in play is in the middle with the draw pile beside it (a Wild or Wild Draw Four takes the colour
+that was chosen, so everyone can see it), and the players sit in a circle around it in turn order, so the direction of
+play is easy to see: a ring in the middle turns the way the game is going. The player whose turn it is has their name lit
+up. What just happened is in the top corner.
 
 **Winning.** The first player out of cards wins; wins are counted until the game is ended. Anyone can press **Play
 again** (the next player goes first) or **End game** (two taps) to go back to the lobby. If the player to move has
