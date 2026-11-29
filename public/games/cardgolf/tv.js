@@ -4,26 +4,8 @@
 // bottom of a TV screen can be cut off. Nothing here is secret.
 import { h } from '../../common.js';
 import { celebrate } from '../../fireworks.js';
+import { directionRing } from '../../ring.js';
 import { loadStyles, cardEl, gridEl, scoreCard } from './shared.js';
-
-const SVG = 'http://www.w3.org/2000/svg';
-/** The ring in the middle: dashed, with arrowheads running clockwise (the way play goes), turning slowly. */
-function ring() {
-  const svg = document.createElementNS(SVG, 'svg');
-  svg.setAttribute('viewBox', '-100 -100 200 200');
-  svg.setAttribute('class', 'cg-ring');
-  const c = document.createElementNS(SVG, 'circle');
-  c.setAttribute('r', '90'); c.setAttribute('fill', 'none'); c.setAttribute('stroke', 'currentColor'); c.setAttribute('stroke-width', '2.2'); c.setAttribute('stroke-dasharray', '10 9'); c.setAttribute('stroke-linecap', 'round');
-  svg.append(c);
-  for (let i = 0; i < 6; i++) {
-    const a = (i * 60 * Math.PI) / 180;
-    const g = document.createElementNS(SVG, 'path');
-    g.setAttribute('d', 'M -7 -8 L 9 0 L -7 8 Z'); g.setAttribute('fill', 'currentColor');
-    g.setAttribute('transform', `translate(${90 * Math.cos(a)} ${90 * Math.sin(a)}) rotate(${i * 60 + 90})`);
-    svg.append(g);
-  }
-  return svg;
-}
 
 /** The size of a card at the table: smaller the more players there are to fit round the circle. */
 const tileWidth = (n) => (n <= 2 ? '8.4vmin' : n <= 4 ? '6.4vmin' : '5.2vmin');
@@ -73,7 +55,7 @@ export function render(v, ctx) {
     : h('div', { class: 'cg-now' }, g.finisher !== null ? `${g.players.find((p) => p.seat === g.finisher)?.name ?? 'Someone'} is out: one last turn each. ` : '', g.last?.text ?? g.lineText.text);
   return h('div', { class: 'cg-tv' }, h('div', { class: 'cg-top' }, title, now),
     h('div', { class: 'cg-circle' },
-      ring(),
+      directionRing('cardgolf', 1, { height: '56%', secs: 26, color: 'rgba(255, 255, 255, .26)' }),
       h('div', { class: 'cg-piles' },
         h('div', { class: 'pile' }, cardEl({ up: false, value: null }), h('div', { class: 'lbl' }, `Deck · ${g.drawCount}`)),
         h('div', { class: 'pile' }, g.discardTop === null ? cardEl(null) : cardEl({ up: true, value: g.discardTop }), h('div', { class: 'lbl' }, 'Discard')),

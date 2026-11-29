@@ -4,30 +4,10 @@
 // can be cut off. Hands are on the phones: the TV never sees a card in one.
 import { h } from '../../common.js';
 import { celebrate } from '../../fireworks.js';
+import { directionRing } from '../../ring.js';
 import { loadStyles, cardEl, backEl } from './shared.js';
 
 let lastTopId = null;
-const SVG = 'http://www.w3.org/2000/svg';
-
-/** The ring round the table: dashed, with arrowheads running clockwise (flipped when the game goes the other way), turning slowly. */
-function ring(dir) {
-  const svg = document.createElementNS(SVG, 'svg');
-  svg.setAttribute('viewBox', '-100 -100 200 200');
-  svg.setAttribute('class', `lc-ring ${dir === -1 ? 'rev' : ''}`);
-  const c = document.createElementNS(SVG, 'circle');
-  c.setAttribute('r', '90'); c.setAttribute('fill', 'none'); c.setAttribute('stroke', 'currentColor'); c.setAttribute('stroke-width', '2.2'); c.setAttribute('stroke-dasharray', '10 9'); c.setAttribute('stroke-linecap', 'round');
-  svg.append(c);
-  for (let i = 0; i < 6; i++) {
-    const a = (i * 60 * Math.PI) / 180;
-    const g = document.createElementNS(SVG, 'path');
-    g.setAttribute('d', 'M -7 -8 L 9 0 L -7 8 Z');
-    g.setAttribute('fill', 'currentColor');
-    g.setAttribute('transform', `translate(${90 * Math.cos(a)} ${90 * Math.sin(a)}) rotate(${i * 60 + 90})`);
-    svg.append(g);
-  }
-  return svg;
-}
-
 /** A player's place at the table: name, cards left, and a badge when they are down to one. `i` of `n` round the circle, the first at the top. */
 function seat(g, p, i, n) {
   const turn = g.phase === 'playing' && g.turn === p.seat;
@@ -72,7 +52,7 @@ export function render(v, ctx) {
   return h('div', { class: 'lc-tv' },
     h('div', { class: 'lc-top-bar' }, h('h1', {}, 'Last ', h('span', {}, 'Card')), now),
     h('div', { class: 'lc-circle' },
-      ring(g.dir),
+      directionRing('lastcard', g.dir, { height: '54%', secs: 22 }),
       h('div', { class: 'lc-centre' },
         h('div', { class: 'lc-pile' }, backEl(), h('div', { class: 'lbl' }, `${g.drawCount} to draw`)),
         h('div', { class: `lc-top ${g.color ?? ''} ${fresh ? 'fresh' : ''}` }, g.top ? cardEl(g.top, { as: g.color }) : null)),

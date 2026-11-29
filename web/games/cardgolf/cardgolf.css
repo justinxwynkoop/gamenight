@@ -11,7 +11,8 @@
     linear-gradient(#8fd3f0, #c9edf9); color: var(--cg-ink);
   font-family: 'Kalam', 'Outfit', system-ui, sans-serif; font-weight: 700; font-size: calc(var(--cg-w, 56px) * .62); line-height: 1; }
 .cg-card.up b { position: relative; z-index: 1; font-weight: 700; margin-top: -8%; text-shadow: 0 0 .05em #fff, 0 0 .12em #fff; letter-spacing: -.02em; }
-.cg-card.up.neg b { font-size: .86em; }
+.cg-card.up.two b { font-size: .74em; letter-spacing: -.05em; }   /* two-digit and negative numbers (12, -5) are smaller so they stay inside the card */
+.cg-card.up b { padding: 0 .03em; }
 /* a curled corner, like the real cards */
 .cg-card.up::after { content: ''; position: absolute; top: -1px; right: -1px; width: 24%; aspect-ratio: 1; background: linear-gradient(225deg, #fff 0 50%, #d7e3ea 50% 100%); border-bottom-left-radius: 70%; box-shadow: -1px 1px 2px rgba(0, 0, 0, .25); }
 /* the back: a sunset, rolling hills, and a flag in the hole */
@@ -54,8 +55,6 @@ button.cg-card.pick { outline: 3px dashed rgba(255, 255, 255, .9); outline-offse
 @keyframes cg-popb { from { transform: scale(.5); opacity: 0; } }
 /* the table: players on a circle, the piles in the middle, a ring showing the way round (clockwise) */
 .cg-circle { position: relative; min-height: 0; justify-self: center; height: 100%; width: min(100%, calc((100vh - 14vmin) * 1.5)); }
-.cg-ring { position: absolute; left: 50%; top: 50%; height: 56%; width: auto; aspect-ratio: 1; transform: translate(-50%, -50%); color: rgba(255, 255, 255, .26); animation: cg-spin 26s linear infinite; pointer-events: none; }
-@keyframes cg-spin { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
 .cg-piles { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: flex-start; gap: 2.4vmin; }
 .cg-piles .pile { display: grid; justify-items: center; gap: .8vmin; }
 .cg-piles .lbl { font-size: 1.9vmin; font-weight: 800; color: #9fd0bc; letter-spacing: .08em; text-transform: uppercase; text-align: center; }
@@ -118,7 +117,7 @@ table.cg-sheet { border-collapse: collapse; font-variant-numeric: tabular-nums; 
 .cg-mid .pile { display: grid; justify-items: center; gap: 4px; font-size: 12px; font-weight: 800; color: #9fd0bc; letter-spacing: .06em; text-transform: uppercase; }
 .cg-mid .cg-card { --cg-w: 64px; }
 .cg-mine { display: grid; gap: 8px; justify-items: center; padding: 10px; border-radius: 16px; background: rgba(255, 255, 255, .06); }
-.cg-mine .cg-card { --cg-w: calc((100vw - 90px) / 4.6); max-width: 76px; }
+.cg-mine .cg-card { --cg-w: min(76px, calc((100vw - 90px) / 4.6)); }   /* one size for the card and its number: a cap on the box alone left the number sized for a wider card */
 .cg-others { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .cg-others .cg-seat { position: static; transform: none; padding: 8px; }
 .cg-others .cg-seat .cg-card { --cg-w: 27px; }

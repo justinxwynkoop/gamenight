@@ -18,7 +18,7 @@ export function cardEl(slot, { cls = '', onclick = null, w = null, aria = '' } =
   if (!slot) return h('div', { class: `cg-card empty ${cls}`, style });
   if (!slot.up) return onclick ? h('button', { type: 'button', class: `cg-card down ${cls}`, style, 'aria-label': aria || 'Face-down card', onclick }) : h('div', { class: `cg-card down ${cls}`, style });
   const face = [h('b', {}, String(slot.value))];
-  const k = `cg-card up ${slot.value < 0 ? 'neg' : ''} ${cls}`;
+  const k = `cg-card up ${String(slot.value).length > 1 ? 'two' : ''} ${cls}`;
   return onclick ? h('button', { type: 'button', class: k, style, 'aria-label': aria || `Card ${slot.value}`, onclick }, face) : h('div', { class: k, style }, face);
 }
 

@@ -106,6 +106,17 @@ try {
     const heads = await tv.locator('.cg-sheet thead th').count();
     if (heads !== 4) fail(`the score card should have a hole column and three players, has ${heads} columns`);
     if (hole === 1) { await shot(tv, 'tv-holeover'); await shot(bo, 'phone-holeover'); }
+    // The numbers stay inside their cards, on a phone and on a wide screen (an iPad): a card is capped in width, and so must its number be.
+    for (const size of [{ width: 390, height: 844 }, { width: 1180, height: 1000 }]) {
+      await bo.setViewportSize(size);
+      await sleep(150);
+      const clipped = await bo.evaluate(() => [...document.querySelectorAll('.cg-mine .cg-card.up')].filter((c) => {
+        const b = c.querySelector('b'); const r = b.getBoundingClientRect(); const cr = c.getBoundingClientRect();
+        return r.left < cr.left || r.right > cr.right || r.top < cr.top || r.bottom > cr.bottom;
+      }).map((c) => c.textContent));
+      if (clipped.length) fail(`numbers do not fit their cards at ${size.width}px wide: ${clipped.join(', ')}`);
+    }
+    await bo.setViewportSize({ width: 390, height: 844 });
     if (hole < 9) {
       await bo.getByRole('button', { name: /^next hole/i }).click();
       await until(async () => (await tv.locator('.cg-sheet').count()) === 0, `hole ${hole + 1} to start`);

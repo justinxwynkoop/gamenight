@@ -156,17 +156,17 @@ private struct LCTable: View {
             let ry = h / 2 * 0.80
             let n = max(1, game.players.count)
             ZStack {
-                ring(radius: h * 0.31)
-                    .frame(width: h * 0.62, height: h * 0.62)
+                ring(radius: h * 0.26)
+                    .frame(width: h * 0.52, height: h * 0.52)
                     .position(x: w / 2, y: h / 2)
-                HStack(spacing: 36) {
+                HStack(spacing: 30) {
                     VStack(spacing: 8) {
-                        LCCardBack(width: 112)
+                        LCCardBack(width: 96)
                         Text("\(game.drawCount) to draw").font(.system(size: 22, weight: .heavy)).foregroundStyle(LC.dim)
                     }
                     if let top = game.top {
-                        LCCardView(card: top, width: 190, chosen: game.color)
-                            .padding(14)
+                        LCCardView(card: top, width: 160, chosen: game.color)
+                            .padding(12)
                             .overlay(RoundedRectangle(cornerRadius: 30).strokeBorder(LC.color(game.color), lineWidth: 8))
                             .shadow(color: LC.color(game.color).opacity(0.6), radius: 36)
                             .id(top.id)
@@ -198,8 +198,11 @@ private struct LCTable: View {
                     .rotationEffect(.degrees(Double(i) * 60))
             }
         }
+        // It always turns the same way; a reversal flips the whole ring over (animated), so it never jumps. (Turning the other way with
+        // a negated angle would swing the ring to the mirrored position in one frame.)
+        .rotationEffect(.degrees(spin))
         .scaleEffect(x: game.dir == -1 ? -1 : 1, y: 1)
-        .rotationEffect(.degrees(game.dir == -1 ? -spin : spin))
+        .animation(.easeInOut(duration: 0.7), value: game.dir)
     }
 }
 

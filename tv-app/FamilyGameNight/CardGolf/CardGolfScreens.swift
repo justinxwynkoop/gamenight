@@ -111,8 +111,11 @@ private struct CGCardView: View {
             if let slot, slot.up, let value = slot.value {
                 shape.fill(LinearGradient(colors: [Color(hex: 0x8FD3F0), Color(hex: 0xC9EDF9)], startPoint: .top, endPoint: .bottom))
                 hills(width: width, height: h, dark: Color(hex: 0x4F9B3A), light: Color(hex: 0x8CC84B))
+                // Two-digit and negative numbers (12, -5) are smaller so they stay inside the card.
                 Text("\(value)")
-                    .font(.system(size: width * (value < 0 ? 0.5 : 0.58), weight: .black, design: .rounded).italic())
+                    .font(.system(size: width * ("\(value)".count > 1 ? 0.42 : 0.58), weight: .black, design: .rounded).italic())
+                    .lineLimit(1).minimumScaleFactor(0.5)
+                    .padding(.horizontal, width * 0.06)
                     .foregroundStyle(CG.ink)
                     .shadow(color: .white.opacity(0.9), radius: 3)
                     .offset(y: -h * 0.06)
