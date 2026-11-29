@@ -388,6 +388,11 @@ once both are in. The first player to join is Red and moves first.
 hovers over that column. Tap another column to change your mind, then press **Drop!**. The disc falls on the TV. A full
 column can't be picked.
 
+**On the TV.** The board fills the screen with the two players small on either side: the player to move has a bright
+border and a bright chip, the other's chip is dimmed, and whose move it is shows in the top corner. A chip tapped on the
+board makes a sound when a column is picked, falls in one smooth drop and lands with a bounce and a sound. A gentle music
+loop plays under the game; switch it off (or on) from the TV's menu (**Music**, or the N key in a browser).
+
 **Winning.** The four winning discs glow on the TV and the winner gets the fireworks. A full board with no four is a
 draw. Wins are counted until the game is ended. Either player can press **Play again** (the other colour goes first), or
 **End game** (two taps) to go back to the lobby, which also clears the win counts. A host page, if there is one, can
@@ -407,6 +412,11 @@ once both are in. The first player to join is Black and moves first.
 on the TV the square is marked too. Tap another to change your mind, then press **Place!**. The discs flip on the TV. If
 you have no legal move you are passed over automatically (the TV says so); if neither player can move, or the board is
 full, the game ends.
+
+**On the TV.** The board fills the screen with the two players small on either side: the player to move has a bright
+border and a bright disc and the other's is dimmed; whose move it is shows in the top corner. A disc going down makes a
+tap, and the discs it trapped turn over with a run of clicks. A gentle music loop plays under the game; switch it off (or
+on) from the TV's menu (**Music**, or the N key in a browser).
 
 **Winning.** The player with more discs wins (equal counts are a draw). Wins are counted until the game is ended. Either
 player can press **Play again** (the other colour goes first) or **End game** (two taps) to go back to the lobby, which

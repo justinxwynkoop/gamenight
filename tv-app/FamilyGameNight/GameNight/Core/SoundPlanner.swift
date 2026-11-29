@@ -10,6 +10,14 @@ struct SoundPlan: Equatable {
     /// Music under the game itself (Spy Night's, and Guys vs Gals' charades): true while a game is under way, false in the lobby and at the end
     /// (nil: no change).
     var playMusic: Bool? = nil
+    /// Sounds that belong a moment after the change (a chip lands when its fall is over).
+    var delayedCues: [DelayedCue] = []
+}
+
+/// A sound to play `after` seconds from now.
+struct DelayedCue: Equatable {
+    var cue: SoundCue
+    var after: Double
 }
 
 /// Decides which sound goes with which change in the game.
@@ -36,6 +44,14 @@ enum SoundPlanner {
         }
         if let before = previous.pieChase, let after = next.pieChase {
             pieChasePlan(from: before, to: after, into: &plan)   // GameNight/Core/PieChaseState.swift
+            return plan
+        }
+        if let before = previous.connectFour, let after = next.connectFour {
+            connectFourPlan(from: before, to: after, into: &plan)   // GameNight/Core/ConnectFourState.swift
+            return plan
+        }
+        if let before = previous.reversi, let after = next.reversi {
+            reversiPlan(from: before, to: after, into: &plan)   // GameNight/Core/ReversiState.swift
             return plan
         }
         if let before = previous.guysVsGals, let after = next.guysVsGals {
@@ -160,6 +176,24 @@ enum SoundPlanner {
     private static func runningCountdown(in game: JeopardyState) -> TimerState? {
         guard game.phase == .finalAnswer, let timer = game.timer, timer.leftMs > 0 else { return nil }
         return timer
+    }
+
+    /// Which music file plays under the game itself: the tabletop games (Connect Four, Reversi) have their own gentle loop,
+    /// the others use their "think" track. (public/games/<game>/tv.js asks for the same.)
+    static func playMusicNames(for game: String?) -> [String] {
+        switch game {
+        case "connectfour", "reversi": return ["tabletop"]
+        default: return ["think"]
+        }
+    }
+
+    /// Whether music under the game itself should be playing for this state (nil: this game has none), for switching it back on
+    /// from the menu in the middle of a game. The plans above give the same answer one change at a time.
+    static func wantsPlayMusic(_ state: ServerState) -> Bool? {
+        if let game = state.connectFour { return game.phase == "playing" }
+        if let game = state.reversi { return game.phase == "playing" }
+        if let game = state.spyNight { return game.phase != .lobby && game.phase != .gameover && game.phase != .unknown }
+        return nil
     }
 
     /// Music loops in the lobby, while players are joining. It only plays if the

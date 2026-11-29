@@ -57,4 +57,18 @@ final class ReversiTests: XCTestCase {
         XCTAssertEqual(game.lineText.text, "Maya wins!")
         XCTAssertEqual(DisplayScreen.screen(for: try Fixture.state("rv-win")), .reversi)
     }
+
+    func testSoundsFollowTheGame() throws {
+        let lobby = try Fixture.state("rv-lobby"), play = try Fixture.state("rv-play"), win = try Fixture.state("rv-win")
+        let start = SoundPlanner.plan(from: lobby, to: play)
+        XCTAssertTrue(start.cues.contains(.roundstart))
+        XCTAssertEqual(start.cues.filter { $0 == .chip }.count, 2, "a tap for the square picked and one for the disc that went down")
+        XCTAssertTrue(start.delayedCues.contains { $0.cue == .flip }, "the trapped disc turns over")
+        XCTAssertEqual(start.playMusic, true)
+        let end = SoundPlanner.plan(from: play, to: win)
+        XCTAssertEqual(end.playMusic, false)
+        XCTAssertTrue(end.delayedCues.contains { $0.cue == .fanfare })
+        XCTAssertEqual(SoundPlanner.playMusicNames(for: "reversi"), ["tabletop"])
+        XCTAssertEqual(SoundPlanner.wantsPlayMusic(play), true)
+    }
 }

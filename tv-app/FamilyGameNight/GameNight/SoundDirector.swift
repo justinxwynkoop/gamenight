@@ -14,6 +14,10 @@ final class SoundDirector {
     private static let musicGain = 0.6
 
     private var enabled = true
+    /// The TV menu's music switch (lobby music and the music under a game): on by default, kept on this Apple TV.
+    private(set) var musicEnabled: Bool = SoundDirector.storedMusicPreference
+    static let musicPreferenceKey = "gn.music"
+    static var storedMusicPreference: Bool { UserDefaults.standard.object(forKey: musicPreferenceKey) as? Bool ?? true }
     private var volume = 0.7   // 0...1, from the host's setting
 
     /// Files from the server, keyed by name ("buzz", "think", ...), or "game/name" for a file from one game's own folder.
@@ -94,6 +98,12 @@ final class SoundDirector {
             }
         }
         for cue in plan.cues { play(cue) }
+        for later in plan.delayedCues {
+            Task { [weak self] in
+                try? await Task.sleep(for: .seconds(later.after))
+                self?.play(later.cue)
+            }
+        }
         let holdFinalMusic = speak(from: previous?.jeopardy, to: next.jeopardy)
         if plan.startFinalMusic && !holdFinalMusic {
             startMusic(.finalRound, restart: true)
@@ -164,6 +174,15 @@ final class SoundDirector {
         music?.volume = Float(volume * Self.musicGain)
     }
 
+    /// The menu's music switch. Off stops the music at once; on starts whatever belongs under the screen now.
+    func setMusicEnabled(_ on: Bool) {
+        musicEnabled = on
+        UserDefaults.standard.set(on, forKey: Self.musicPreferenceKey)
+        if !on { stopMusic(); return }
+        refreshLobbyMusic()
+        if let state = lastState, SoundPlanner.wantsPlayMusic(state) == true { startMusic(.play, restart: false) }
+    }
+
     private func refreshLobbyMusic() {
         guard let state = lastState else { return }
         if SoundPlanner.wantsThemeMusic(state) {
@@ -217,8 +236,8 @@ final class SoundDirector {
     /// Music only plays if the server has a file for it: "lobby" (or "think" if there
     /// is no lobby file) in the lobby, and "think" during the Final Jeopardy countdown.
     private func startMusic(_ owner: MusicOwner, restart: Bool) {
-        guard enabled, volume > 0 else { return }
-        let names = owner == .lobby ? ["lobby", "think"] : ["think"]
+        guard enabled, musicEnabled, volume > 0 else { return }
+        let names = owner == .lobby ? ["lobby", "think"] : (owner == .play ? SoundPlanner.playMusicNames(for: currentGame) : ["think"])
         let data = customSound(names)
         if !restart, data != nil, musicOwner == owner, musicGame == currentGame, music?.isPlaying == true { return }
         guard let data else {

@@ -1,3 +1,7 @@
 lobby.mp3 is CC0 (public domain dedication), free for any use.
 Theme music: "Happy Dance" by HoliznaCC0 (album Happy Pop Electronic, CC0), via https://github.com/seyedpouramir/alvana-audio, trimmed to loop.
 It loops on the TV's main menu and in every game's lobby.
+
+chip.mp3, drop.mp3, flip.mp3 and tabletop.mp3 are original and CC0, synthesized by tv-app/Tools/make_tabletop_sounds.py: the
+effects of Connect Four and Reversi (a chip tapped on the board, a chip landing with a bounce, a run of discs turning over) and the
+gentle music loop under those two games (switch it off from the TV's menu, "Music: on/off").

@@ -45,7 +45,8 @@ final class SoundSynthTests: XCTestCase {
         XCTAssertEqual(SoundCue.finalSting.rawValue, "final")
         XCTAssertTrue(SoundCue.customNames.isSuperset(of: ["open", "buzz", "correct", "wrong", "timeup", "tick", "reveal", "dd", "final", "fanfare", "ding", "strike", "strikeout", "faceoff", "roundstart", "winner", "zero", "fmpoints", "fastmoney", "think", "lobby"]))
         XCTAssertTrue(SoundCue.customNames.isSuperset(of: ["pick", "board", "lock", "bet", "join", "applause"]))
-        XCTAssertEqual(SoundCue.customNames.count, 27)
+        XCTAssertTrue(SoundCue.customNames.isSuperset(of: ["chip", "drop", "flip", "tabletop"]))
+        XCTAssertEqual(SoundCue.customNames.count, 31)
     }
 
     func testWavContainer() {
