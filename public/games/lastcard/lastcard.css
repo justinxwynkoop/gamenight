@@ -15,46 +15,60 @@
 .lc-card.wild .lc-face::before { background: var(--lc-ink); width: 78%; height: 50%; transform: rotate(-24deg); }
 .lc-card.wild .lc-face b { color: #fff; }
 .lc-card.yellow .lc-face i { color: #fff; }
+.lc-card.chosen { box-shadow: 0 0 0 max(2px, calc(var(--lc-w, 64px) * .035)) #fff, 0 2px 6px rgba(0, 0, 0, .45); }
+
 .lc-card.back { background: #fff; }
 .lc-card.back .lc-face { background: #14171f; }
 .lc-card.back .lc-face::before { background: var(--lc-red); width: 88%; height: 52%; }
 .lc-card.back .lc-face b { color: var(--lc-yellow); font-size: .55em; transform: rotate(-24deg); text-shadow: .05em .05em 0 #000; }
 
 /* ---------- the TV ---------- */
-.lc-tv { position: fixed; inset: 0; display: grid; grid-template-rows: auto 1fr auto; padding: 3vmin 4vmin; color: #fff; font-family: 'Outfit', system-ui, sans-serif;
-  background: radial-gradient(90vmin 60vmin at 50% 40%, rgba(40, 120, 255, .22), transparent 70%), linear-gradient(180deg, #0b1230, #060a1c); overflow: hidden; }
-.lc-tv h1 { margin: 0; font-family: 'Unbounded', 'Outfit', system-ui, sans-serif; font-weight: 900; font-size: 5.2vmin; letter-spacing: .02em; }
+.lc-tv { position: fixed; inset: 0; display: grid; grid-template-rows: auto 1fr; padding: 2.6vmin 3.6vmin 2vmin; color: #fff; font-family: 'Outfit', system-ui, sans-serif;
+  background: radial-gradient(90vmin 60vmin at 50% 50%, rgba(40, 120, 255, .22), transparent 70%), linear-gradient(180deg, #0b1230, #060a1c); overflow: hidden; }
+.lc-tv h1 { margin: 0; font-family: 'Unbounded', 'Outfit', system-ui, sans-serif; font-weight: 900; font-size: 4.4vmin; letter-spacing: .02em; white-space: nowrap; }
 .lc-tv h1 span { color: var(--lc-yellow); }
-.lc-table { display: grid; grid-template-columns: 1fr auto; gap: 4vmin; align-items: center; min-height: 0; }
-.lc-center { display: grid; justify-items: center; gap: 3vmin; }
-.lc-piles { display: flex; align-items: center; gap: 5vmin; }
-.lc-top { position: relative; padding: 1.4vmin; border-radius: 3vmin; box-shadow: 0 0 0 .8vmin var(--ring, #fff), 0 0 5vmin 1vmin var(--ring, #fff); }
+.lc-top-bar { display: flex; align-items: baseline; justify-content: space-between; gap: 3vmin; min-width: 0; }
+/* what just happened, in the top corner (the bottom of a TV screen can be cut off) */
+.lc-now { font-weight: 700; font-size: 2.8vmin; color: #cfd6ff; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.lc-now small { font-weight: 600; font-size: 2.2vmin; color: #aeb7e6; margin-left: 1.4vmin; }
+.lc-now.win { color: #fff; font-family: 'Unbounded', 'Outfit', sans-serif; font-weight: 900; font-size: 4vmin; animation: lc-pop .5s cubic-bezier(.2, .9, .3, 1.3); }
+@keyframes lc-pop { from { transform: scale(.5); opacity: 0; } }
+/* the table: players on a circle (an ellipse that fills the screen), the cards in the middle, a ring showing the direction */
+.lc-circle { position: relative; min-height: 0; justify-self: center; height: 100%; width: min(100%, calc((100vh - 14vmin) * 1.5)); }
+.lc-ring { position: absolute; left: 50%; top: 50%; height: 74%; width: auto; aspect-ratio: 1; transform: translate(-50%, -50%); color: rgba(255, 255, 255, .32); animation: lc-spin 22s linear infinite; pointer-events: none; }
+.lc-ring.rev { animation-name: lc-spin-rev; }
+/* the ring turns the way the game is going (the centring is part of the keyframes: a separate rotate would swing the ring off centre) */
+@keyframes lc-spin { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes lc-spin-rev { from { transform: translate(-50%, -50%) scaleX(-1) rotate(0deg); } to { transform: translate(-50%, -50%) scaleX(-1) rotate(360deg); } }
+.lc-centre { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 3vmin; }
+.lc-top { position: relative; padding: 1.2vmin; border-radius: 2.6vmin; box-shadow: 0 0 0 .7vmin var(--ring, #fff), 0 0 5vmin 1vmin var(--ring, #fff); }
 .lc-top.red { --ring: var(--lc-red); } .lc-top.yellow { --ring: var(--lc-yellow); } .lc-top.green { --ring: var(--lc-green); } .lc-top.blue { --ring: var(--lc-blue); }
-.lc-top .lc-card { --lc-w: 22vmin; }
+.lc-top .lc-card { --lc-w: 19vmin; }
 .lc-top.fresh .lc-card { animation: lc-drop .4s cubic-bezier(.2, .9, .3, 1.2); }
 @keyframes lc-drop { from { transform: translateY(-14vmin) rotate(-14deg) scale(1.3); opacity: 0; } }
-.lc-pile { display: grid; justify-items: center; gap: 1vmin; font-weight: 800; font-size: 2.6vmin; color: #aeb7e6; }
-.lc-pile .lc-card { --lc-w: 15vmin; }
-.lc-dir { font-size: 6vmin; color: #aeb7e6; transition: transform .5s; }
-.lc-dir.rev { transform: scaleX(-1); }
+.lc-pile { display: grid; justify-items: center; gap: .8vmin; font-weight: 800; font-size: 2.1vmin; color: #aeb7e6; }
+.lc-pile .lc-card { --lc-w: 11vmin; }
+.lc-seat { position: absolute; transform: translate(-50%, -50%); display: grid; gap: .3vmin; justify-items: center; text-align: center; padding: 1vmin 1.8vmin; min-width: 17vmin; max-width: 24vmin; box-sizing: border-box; border-radius: 2vmin; background: rgba(255, 255, 255, .06); border: .45vmin solid transparent; transition: all .25s; }
+.lc-seat .nm { font-weight: 800; font-size: 2.7vmin; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: .8vmin; color: #dfe4ff; transition: all .25s; }
+.lc-seat .nm i { width: 2.2vmin; height: 2.2vmin; border-radius: 50%; background: var(--pc, #888); flex: none; }
+.lc-seat .cards { font-size: 1.9vmin; font-weight: 700; color: #aeb7e6; }
+.lc-seat .cards b { font-family: 'Unbounded', 'Outfit', sans-serif; font-weight: 900; font-size: 3.4vmin; color: #fff; margin-right: .5vmin; }
+.lc-seat .note { font-size: 1.7vmin; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--lc-yellow); }
+/* the player whose turn it is: their name is lit up */
+.lc-seat.on { background: rgba(255, 255, 255, .16); border-color: #fff; box-shadow: 0 0 5vmin -.5vmin #fff; transform: translate(-50%, -50%) scale(1.14); z-index: 2; }
+.lc-seat.on .nm { color: #14170f; background: var(--lc-yellow); padding: .3vmin 1.4vmin; border-radius: 1.2vmin; box-shadow: 0 0 2.6vmin var(--lc-yellow); }
+.lc-seat.on .nm i { box-shadow: 0 0 0 .3vmin #14170f; }
+.lc-seat.one .cards b { color: var(--lc-yellow); }
+.lc-seat.won { background: rgba(255, 255, 255, .2); border-color: var(--lc-yellow); }
+.lc-seat.off { opacity: .5; }
 .lc-say { text-align: center; font-weight: 800; font-size: 4vmin; min-height: 8vmin; display: grid; align-content: center; }
 .lc-say small { display: block; font-weight: 600; font-size: 2.6vmin; color: #aeb7e6; margin-top: .6vmin; }
-.lc-banner { font-family: 'Unbounded', 'Outfit', sans-serif; font-weight: 900; font-size: 5.4vmin; animation: lc-pop .5s cubic-bezier(.2, .9, .3, 1.3); }
-@keyframes lc-pop { from { transform: scale(.5); opacity: 0; } }
-.lc-players { display: grid; gap: 1.2vmin; align-content: center; width: 34vmin; }
-.lc-players.many { grid-template-columns: 1fr 1fr; width: 56vmin; }
-.lc-pl { display: grid; grid-template-columns: auto 1fr auto; gap: 1.2vmin; align-items: center; padding: 1.2vmin 1.6vmin; border-radius: 2vmin; background: rgba(255, 255, 255, .07); border: .4vmin solid transparent; transition: all .25s; min-width: 0; }
-.lc-pl .dot { width: 3.4vmin; height: 3.4vmin; border-radius: 50%; background: var(--pc, #888); }
-.lc-pl .nm { font-weight: 800; font-size: 2.8vmin; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lc-pl .nm small { display: block; font-size: 1.8vmin; font-weight: 700; color: #aeb7e6; letter-spacing: .06em; text-transform: uppercase; }
-.lc-pl .n { font-family: 'Unbounded', 'Outfit', sans-serif; font-weight: 900; font-size: 3.6vmin; }
-.lc-pl.on { background: rgba(255, 255, 255, .15); border-color: #fff; box-shadow: 0 0 4vmin -1vmin #fff; transform: scale(1.04); }
-.lc-pl.one .n { color: var(--lc-yellow); }
-.lc-pl.won { background: rgba(255, 255, 255, .2); border-color: var(--lc-yellow); }
-.lc-pl.off { opacity: .5; }
+.lc-lobby-tv { grid-template-rows: auto 1fr auto; }
 .lc-lobby { display: grid; grid-template-columns: 1fr auto; gap: 5vmin; align-items: center; }
 .lc-lobby .lc-roster { display: flex; flex-wrap: wrap; gap: 2vmin; justify-content: center; margin: 3vmin 0; }
-.lc-lobby .lc-roster .lc-pl { min-width: 26vmin; }
+.lc-pl { display: flex; align-items: center; gap: 1.2vmin; padding: 1.2vmin 1.8vmin; border-radius: 2vmin; background: rgba(255, 255, 255, .07); min-width: 22vmin; }
+.lc-pl .dot { width: 3.2vmin; height: 3.2vmin; border-radius: 50%; background: var(--pc, #888); }
+.lc-pl .nm { font-weight: 800; font-size: 2.8vmin; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---------- the phone and the host page ---------- */
 .lc-p { display: grid; gap: 12px; padding: 4px 2px 20px; color: #fff; font-family: 'Outfit', system-ui, sans-serif; }
@@ -90,7 +104,9 @@
 .lc-btn { all: unset; box-sizing: border-box; display: block; width: 100%; text-align: center; font-weight: 800; font-size: 20px; padding: 16px; border-radius: 16px; background: #ffffff1f; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .lc-btn.go { background: linear-gradient(180deg, #5dd16b, #2fa845); color: #04210b; font-size: 24px; padding: 20px; }
 .lc-btn.play { background: linear-gradient(180deg, #fff, #cfd6ff); color: #0e1330; font-size: 24px; padding: 20px; }
-.lc-btn.last { background: linear-gradient(180deg, #ffe066, #e0a800); color: #2a1c00; font-size: 22px; animation: lc-nudge 1s ease-in-out infinite; }
+.lc-btn.last { background: linear-gradient(180deg, #ffe066, #e0a800); color: #2a1c00; font-size: 22px; }
+.lc-btn.last.due { animation: lc-nudge 1s ease-in-out infinite; }
+.lc-btn.last.idle { background: #ffffff1f; color: #c3c9ee; font-size: 15px; padding: 12px; font-weight: 700; }
 .lc-btn.catch { background: linear-gradient(180deg, #ff7a7a, #d63030); color: #fff; }
 .lc-btn[disabled] { opacity: .35; cursor: default; }
 .lc-btn.ghost { background: none; border: 2px solid #ffffff2e; font-size: 16px; padding: 12px; color: #c3c9ee; }

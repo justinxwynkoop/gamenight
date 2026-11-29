@@ -10,6 +10,8 @@ let game = null;    // the game being played; its own sounds win over the shared
 let musicNode = null;
 let musicBuf = null;     // what it is playing
 let musicOwner = null;   // who started the music, so one screen can't switch off another's
+// The TV's own music switch (its menu): remembered on this device. Sound effects have their own switch (the host's).
+let musicOn = (() => { try { return localStorage.getItem('gn-music') !== 'off'; } catch { return true; } })();
 let resolveReady = () => {};
 
 function ensure() {
@@ -49,7 +51,8 @@ function tone(freq, at, dur, { type = 'sine', gain = 0.6, to = null } = {}) {
 const BUILTIN = {
   jeopardy: ['open', 'buzz', 'correct', 'wrong', 'timeup', 'reveal', 'dd', 'final', 'fanfare', 'roundstart', 'think',
     'pick', 'board', 'lock', 'bet', 'join', 'applause'],
-  shared: ['lobby'],
+  // The tabletop games' (Connect Four, Reversi) own effects and music loop are original too (tv-app/Tools/make_tabletop_sounds.py).
+  shared: ['lobby', 'chip', 'drop', 'flip', 'tabletop'],
   // Family Feud's own: its theme, the right-answer ding and the face-off buzzer (original, CC0: see builtin-sounds/feud/CREDITS.txt).
   feud: ['lobby', 'ding', 'faceoff'],
   // Spy Night's own: original, made by tv-app/Tools/make_spynight_sounds.py (CC0, see builtin-sounds/spynight/CREDITS.txt).
@@ -139,6 +142,10 @@ const SOUNDS = {
   fanfare: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.12, i === 6 ? 0.8 : 0.16, { type: 'triangle' })),
   // Jeopardy: a clue is picked, the board fills, a wager or Final answer locks in, a Daily Double bet, a player joins,
   // and the end of a round. Each has a recording; these are the stand-ins if it can't be decoded.
+  // Connect Four and Reversi: a chip tapped on the board, a chip landing (with a bounce), and a run of discs turning over.
+  chip: () => { tone(1700, 0, 0.04, { type: 'square', gain: 0.18, to: 900 }); tone(600, 0, 0.07, { type: 'sine', gain: 0.4, to: 380 }); },
+  drop: () => { tone(420, 0, 0.09, { type: 'sine', gain: 0.5, to: 220 }); tone(520, 0.11, 0.05, { type: 'sine', gain: 0.25, to: 300 }); tone(600, 0.19, 0.04, { type: 'sine', gain: 0.12, to: 380 }); },
+  flip: () => [0, 1, 2, 3, 4].forEach((k) => tone(900 + k * 70, 0.05 + k * 0.085, 0.045, { type: 'square', gain: 0.16 - k * 0.012, to: 500 })),
   pick: () => { tone(1046, 0, 0.08, { type: 'triangle', gain: 0.4 }); tone(1318, 0.06, 0.16, { type: 'triangle', gain: 0.35 }); },
   board: () => [523, 587, 659, 698, 784, 880].forEach((f, i) => tone(f, i * 0.07, 0.08, { type: 'triangle', gain: 0.3 })),
   lock: () => { tone(660, 0, 0.06, { type: 'square', gain: 0.2 }); tone(990, 0.05, 0.12, { type: 'triangle', gain: 0.35 }); },
@@ -163,6 +170,9 @@ export const audio = {
   /** True while the browser is still holding audio back (waiting for a click or key press). */
   get blocked() { return !!ctx && ctx.state !== 'running'; },
   get enabled() { return cfg.enabled; },
+  /** The TV menu's music switch: on by default, and kept on this device. Turning it off stops whatever music is playing. */
+  get musicEnabled() { return musicOn; },
+  setMusicEnabled(on) { musicOn = !!on; try { localStorage.setItem('gn-music', musicOn ? 'on' : 'off'); } catch { /* private window */ } if (!musicOn) audio.stopMusic(); },
   /** The host's volume (0 to 1), or 0 with the sound off: for a clue's sound or video. */
   get level() { return cfg.enabled ? cfg.volume : 0; },
   play(name) {
@@ -178,7 +188,7 @@ export const audio = {
    */
   music(name, { owner = null, loop = false, fallback = null } = {}) {
     const buf = findCustom(name, ...[].concat(fallback ?? []));
-    if (!cfg.enabled || cfg.volume <= 0 || !buf) return false;
+    if (!cfg.enabled || !musicOn || cfg.volume <= 0 || !buf) return false;
     const c = ensure();
     if (!c || c.state !== 'running') return false;
     audio.stopMusic();

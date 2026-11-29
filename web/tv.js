@@ -94,17 +94,24 @@ function fullScreen() {
 
 /** Online: the corner menu with the host PIN (kept off the main screen, like the Apple TV's Play/Pause menu). */
 function menu() {
+  // The music switch: lobby music and the music under a game, kept on this TV. Re-render so the game picks its music up again.
+  const musicButton = h('button', { onclick: () => setMusic(!audio.musicEnabled) });
+  const showMusic = () => { musicButton.textContent = `Music: ${audio.musicEnabled ? 'on' : 'off'} (N)`; };
+  const setMusic = (on) => { audio.setMusicEnabled(on); showMusic(); if (last) { lobbyMusic(last); render(last); } };
+  showMusic();
   const panel = h('div', { class: 'tvmenu-panel hidden' },
     h('p', {}, 'Room code ', h('b', {}, hosted.code)),
     h('p', {}, 'Host PIN ', h('b', {}, hosted.pin)),
     h('p', {}, 'Host page: ', h('b', {}, `${location.host}/host`)),
     h('button', { onclick: () => hosted.newRoom() }, 'New room code'),
     h('button', { onclick: () => hosted.changeGame() }, 'Change game'),
+    musicButton,
     h('button', { onclick: fullScreen }, 'Full screen (F)'),
   );
   const toggle = () => panel.classList.toggle('hidden');
   addEventListener('keydown', (e) => {
     if (e.key === 'm' || e.key === 'M' || e.key === 'Escape') toggle();
+    if ((e.key === 'n' || e.key === 'N') && !e.target.closest?.('input, textarea')) setMusic(!audio.musicEnabled);
     if ((e.key === 'f' || e.key === 'F') && !e.target.closest?.('input, textarea')) fullScreen();
   });
   // The button fades away when nobody is using the mouse or keyboard, so it never sits on a score during play.

@@ -102,3 +102,21 @@ extension DisplayScreen {
         (!inProgress || game.phase == "lobby") ? .lobby : .reversi
     }
 }
+
+extension SoundPlanner {
+    /// Reversi: a tap when a square is picked and when a disc goes down, then the trapped discs turning over, the game's own music
+    /// while it is under way, and the winner's fanfare (public/games/reversi/tv.js, onChange, does the same).
+    static func reversiPlan(from before: ReversiState, to after: ReversiState, into plan: inout SoundPlan) {
+        if after.phase == "lobby", before.phase == "lobby", after.players.count > before.players.count { plan.cues.append(.join) }
+        plan.playMusic = after.phase == "playing"
+        if before.phase != "playing", after.phase == "playing" { plan.cues.append(.roundstart) }
+        if after.phase == "playing", let hover = after.hover, hover.row != before.hover?.row || hover.col != before.hover?.col { plan.cues.append(.chip) }
+        if let last = after.last, last.n != before.last?.n {
+            plan.cues.append(.chip)
+            if !last.flips.isEmpty { plan.delayedCues.append(DelayedCue(cue: .flip, after: 0.26)) }
+        }
+        if before.phase == "playing", after.phase == "over" {
+            plan.delayedCues.append(DelayedCue(cue: after.draw ? .strike : .fanfare, after: 0.9))
+        }
+    }
+}

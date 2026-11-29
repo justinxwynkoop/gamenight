@@ -13,10 +13,14 @@ export const COLOR_NAMES = { red: 'Red', yellow: 'Yellow', green: 'Green', blue:
 const SYMBOL = { skip: '⊘', reverse: '⇄', draw2: '+2', wild: '★', wild4: '+4' };
 export const symbolOf = (card) => SYMBOL[card.kind] ?? card.kind;
 
-/** A card face. `opts.cls` adds classes; `opts.onclick` makes it tappable. */
-export function cardEl(card, { cls = '', onclick = null, w = null } = {}) {
+/**
+ * A card face. `opts.cls` adds classes; `opts.onclick` makes it tappable. `opts.as` is the colour a played Wild was given: the
+ * card is then drawn in that colour (still showing its star or +4), so everyone can see what was chosen.
+ */
+export function cardEl(card, { cls = '', onclick = null, w = null, as = null } = {}) {
   const s = symbolOf(card);
-  return h('div', { class: `lc-card ${card.color} ${cls}`, style: w ? { '--lc-w': w } : {}, role: onclick ? 'button' : 'img', tabindex: onclick ? '0' : null, 'aria-label': `${card.color === 'wild' ? 'Wild' : COLOR_NAMES[card.color]} ${card.kind === 'wild' ? '' : card.kind === 'wild4' ? 'draw four' : card.kind}`.trim(), onclick: onclick ?? undefined },
+  const shown = card.color === 'wild' && COLOR_NAMES[as] ? as : card.color;
+  return h('div', { class: `lc-card ${shown} ${shown !== card.color ? 'chosen' : ''} ${cls}`, style: w ? { '--lc-w': w } : {}, role: onclick ? 'button' : 'img', tabindex: onclick ? '0' : null, 'aria-label': `${card.color === 'wild' ? 'Wild' : COLOR_NAMES[card.color]} ${card.kind === 'wild' ? '' : card.kind === 'wild4' ? 'draw four' : card.kind}`.trim(), onclick: onclick ?? undefined },
     h('div', { class: 'lc-face' }, h('i', { class: 'tl' }, s), h('b', {}, s), h('i', { class: 'br' }, s)));
 }
 /** The back of a card (the draw pile). */

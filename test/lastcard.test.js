@@ -143,21 +143,62 @@ test('down to one card without calling: anyone else can catch you (two cards dra
   assert.equal(s.g.catchable, s.ps[0].id);
   assert.equal(s.view(s.ps[1]).me.canCatch, true);
   assert.equal(s.view(s.ps[0]).me.canCatch, false);
+  assert.equal(s.view(s.ps[0]).me.lastCardDue, true);
   assert.throws(() => s.msg(s.ps[0], { t: 'catch' }), /quicker/);
   s.msg(s.ps[2], { t: 'catch' });
   assert.equal(s.g.hands[s.ps[0].id].length, 3);
   assert.throws(() => s.msg(s.ps[1], { t: 'catch' }), /nobody to catch/);
-  // Calling in time (before playing the second to last card, or just after) keeps you safe; the next move closes the window.
+  // Calling in time, with one card, keeps you safe; the next move closes the window.
   rig(s, { hands: [[card('red', '7'), card('blue', '3')], [card('red', '1'), card('red', '2'), card('red', '3')]] });
-  s.msg(s.ps[0], { t: 'call' });
   s.msg(s.ps[0], { t: 'play', card: s.g.hands[s.ps[0].id][0].id });
+  s.msg(s.ps[0], { t: 'call' });
   assert.equal(s.g.catchable, null);
+  assert.equal(s.g.publicView().players[0].called, true);
+  assert.equal(s.view(s.ps[0]).me.lastCardDue, false);
   rig(s, { hands: [[card('red', '7'), card('blue', '3')], [card('red', '1'), card('red', '2'), card('red', '3')]] });
   s.msg(s.ps[0], { t: 'play', card: s.g.hands[s.ps[0].id][0].id });
   s.msg(s.ps[1], { t: 'play', card: s.g.hands[s.ps[1].id][0].id });   // the next move: too late to catch
   assert.equal(s.g.catchable, null);
   assert.throws(() => s.msg(s.ps[2], { t: 'catch' }), /nobody to catch/);
-  assert.throws(() => s.msg(s.ps[2], { t: 'call' }), /two cards or fewer/);
+});
+
+test('calling Last card without being down to one card is a false alarm: you draw a card as a penalty', () => {
+  const s = setup();
+  rig(s, { hands: [[card('red', '7'), card('blue', '3')], [card('red', '1'), card('red', '2'), card('red', '3')]] });
+  const before2 = s.g.hands[s.ps[0].id].length;
+  s.msg(s.ps[0], { t: 'call' });                           // two cards: not yet
+  assert.equal(s.g.hands[s.ps[0].id].length, before2 + 1);
+  assert.match(s.g.publicView().last.text, /called Last card with 2 cards and draws one/);
+  assert.equal(s.g.publicView().players[0].called, false);
+  assert.equal(s.g.turn, 0, 'it does not cost them their turn');
+  s.msg(s.ps[1], { t: 'call' });                           // three cards
+  assert.equal(s.g.hands[s.ps[1].id].length, 4);
+  // With exactly one card the call is right, and saying it twice does nothing more.
+  rig(s, { hands: [[card('red', '7')]] });
+  s.msg(s.ps[0], { t: 'call' });
+  assert.equal(s.g.hands[s.ps[0].id].length, 1);
+  assert.equal(s.g.publicView().players[0].called, true);
+  s.msg(s.ps[0], { t: 'call' });
+  assert.equal(s.g.hands[s.ps[0].id].length, 1);
+});
+
+test('a player who called with one card but has to draw must call again once they are back down to one', () => {
+  const s = setup();
+  rig(s, { hands: [[card('green', '2')], [card('red', '1'), card('red', '2'), card('red', '3')]] });
+  s.msg(s.ps[0], { t: 'call' });
+  assert.equal(s.g.publicView().players[0].called, true);
+  s.g.draw = [card('green', '8'), card('red', '9')];        // the next draw (the last card) is a red 9: it matches the red 5 on top
+  s.msg(s.ps[0], { t: 'draw' });
+  assert.equal(s.g.hands[s.ps[0].id].length, 2);
+  assert.equal(s.g.publicView().players[0].called, false, 'drawing cancels the call');
+  assert.equal(s.g.turn, 0, 'the drawn card can be played');
+  const drawn = s.g.hands[s.ps[0].id].find((c) => c.id === s.g.drew);
+  s.msg(s.ps[0], { t: 'play', card: drawn.id });
+  assert.equal(s.g.hands[s.ps[0].id].length, 1);
+  assert.equal(s.g.catchable, s.ps[0].id, 'they are down to one and have not called again: anyone can catch them');
+  assert.equal(s.view(s.ps[0]).me.lastCardDue, true);
+  s.msg(s.ps[0], { t: 'call' });
+  assert.equal(s.g.catchable, null);
 });
 
 test('the first to empty their hand wins; wins carry over; play again deals anew and rotates who starts', () => {

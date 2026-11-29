@@ -58,6 +58,7 @@
     "holes": 9,
     "hole": 1,
     "opened": true,
+    "cols": 4,
     "players": [
       {
         "id": "p1",
@@ -77,11 +78,19 @@
           },
           {
             "up": true,
-            "value": 11
+            "value": 10
           },
           {
             "up": true,
-            "value": 10
+            "value": 4
+          },
+          {
+            "up": false,
+            "value": null
+          },
+          {
+            "up": false,
+            "value": null
           },
           {
             "up": false,
@@ -93,7 +102,7 @@
           }
         ],
         "flipped": 4,
-        "visible": 31,
+        "visible": 24,
         "scores": [],
         "total": 0
       },
@@ -107,15 +116,23 @@
         "grid": [
           {
             "up": true,
-            "value": 5
-          },
-          {
-            "up": true,
             "value": 12
           },
           {
             "up": true,
-            "value": 11
+            "value": 5
+          },
+          {
+            "up": true,
+            "value": 4
+          },
+          {
+            "up": false,
+            "value": null
+          },
+          {
+            "up": false,
+            "value": null
           },
           {
             "up": false,
@@ -131,7 +148,7 @@
           }
         ],
         "flipped": 3,
-        "visible": 28,
+        "visible": 21,
         "scores": [],
         "total": 0
       },
@@ -145,15 +162,23 @@
         "grid": [
           {
             "up": true,
-            "value": 12
-          },
-          {
-            "up": true,
             "value": 4
           },
           {
             "up": true,
-            "value": 4
+            "value": 11
+          },
+          {
+            "up": true,
+            "value": 10
+          },
+          {
+            "up": false,
+            "value": null
+          },
+          {
+            "up": false,
+            "value": null
           },
           {
             "up": false,
@@ -169,16 +194,16 @@
           }
         ],
         "flipped": 3,
-        "visible": 20,
+        "visible": 25,
         "scores": [],
         "total": 0
       }
     ],
     "turn": 1,
     "discardTop": -5,
-    "drawCount": 84,
+    "drawCount": 78,
     "held": {
-      "value": 4,
+      "value": 9,
       "from": "deck"
     },
     "finisher": null,

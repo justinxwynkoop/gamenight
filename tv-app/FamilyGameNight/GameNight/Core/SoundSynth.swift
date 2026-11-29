@@ -28,10 +28,13 @@ enum SoundCue: String, CaseIterable, Hashable {
     case bet         // Jeopardy: a Daily Double wager is placed
     case join        // Jeopardy: a player joins in the lobby
     case applause    // Jeopardy: the end of a round, and the winner
+    case chip        // Connect Four and Reversi: a chip is tapped on the board
+    case drop        // Connect Four: a chip lands at the bottom of its column
+    case flip        // Reversi: the trapped discs turn over, one after another
 
     /// Every file name the server may supply: the cues above plus the music tracks. (The server keeps each game's files in their own folder.)
     static var customNames: Set<String> {
-        Set(allCases.map(\.rawValue)).union(["think", "lobby"])
+        Set(allCases.map(\.rawValue)).union(["think", "lobby", "tabletop"])
     }
 
     /// Another cue's file to use when the family supplied no file for this one (the third strike
@@ -143,6 +146,22 @@ enum SoundSynth {
                 ToneSpec(frequency: 659, start: 0.05, duration: 0.85, wave: .triangle, gain: 0.25),
                 ToneSpec(frequency: 784, start: 0.1, duration: 0.8, wave: .triangle, gain: 0.25),
             ]
+        // Connect Four and Reversi (the same stand-ins as public/audio.js; the recordings in Sounds/ normally play instead).
+        case .chip:
+            return [
+                ToneSpec(frequency: 1700, start: 0, duration: 0.04, wave: .square, gain: 0.18, slideTo: 900),
+                ToneSpec(frequency: 600, start: 0, duration: 0.07, gain: 0.4, slideTo: 380),
+            ]
+        case .drop:
+            return [
+                ToneSpec(frequency: 420, start: 0, duration: 0.09, gain: 0.5, slideTo: 220),
+                ToneSpec(frequency: 520, start: 0.11, duration: 0.05, gain: 0.25, slideTo: 300),
+                ToneSpec(frequency: 600, start: 0.19, duration: 0.04, gain: 0.12, slideTo: 380),
+            ]
+        case .flip:
+            return (0 ..< 5).map { k in
+                ToneSpec(frequency: 900 + Double(k) * 70, start: 0.05 + Double(k) * 0.085, duration: 0.045, wave: .square, gain: 0.16 - Double(k) * 0.012, slideTo: 500)
+            }
         case .ding, .strike, .strikeout, .faceoff, .roundstart, .winner, .zero, .fmpoints, .fastmoney:
             return feudTones(for: cue)   // Feud/Core/FeudSounds.swift
         }

@@ -41,7 +41,7 @@ export function mount(container, { send }) {
     }
     const mid = h('div', { class: 'lc-mid' },
       h('div', { class: 'lc-pile' }, backEl(), `${g.drawCount} left`),
-      h('div', { class: `lc-top ${g.color ?? ''}` }, g.top ? cardEl(g.top) : null),
+      h('div', { class: `lc-top ${g.color ?? ''}` }, g.top ? cardEl(g.top, { as: g.color }) : null),
       h('div', { class: 'lc-pile' }, h('div', { style: { fontSize: '22px' } }, g.dir === -1 ? '↺' : '↻'), COLOR_NAMES[g.color] ?? ''));
     const others = h('div', { class: 'lc-others' }, g.players.filter((p) => p.id !== me.id).map((p) => chip(g, p)));
     const handEl = h('div', { class: `lc-hand ${me.myTurn ? 'mine' : ''}` }, me.hand.map((c) => {
@@ -63,7 +63,8 @@ export function mount(container, { send }) {
       if (me.canDraw) actions.push(h('button', { type: 'button', class: 'lc-btn', onclick: () => send({ t: 'draw' }) }, 'Draw a card'));
       if (me.canPass) actions.push(h('button', { type: 'button', class: 'lc-btn', onclick: () => send({ t: 'pass' }) }, 'Keep it and pass'));
     }
-    if (!over && me.canCall) actions.push(h('button', { type: 'button', class: 'lc-btn last', onclick: () => send({ t: 'call' }) }, 'Last card!'));
+    // The call is always there: said with one card left it keeps you safe, said with any other number it costs you a card.
+    if (!over && me.canCall) actions.push(h('button', { type: 'button', class: `lc-btn last ${me.lastCardDue ? 'due' : 'idle'}`, onclick: () => send({ t: 'call' }) }, me.lastCardDue ? 'Last card!' : 'Last card! (only with one card left)'));
     if (!over && me.canCatch) { const t = g.players.find((p) => p.id === g.catchable); actions.push(h('button', { type: 'button', class: 'lc-btn catch', onclick: () => send({ t: 'catch' }) }, `Catch ${t?.name ?? 'them'}!`)); }
     if (!over && me.canSkipAway) actions.push(h('button', { type: 'button', class: 'lc-btn ghost', onclick: () => send({ t: 'skip-away' }) }, `${mover?.name ?? 'They'} dropped off: skip their turn`));
     actions.push(h('button', { type: 'button', class: 'lc-btn ghost', onclick: () => { if (confirmEnd) { confirmEnd = false; send({ t: 'end-game' }); } else { confirmEnd = true; render(); } } },

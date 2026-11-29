@@ -7519,7 +7519,7 @@
         return;
       }
       hand.push(card);
-      if (hand.length > 2) delete this.called[pid];
+      delete this.called[pid];
       if (canPlay(card, __privateGet(this, _LastCardGame_instances, top_get), this.color, hand)) {
         this.drew = card.id;
         this.last = { n: this.moves, text: `${__privateMethod(this, _LastCardGame_instances, name_fn3).call(this, pid)} drew a card` };
@@ -7540,12 +7540,21 @@
       this.last = { n: this.moves, text: `${__privateMethod(this, _LastCardGame_instances, name_fn3).call(this, pid)} kept the card and passed` };
       __privateMethod(this, _LastCardGame_instances, changed_fn9).call(this);
     }
-    /** "Last card!": allowed with one or two cards in hand (so it can be said before the second to last is played). */
+    /**
+     * "Last card!": said when you are down to one card. Said with any other number of cards it is a false alarm and you draw a
+     * card as a penalty. A player who draws (then plays it, or another card, and is down to one again) has to call again.
+     */
     callLast(pid) {
       if (this.phase !== "playing") fail("There is no game to play right now");
       if (__privateMethod(this, _LastCardGame_instances, seatOf_fn3).call(this, pid) < 0) fail("You are not playing this game");
       const n = this.hands[pid].length;
-      if (n > 2) fail('You can only call "Last card" with two cards or fewer');
+      if (n !== 1) {
+        __privateMethod(this, _LastCardGame_instances, give_fn).call(this, pid, 1);
+        this.last = { n: this.moves, text: `${__privateMethod(this, _LastCardGame_instances, name_fn3).call(this, pid)} called Last card with ${n} cards and draws one` };
+        __privateMethod(this, _LastCardGame_instances, changed_fn9).call(this);
+        return;
+      }
+      if (this.called[pid]) return;
       this.called[pid] = true;
       if (this.catchable === pid) this.catchable = null;
       this.last = { n: this.moves, text: `${__privateMethod(this, _LastCardGame_instances, name_fn3).call(this, pid)} called Last card!` };
@@ -7676,7 +7685,8 @@
         drew: myTurn ? this.drew : null,
         canDraw: myTurn && this.drew === null,
         canPass: myTurn && this.drew !== null,
-        canCall: playing && seat >= 0 && hand.length <= 2 && !this.called[id],
+        canCall: playing && seat >= 0 && !(hand.length === 1 && this.called[id]),
+        lastCardDue: playing && seat >= 0 && hand.length === 1 && !this.called[id],
         canCatch: playing && this.catchable !== null && this.catchable !== id && seat >= 0,
         canSkipAway: playing && seat >= 0 && !myTurn && mover !== null && !this.room.connected.has(mover)
       };
@@ -7794,7 +7804,7 @@
       this.hands[pid].push(c);
       got += 1;
     }
-    if (this.hands[pid].length > 2) delete this.called[pid];
+    if (got) delete this.called[pid];
     return got;
   };
   step_fn = function(from, steps = 1) {
@@ -7848,33 +7858,46 @@
   var MIN_PLAYERS3 = 2;
   var MAX_PLAYERS5 = 6;
   var HOLES = 9;
-  var SLOTS2 = 6;
+  var COLS3 = 4;
+  var SLOTS2 = 8;
+  var HOLE_IN_ONE = -5;
   function buildDeck2() {
     const cards = [];
     let id = 0;
     for (let v = 0; v <= 12; v++) for (let i = 0; i < 8; i++) cards.push({ id: id++, value: v });
-    for (let i = 0; i < 4; i++) cards.push({ id: id++, value: -5 });
+    for (let i = 0; i < 4; i++) cards.push({ id: id++, value: HOLE_IN_ONE });
     return cards;
   }
-  function holeScore(slots) {
+  function scoreSlots(slots, { onlyUp = false } = {}) {
     let total = 0;
-    for (let c = 0; c < 3; c++) {
-      const a = slots[c].card.value;
-      const b = slots[c + 3].card.value;
-      total += a === b ? 0 : a + b;
-    }
-    return total;
-  }
-  function visibleScore(slots) {
-    let total = 0;
-    for (let c = 0; c < 3; c++) {
+    const matched = {};
+    let holeInOnes = 0;
+    const columns = [];
+    for (let c = 0; c < COLS3; c++) {
       const top = slots[c];
-      const bottom = slots[c + 3];
-      if (top.up && bottom.up) total += top.card.value === bottom.card.value ? 0 : top.card.value + bottom.card.value;
-      else total += (top.up ? top.card.value : 0) + (bottom.up ? bottom.card.value : 0);
+      const bottom = slots[c + COLS3];
+      const topIn = !onlyUp || top.up;
+      const bottomIn = !onlyUp || bottom.up;
+      let score = (topIn ? top.card.value : 0) + (bottomIn ? bottom.card.value : 0);
+      let match = false;
+      if (topIn && bottomIn && top.card.value === bottom.card.value) {
+        if (top.card.value === HOLE_IN_ONE) holeInOnes += 1;
+        else {
+          score = 0;
+          match = true;
+          matched[top.card.value] = (matched[top.card.value] ?? 0) + 1;
+        }
+      }
+      total += score;
+      columns.push({ score, match });
     }
-    return total;
+    let bonus = 0;
+    for (const n of Object.values(matched)) if (n >= 2) bonus -= 5 * n;
+    if (holeInOnes >= 2) bonus -= 5 * holeInOnes;
+    return { total: total + bonus, bonus, columns };
   }
+  var holeScore = (slots) => scoreSlots(slots).total;
+  var visibleScore = (slots) => scoreSlots(slots, { onlyUp: true }).total;
   var _CardGolfGame_instances, reset_fn7, changed_fn10, seatOf_fn4, player_fn6, name_fn4, shuffle_fn4, deal_fn3, opened_fn, finishGame_fn, seat_fn, slot_fn, endTurn_fn, endHole_fn, line_fn7, pubSlot_fn;
   var CardGolfGame = class {
     constructor(room) {
@@ -7971,7 +7994,7 @@
       this.last = { n: this.moves, text: `${__privateMethod(this, _CardGolfGame_instances, name_fn4).call(this, pid)} took ${from === "deck" ? "a card from the deck" : `the ${this.held.card.value} from the discard pile`}` };
       __privateMethod(this, _CardGolfGame_instances, changed_fn10).call(this);
     }
-    /** Swap the held card with one of your six: the old card goes on the discard pile and the new one is face up. */
+    /** Replace one of your eight cards (face up or face down) with the held card: the old card goes on the discard pile and the new one is face up. */
     swap(pid, slot) {
       const seat = __privateMethod(this, _CardGolfGame_instances, seat_fn).call(this, pid);
       if (seat !== this.turn) fail("It is not your turn");
@@ -7997,6 +8020,21 @@
       g[i].up = true;
       this.discard.push(this.held.card);
       const text2 = `${__privateMethod(this, _CardGolfGame_instances, name_fn4).call(this, pid)} threw away a ${this.held.card.value} and turned over a ${g[i].card.value}`;
+      this.held = null;
+      __privateMethod(this, _CardGolfGame_instances, endTurn_fn).call(this, seat, text2);
+    }
+    /**
+     * "Lining up the final putt": a player with only one face-down card left may skip a turn. They draw from the deck and throw the
+     * card away without replacing or turning over the last face-down card.
+     */
+    skipTurn(pid) {
+      const seat = __privateMethod(this, _CardGolfGame_instances, seat_fn).call(this, pid);
+      if (seat !== this.turn) fail("It is not your turn");
+      if (!this.held) fail("Draw a card first");
+      if (this.held.from === "discard") fail("A card from the discard pile has to be swapped in");
+      if (this.grids[pid].filter((s) => !s.up).length !== 1) fail("You can only skip with one face-down card left");
+      const text2 = `${__privateMethod(this, _CardGolfGame_instances, name_fn4).call(this, pid)} threw away a ${this.held.card.value} and kept the last card face down`;
+      this.discard.push(this.held.card);
       this.held = null;
       __privateMethod(this, _CardGolfGame_instances, endTurn_fn).call(this, seat, text2);
     }
@@ -8070,6 +8108,9 @@
         case "discard-flip":
           this.discardAndFlip(pid, msg.slot);
           return { t: "ack", what: "swap" };
+        case "skip":
+          this.skipTurn(pid);
+          return { t: "ack", what: "swap" };
         case "skip-away":
           this.skipAway(pid);
           return void 0;
@@ -8095,6 +8136,7 @@
         holes: HOLES,
         hole: this.hole,
         opened,
+        cols: COLS3,
         players: ids.map((id, seat) => {
           const p = __privateMethod(this, _CardGolfGame_instances, player_fn6).call(this, id);
           const g = this.grids[id];
@@ -8140,6 +8182,7 @@
         canTake: myTurn && !this.held,
         canPlace: myTurn && !!this.held,
         canDiscard: myTurn && !!this.held && this.held.from === "deck",
+        canSkip: myTurn && !!this.held && this.held.from === "deck" && (this.grids[player.id]?.filter((s) => !s.up).length ?? 0) === 1,
         canSkipAway: playing && seat >= 0 && !myTurn && (mover !== null ? !this.room.connected.has(mover) : this.seats.some((id) => this.grids[id].filter((s) => s.up).length < 2 && !this.room.connected.has(id)))
       };
       return v;
@@ -8258,7 +8301,7 @@
   };
   slot_fn = function(n) {
     const i = int(n);
-    if (!(i >= 0 && i < SLOTS2)) fail("Pick one of your six cards");
+    if (!(i >= 0 && i < SLOTS2)) fail("Pick one of your eight cards");
     return i;
   };
   endTurn_fn = function(seat, text2) {

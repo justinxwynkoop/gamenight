@@ -1,9 +1,14 @@
-// Card Golf: a golf card game for 2 to 6 players over nine holes (hands). Everyone has six cards face down in two rows
-// of three, and turns two of them over to start. On your turn draw the top card of the deck or take the top discard.
-// A card from the deck may be swapped with any of your six, or thrown away (and then you turn one of your face-down
-// cards over). A card taken from the discard pile must be swapped in. Two cards of the same number in a column score
-// nothing. The hole ends once someone has all six cards face up and everyone else has had one more turn. Lowest total
-// after nine holes wins.
+// Card Golf: a golf card game for 2 to 6 players over nine holes, after the Play Nine rules. Everyone has eight cards face down
+// in two rows of four, and turns two of them over to start. On your turn draw the top card of the deck or take the top
+// discard. A card from the deck may replace any of your eight (face up or face down) or be thrown away, and then you turn one
+// of your face-down cards over; a card taken from the discard pile must replace one of yours. The replaced card goes on the
+// discard pile. A player with only one face-down card left may skip: draw and throw the card away without using it.
+//
+// Scoring: every card counts its number (0 to 12), the four Hole-in-One cards count -5. Two cards of the same number in a
+// column (one above the other) cancel for 0, and the same number matched in 2, 3 or 4 columns earns a bonus of -10, -15 or
+// -20. Hole-in-One cards never cancel (each counts -5), but two columns of them earn a -10 bonus (four cards: -30 in all).
+// The hole ends once someone has all eight cards face up and everyone else has had one more turn. Lowest total after nine
+// holes wins.
 //
 // (An original golf-style card game: "Play Nine" is a product name.)
 //
@@ -19,36 +24,50 @@ export const NAME = 'Card Golf';
 export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 6;
 export const HOLES = 9;
-export const SLOTS = 6;           // two rows of three; slot i is in column i % 3, row floor(i / 3)
+export const COLS = 4;
+export const SLOTS = 8;           // two rows of four; slot i is in column i % 4, row floor(i / 4)
+export const HOLE_IN_ONE = -5;
 
-/** The deck: 0 to 12 eight times each, and four Hole-in-One cards worth -5. */
+/** The deck: 0 to 12 eight times each, and four Hole-in-One cards worth -5 (108 cards). */
 export function buildDeck() {
   const cards = [];
   let id = 0;
   for (let v = 0; v <= 12; v++) for (let i = 0; i < 8; i++) cards.push({ id: id++, value: v });
-  for (let i = 0; i < 4; i++) cards.push({ id: id++, value: -5 });
+  for (let i = 0; i < 4; i++) cards.push({ id: id++, value: HOLE_IN_ONE });
   return cards;
 }
 
-/** The score of six slots ({card, up}), counting every card: a column of two equal numbers scores 0 for both. */
-export function holeScore(slots) {
+/**
+ * The score of eight slots ({card, up}): { total, bonus, columns: [{ score, match }] }. A column of two equal numbers cancels for
+ * 0 (a Hole-in-One pair does not: it scores -10), and the same number matched in several columns earns a bonus. With
+ * `onlyUp` only the face-up cards count (what the table can see so far): a column cancels only when both are up.
+ */
+export function scoreSlots(slots, { onlyUp = false } = {}) {
   let total = 0;
-  for (let c = 0; c < 3; c++) {
-    const a = slots[c].card.value; const b = slots[c + 3].card.value;
-    total += a === b ? 0 : a + b;
+  const matched = {};
+  let holeInOnes = 0;
+  const columns = [];
+  for (let c = 0; c < COLS; c++) {
+    const top = slots[c]; const bottom = slots[c + COLS];
+    const topIn = !onlyUp || top.up; const bottomIn = !onlyUp || bottom.up;
+    let score = (topIn ? top.card.value : 0) + (bottomIn ? bottom.card.value : 0);
+    let match = false;
+    if (topIn && bottomIn && top.card.value === bottom.card.value) {
+      if (top.card.value === HOLE_IN_ONE) holeInOnes += 1;
+      else { score = 0; match = true; matched[top.card.value] = (matched[top.card.value] ?? 0) + 1; }
+    }
+    total += score;
+    columns.push({ score, match });
   }
-  return total;
+  let bonus = 0;
+  for (const n of Object.values(matched)) if (n >= 2) bonus -= 5 * n;     // 2 columns -10, 3 columns -15, 4 columns -20
+  if (holeInOnes >= 2) bonus -= 5 * holeInOnes;                           // two Hole-in-One columns: -10 on top of the four -5s
+  return { total: total + bonus, bonus, columns };
 }
-/** The score of only the face-up cards (what the table can see so far): a column counts only if both are up. */
-export function visibleScore(slots) {
-  let total = 0;
-  for (let c = 0; c < 3; c++) {
-    const top = slots[c]; const bottom = slots[c + 3];
-    if (top.up && bottom.up) total += top.card.value === bottom.card.value ? 0 : top.card.value + bottom.card.value;
-    else total += (top.up ? top.card.value : 0) + (bottom.up ? bottom.card.value : 0);
-  }
-  return total;
-}
+/** The score of all eight cards, for the end of a hole. */
+export const holeScore = (slots) => scoreSlots(slots).total;
+/** The score of only the face-up cards. */
+export const visibleScore = (slots) => scoreSlots(slots, { onlyUp: true }).total;
 
 export class CardGolfGame {
   constructor(room) {
@@ -59,7 +78,7 @@ export class CardGolfGame {
   #reset() {
     this.phase = 'lobby';          // lobby | playing | holeover | over
     this.seats = [];               // player ids in turn order
-    this.grids = {};               // pid -> [{ card, up }] (six slots)
+    this.grids = {};               // pid -> [{ card, up }] (eight slots)
     this.draw = [];
     this.discard = [];
     this.hole = 0;                 // 1-based hole number being played
@@ -150,7 +169,7 @@ export class CardGolfGame {
   }
   #slot(n) {
     const i = int(n);
-    if (!(i >= 0 && i < SLOTS)) fail('Pick one of your six cards');
+    if (!(i >= 0 && i < SLOTS)) fail('Pick one of your eight cards');
     return i;
   }
   /** Before the game gets going each player turns two of their cards over (in any order, all at once). */
@@ -184,7 +203,7 @@ export class CardGolfGame {
     this.last = { n: this.moves, text: `${this.#name(pid)} took ${from === 'deck' ? 'a card from the deck' : `the ${this.held.card.value} from the discard pile`}` };
     this.#changed();
   }
-  /** Swap the held card with one of your six: the old card goes on the discard pile and the new one is face up. */
+  /** Replace one of your eight cards (face up or face down) with the held card: the old card goes on the discard pile and the new one is face up. */
   swap(pid, slot) {
     const seat = this.#seat(pid);
     if (seat !== this.turn) fail('It is not your turn');
@@ -210,6 +229,21 @@ export class CardGolfGame {
     g[i].up = true;
     this.discard.push(this.held.card);
     const text = `${this.#name(pid)} threw away a ${this.held.card.value} and turned over a ${g[i].card.value}`;
+    this.held = null;
+    this.#endTurn(seat, text);
+  }
+  /**
+   * "Lining up the final putt": a player with only one face-down card left may skip a turn. They draw from the deck and throw the
+   * card away without replacing or turning over the last face-down card.
+   */
+  skipTurn(pid) {
+    const seat = this.#seat(pid);
+    if (seat !== this.turn) fail('It is not your turn');
+    if (!this.held) fail('Draw a card first');
+    if (this.held.from === 'discard') fail('A card from the discard pile has to be swapped in');
+    if (this.grids[pid].filter((s) => !s.up).length !== 1) fail('You can only skip with one face-down card left');
+    const text = `${this.#name(pid)} threw away a ${this.held.card.value} and kept the last card face down`;
+    this.discard.push(this.held.card);
     this.held = null;
     this.#endTurn(seat, text);
   }
@@ -278,6 +312,7 @@ export class CardGolfGame {
       case 'take': this.take(pid, msg.from); return undefined;
       case 'swap': this.swap(pid, msg.slot); return { t: 'ack', what: 'swap' };
       case 'discard-flip': this.discardAndFlip(pid, msg.slot); return { t: 'ack', what: 'swap' };
+      case 'skip': this.skipTurn(pid); return { t: 'ack', what: 'swap' };
       case 'skip-away': this.skipAway(pid); return undefined;
       default: return undefined;
     }
@@ -310,7 +345,7 @@ export class CardGolfGame {
       game: GAME, scoreFormat: 'none', lobbyTitle: NAME,
       phase: this.phase, status: this.phase,
       minPlayers: MIN_PLAYERS, maxPlayers: MAX_PLAYERS, hosted: this.room.hosts > 0,
-      holes: HOLES, hole: this.hole, opened,
+      holes: HOLES, hole: this.hole, opened, cols: COLS,
       players: ids.map((id, seat) => {
         const p = this.#player(id);
         const g = this.grids[id];
@@ -347,6 +382,7 @@ export class CardGolfGame {
       canTake: myTurn && !this.held,
       canPlace: myTurn && !!this.held,
       canDiscard: myTurn && !!this.held && this.held.from === 'deck',
+      canSkip: myTurn && !!this.held && this.held.from === 'deck' && (this.grids[player.id]?.filter((s) => !s.up).length ?? 0) === 1,
       canSkipAway: playing && seat >= 0 && !myTurn && (mover !== null ? !this.room.connected.has(mover) : this.seats.some((id) => this.grids[id].filter((s) => s.up).length < 2 && !this.room.connected.has(id))),
     };
     return v;

@@ -58,6 +58,7 @@
     "holes": 9,
     "hole": 9,
     "opened": true,
+    "cols": 4,
     "players": [
       {
         "id": "p1",
@@ -77,35 +78,43 @@
           },
           {
             "up": true,
-            "value": 11
-          },
-          {
-            "up": true,
-            "value": 4
-          },
-          {
-            "up": true,
             "value": 4
           },
           {
             "up": true,
             "value": 9
+          },
+          {
+            "up": true,
+            "value": 9
+          },
+          {
+            "up": true,
+            "value": 3
+          },
+          {
+            "up": true,
+            "value": 3
+          },
+          {
+            "up": true,
+            "value": 8
           }
         ],
-        "flipped": 6,
-        "visible": 38,
+        "flipped": 8,
+        "visible": 46,
         "scores": [
-          45,
-          37,
-          38,
-          45,
-          37,
-          38,
-          45,
-          37,
-          38
+          53,
+          51,
+          46,
+          53,
+          51,
+          46,
+          53,
+          51,
+          46
         ],
-        "total": 360
+        "total": 450
       },
       {
         "id": "p2",
@@ -117,19 +126,11 @@
         "grid": [
           {
             "up": true,
-            "value": 5
-          },
-          {
-            "up": true,
             "value": 12
           },
           {
             "up": true,
-            "value": 4
-          },
-          {
-            "up": true,
-            "value": 10
+            "value": 5
           },
           {
             "up": true,
@@ -138,22 +139,38 @@
           {
             "up": true,
             "value": 3
+          },
+          {
+            "up": true,
+            "value": 3
+          },
+          {
+            "up": true,
+            "value": 9
+          },
+          {
+            "up": true,
+            "value": 8
+          },
+          {
+            "up": true,
+            "value": 8
           }
         ],
-        "flipped": 6,
-        "visible": 44,
+        "flipped": 8,
+        "visible": 58,
         "scores": [
-          45,
-          52,
-          44,
-          45,
-          52,
-          44,
-          45,
-          52,
-          44
+          53,
+          60,
+          58,
+          53,
+          60,
+          58,
+          53,
+          60,
+          58
         ],
-        "total": 423
+        "total": 513
       },
       {
         "id": "p3",
@@ -163,10 +180,6 @@
         "connected": true,
         "wins": 0,
         "grid": [
-          {
-            "up": true,
-            "value": 12
-          },
           {
             "up": true,
             "value": 4
@@ -181,39 +194,51 @@
           },
           {
             "up": true,
-            "value": 10
+            "value": 4
           },
           {
             "up": true,
-            "value": 4
+            "value": 9
+          },
+          {
+            "up": true,
+            "value": 9
+          },
+          {
+            "up": true,
+            "value": 8
+          },
+          {
+            "up": true,
+            "value": 3
           }
         ],
-        "flipped": 6,
-        "visible": 51,
+        "flipped": 8,
+        "visible": 58,
         "scores": [
-          43,
-          36,
+          56,
           51,
-          43,
-          36,
+          58,
+          56,
           51,
-          43,
-          36,
-          51
+          58,
+          56,
+          51,
+          58
         ],
-        "total": 390
+        "total": 495
       }
     ],
     "turn": null,
-    "discardTop": 4,
-    "drawCount": 77,
+    "discardTop": 11,
+    "drawCount": 65,
     "held": null,
     "finisher": 2,
     "last": {
-      "n": 12,
-      "text": "Leo put a 3 in place of a 4. That was the last hole"
+      "n": 18,
+      "text": "Leo put a 8 in place of a 11. That was the last hole"
     },
-    "moves": 12,
+    "moves": 18,
     "games": 1,
     "winners": [
       "p1"

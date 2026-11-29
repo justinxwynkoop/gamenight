@@ -87,7 +87,7 @@ try {
   if ((await tv.locator('.rv-disc').count()) !== 4) fail('the opening position should have four discs');
   let moves = 0; let passes = 0;
   const end = Date.now() + 150_000;
-  while (Date.now() < end && !(await tv.locator('.rv-banner').count())) {
+  while (Date.now() < end && !(await tv.locator('.rv-now.win').count())) {
     const who = await mover();
     const cells = who.locator('button.rv-cell.legal');
     if (!(await cells.count())) { await sleep(80); continue; }
@@ -98,10 +98,10 @@ try {
     await who.getByRole('button', { name: /^place!$/i }).click();
     moves += 1;
     await tv.waitForTimeout(60);
-    if (/passed/.test(await tv.locator('.rv-say').first().innerText().catch(() => ''))) passes += 1;
+    if (/had no move/.test(await tv.locator('.rv-now').first().innerText().catch(() => ''))) passes += 1;
   }
-  await until(async () => (await tv.locator('.rv-banner').count()) > 0, 'the result banner on the TV', 20000);
-  const banner = await tv.locator('.rv-banner').innerText();
+  await until(async () => (await tv.locator('.rv-now.win').count()) > 0, 'the result banner on the TV', 20000);
+  const banner = await tv.locator('.rv-now.win').innerText();
   if (!/wins!|draw/.test(banner)) fail(`unexpected result: ${banner}`);
   const discs = await tv.locator('.rv-disc').count();
   if (discs < 8) fail(`only ${discs} discs on the finished board`);
@@ -110,7 +110,7 @@ try {
   await until(async () => (await ann.getByRole('button', { name: /^play again$/i }).count()) > 0, 'Play again on the phone');
   await shot(bo, 'phone-over');
   await bo.getByRole('button', { name: /^play again$/i }).click();
-  await until(async () => (await tv.locator('.rv-banner').count()) === 0, 'a fresh board after Play again');
+  await until(async () => (await tv.locator('.rv-now.win').count()) === 0, 'a fresh board after Play again');
   if ((await tv.locator('.rv-disc').count()) !== 4) fail('a rematch should start from the opening position');
   const endBtn = ann.getByRole('button', { name: /end game/i });
   await endBtn.click();

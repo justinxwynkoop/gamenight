@@ -15,6 +15,8 @@ struct JeopardyDisplayView: View {
     let onExit: () -> Void
 
     @State private var showMenu = false
+    /// The menu's music switch, kept on this Apple TV (SoundDirector remembers it).
+    @State private var musicOn = SoundDirector.storedMusicPreference
     @State private var sound = SoundDirector()
     /// The game screens have no buttons, so the screen itself must hold the remote's focus: only then does Menu come
     /// here (and back to the game picker) instead of going to the Apple TV's own home screen.
@@ -70,6 +72,8 @@ struct JeopardyDisplayView: View {
                     onNewRoom: client.isLocal ? { showMenu = false; client.newRoom() } : nil,
                     onEndGame: client.isLocal && (client.state?.gameHasStarted ?? false)
                         ? { showMenu = false; client.act("endGame") } : nil,
+                    musicOn: musicOn,
+                    onToggleMusic: { musicOn.toggle(); sound.setMusicEnabled(musicOn) },
                     onChangeServer: { showMenu = false; onChangeServer() },
                     onExit: { showMenu = false; onExit() },
                     onClose: { showMenu = false }
@@ -217,11 +221,14 @@ private struct DisplayMenu: View {
     var onNewRoom: (() -> Void)? = nil
     /// Ends the game under way and brings everyone back to the lobby (only when the game runs on this Apple TV).
     var onEndGame: (() -> Void)? = nil
+    /// The music switch: whether music plays now, and how to flip it.
+    var musicOn: Bool = true
+    var onToggleMusic: (() -> Void)? = nil
     let onChangeServer: () -> Void
     let onExit: () -> Void
     let onClose: () -> Void
 
-    private enum Choice { case close, endGame, newRoom, change, exit }
+    private enum Choice { case close, music, endGame, newRoom, change, exit }
     /// The board behind this panel holds the remote's focus until we ask for it, so the buttons could not be reached.
     @FocusState private var focus: Choice?
 
@@ -259,6 +266,7 @@ private struct DisplayMenu: View {
                     .frame(maxWidth: 820)
                 HStack(spacing: 30) {
                     Button("Close", action: onClose).focused($focus, equals: .close)
+                    if let onToggleMusic { Button(musicOn ? "Music: on" : "Music: off", action: onToggleMusic).focused($focus, equals: .music) }
                     if let onEndGame { Button("End game", action: onEndGame).focused($focus, equals: .endGame) }
                     if let onNewRoom { Button("New room code", action: onNewRoom).focused($focus, equals: .newRoom) }
                     Button("Change server", action: onChangeServer).focused($focus, equals: .change)

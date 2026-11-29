@@ -34,3 +34,8 @@ charade). Effects from SFX Kit by Wyzowl (https://github.com/wyzowl/sfx-kit): op
 timeup, pick (the trophy or a pawn moves), dd (a challenge is thrown, or a wild card in the race), ding (a trophy is won, or
 a pawn gets across), lock (also a pawn taken prisoner), strike (not used any more),
 roundstart (the game begins), fanfare (the winners), applause, join.
+
+shared__chip.m4a, shared__drop.m4a, shared__flip.m4a and shared__tabletop.m4a are the tabletop games' own sounds, original and CC0,
+synthesized by Tools/make_tabletop_sounds.py (it also writes the website's copies in public/builtin-sounds/shared/): the effects of
+Connect Four and Reversi (a chip tapped on the board, a chip landing, discs turning over) and the music loop under those games, which
+the TV menu's "Music" switch turns off.

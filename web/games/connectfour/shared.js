@@ -18,6 +18,11 @@ export function landingRow(g, col) {
   return -1;
 }
 
+/** How long the disc takes to fall to row `row` (0 is the top): further down takes longer, but not in proportion (it speeds up). */
+export const fallMs = (row) => Math.round(560 + 140 * Math.sqrt(row + 1));
+/** The disc is on the bottom of its column this far into the fall: where the landing sound belongs. */
+export const IMPACT = 0.8;
+
 let lastAnimated = 0;   // the move number whose fall has already been shown on this page, so a redraw does not drop it again
 
 /**
@@ -39,7 +44,7 @@ export function boardEl(g, { width = '100%', hover = null, landing = null, onCol
       const seat = g.board[r][c];
       if (seat === null) continue;
       const isNew = fresh && g.last.row === r && g.last.col === c;
-      discs.push(h('div', { class: `c4-disc ${seat === 0 ? 'red' : 'yellow'} ${isNew ? 'fresh' : ''} ${winSet.has(`${r},${c}`) ? 'win' : ''}`, style: { '--r': String(r), '--c': String(c) } }));
+      discs.push(h('div', { class: `c4-disc ${seat === 0 ? 'red' : 'yellow'} ${isNew ? 'fresh' : ''} ${winSet.has(`${r},${c}`) ? 'win' : ''}`, style: isNew ? { '--r': String(r), '--c': String(c), '--fall': `${fallMs(r)}ms` } : { '--r': String(r), '--c': String(c) } }));
     }
   }
   const lit = selected != null && selected >= 0 ? h('div', { class: 'c4-col-lit', style: { '--c': String(selected) } }) : null;

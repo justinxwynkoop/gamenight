@@ -49,4 +49,24 @@ final class ConnectFourTests: XCTestCase {
         XCTAssertEqual(game.lineText.text, "Dad wins!")
         XCTAssertEqual(DisplayScreen.screen(for: try Fixture.state("c4-win")), .connectFour)
     }
+
+    func testSoundsFollowTheGame() throws {
+        let lobby = try Fixture.state("c4-lobby"), play = try Fixture.state("c4-hover"), win = try Fixture.state("c4-win")
+        // The game starts with a disc already dropped and another picked: a tap for the pick, a landing for the drop, and the music.
+        let start = SoundPlanner.plan(from: lobby, to: play)
+        XCTAssertTrue(start.cues.contains(.roundstart))
+        XCTAssertTrue(start.cues.contains(.chip))
+        XCTAssertEqual(start.playMusic, true)
+        let drop = try XCTUnwrap(start.delayedCues.first { $0.cue == .drop })
+        XCTAssertEqual(drop.after, ConnectFourMotion.fallSeconds(row: 5) * ConnectFourMotion.impact, accuracy: 0.001)
+        // The win: the fanfare after the last disc has landed, and the music stops.
+        let end = SoundPlanner.plan(from: play, to: win)
+        XCTAssertEqual(end.playMusic, false)
+        XCTAssertTrue(end.delayedCues.contains { $0.cue == .fanfare })
+        XCTAssertTrue(ConnectFourMotion.fallSeconds(row: 5) > ConnectFourMotion.fallSeconds(row: 0), "further down takes longer")
+        XCTAssertEqual(SoundPlanner.playMusicNames(for: "connectfour"), ["tabletop"])
+        XCTAssertEqual(SoundPlanner.playMusicNames(for: "spynight"), ["think"])
+        XCTAssertEqual(SoundPlanner.wantsPlayMusic(play), true)
+        XCTAssertEqual(SoundPlanner.wantsPlayMusic(lobby), false)
+    }
 }

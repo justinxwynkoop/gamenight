@@ -35,47 +35,53 @@ struct ReversiScreen: View {
                 CelebrationBurst(colors: [.white, RV.gold, Color(hex: 0x2FA845)])
                     .transition(.opacity)
             }
-            VStack(spacing: 20) {
-                HStack(spacing: 0) {
-                    Text("Rever").foregroundStyle(.white)
-                    Text("si").foregroundStyle(RV.gold)
+            VStack(spacing: 10) {
+                HStack(alignment: .firstTextBaseline) {
+                    HStack(spacing: 0) {
+                        Text("Rever").foregroundStyle(.white)
+                        Text("si").foregroundStyle(RV.gold)
+                    }
+                    .font(.system(size: 54, weight: .black, design: .rounded))
+                    Spacer(minLength: 30)
+                    nowText
                 }
-                .font(.system(size: 64, weight: .black, design: .rounded))
-                HStack(alignment: .center, spacing: 50) {
-                    RVPlayerCard(game: game, seat: 0).frame(maxWidth: .infinity)
-                    RVBoard(game: game)
-                        .aspectRatio(1, contentMode: .fit)
-                        .frame(maxHeight: 740)
-                    RVPlayerCard(game: game, seat: 1).frame(maxWidth: .infinity)
+                GeometryReader { geo in
+                    // As big as the screen allows, between the two (small) players.
+                    let side = max(200, min(geo.size.height, geo.size.width - 2 * (RVPlayerCard.width + 50)))
+                    HStack(spacing: 50) {
+                        RVPlayerCard(game: game, seat: 0)
+                        RVBoard(game: game).frame(width: side, height: side)
+                        RVPlayerCard(game: game, seat: 1)
+                    }
+                    .frame(width: geo.size.width, height: geo.size.height)
                 }
-                .frame(maxHeight: .infinity)
-                status
             }
-            .padding(.horizontal, 70)
-            .padding(.top, 36)
-            .padding(.bottom, 30)
+            .padding(.horizontal, 80)
+            .padding(.top, 50)
+            .padding(.bottom, 56)
         }
         .animation(.easeInOut(duration: 0.3), value: game.phase)
     }
 
-    private var status: some View {
-        VStack(spacing: 6) {
+    /// Who is to move, or who won (in the corner at the top: the bottom of a TV screen can be cut off).
+    private var nowText: some View {
+        Group {
             if game.isOver {
                 Text(game.draw ? "It\u{2019}s a draw!" : game.lineText.text)
-                    .font(.system(size: 60, weight: .black, design: .rounded))
-                    .foregroundStyle(.white)
+                    .font(.system(size: 46, weight: .black, design: .rounded))
                     .transition(.scale.combined(with: .opacity))
-                Text("Either player can press Play again on their phone")
-                    .font(.system(size: 28, weight: .semibold)).foregroundStyle(RV.dim)
             } else {
-                Text(game.lineText.text)
-                    .font(.system(size: 48, weight: .heavy, design: .rounded)).foregroundStyle(.white)
-                Text(game.lineText.next)
-                    .font(.system(size: 28, weight: .semibold)).foregroundStyle(RV.dim)
-                    .lineLimit(1).minimumScaleFactor(0.6)
+                HStack(spacing: 18) {
+                    if let passed = game.pass.flatMap({ game.player(seat: $0.seat) }) {
+                        Text("\(passed.name) had no move").font(.system(size: 26, weight: .semibold)).foregroundStyle(RV.dim)
+                    }
+                    Text(game.player(seat: game.turn).map { "\($0.name)\u{2019}s move" } ?? game.lineText.text)
+                        .font(.system(size: 44, weight: .heavy, design: .rounded))
+                }
             }
         }
-        .frame(height: 130)
+        .foregroundStyle(.white)
+        .lineLimit(1).minimumScaleFactor(0.5)
         .animation(.spring(response: 0.45, dampingFraction: 0.7), value: game.isOver)
     }
 }
@@ -93,38 +99,48 @@ private struct RVDisc: View {
     }
 }
 
-/// One player: their disc, name, whose move it is, how many discs and games they have.
+/// One player, small: their disc, name, discs on the board and games won. While a game is on, the player to move has a bright border
+/// and disc, and the other's disc is dimmed.
 private struct RVPlayerCard: View {
+    static let width: CGFloat = 230
     let game: ReversiState
     let seat: Int
 
     var body: some View {
         let player = game.player(seat: seat)
-        let turn = game.phase == "playing" && game.turn == seat
+        let playing = game.phase == "playing"
+        let turn = playing && game.turn == seat
         let won = game.isOver && game.winner == seat
-        VStack(spacing: 14) {
-            RVDisc(seat: seat).frame(width: 120, height: 120)
+        let dimmed = playing && !turn
+        VStack(spacing: 8) {
+            RVDisc(seat: seat)
+                .frame(width: 84, height: 84)
+                .scaleEffect(turn ? 1.18 : (dimmed ? 0.88 : 1))
+                .brightness(turn ? 0.1 : 0)
+                .saturation(dimmed ? 0.55 : 1)
+                .opacity(dimmed ? 0.42 : 1)
+                .shadow(color: turn ? RV.gold.opacity(0.9) : .clear, radius: 18)
             Text(player?.name ?? "Waiting\u{2026}")
-                .font(.system(size: 42, weight: .heavy, design: .rounded))
+                .font(.system(size: 32, weight: .heavy, design: .rounded))
                 .lineLimit(1).minimumScaleFactor(0.5)
             Text(won ? "WINNER!" : turn ? "YOUR MOVE" : (player?.connected == false ? "AWAY" : seat == 0 ? "BLACK" : "WHITE"))
-                .font(.system(size: 26, weight: .heavy)).kerning(3)
+                .font(.system(size: 20, weight: .heavy)).kerning(2)
                 .foregroundStyle(turn || won ? .white : RV.dim)
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text("\(player?.discs ?? 0)").font(.system(size: 64, weight: .black, design: .rounded))
-                Text(player?.discs == 1 ? "disc" : "discs").font(.system(size: 26, weight: .semibold)).foregroundStyle(RV.dim)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text("\(player?.discs ?? 0)").font(.system(size: 44, weight: .black, design: .rounded))
+                Text(player?.discs == 1 ? "disc" : "discs").font(.system(size: 22, weight: .semibold)).foregroundStyle(RV.dim)
             }
             Text("\(player?.wins ?? 0) \(player?.wins == 1 ? "win" : "wins")")
-                .font(.system(size: 26, weight: .semibold)).foregroundStyle(RV.dim)
+                .font(.system(size: 22, weight: .semibold)).foregroundStyle(RV.dim)
         }
-        .padding(.vertical, 30).padding(.horizontal, 24)
-        .frame(maxWidth: 380)
+        .padding(.vertical, 20).padding(.horizontal, 14)
+        .frame(width: Self.width)
         .foregroundStyle(.white)
-        .background(RoundedRectangle(cornerRadius: 30).fill(Color.white.opacity(turn || won ? 0.14 : 0.06)))
-        .overlay(RoundedRectangle(cornerRadius: 30).strokeBorder(turn || won ? RV.gold : .clear, lineWidth: 5))
-        .shadow(color: turn ? RV.gold.opacity(0.4) : .clear, radius: 30)
+        .background(RoundedRectangle(cornerRadius: 26).fill(Color.white.opacity(turn || won ? 0.15 : 0.05)))
+        .overlay(RoundedRectangle(cornerRadius: 26).strokeBorder(turn || won ? RV.gold : .clear, lineWidth: 7))
+        .shadow(color: turn ? RV.gold.opacity(0.5) : .clear, radius: 28)
         .scaleEffect(turn ? 1.05 : 1)
-        .opacity(player?.connected == false ? 0.55 : 1)
+        .opacity(player?.connected == false ? 0.55 : (dimmed ? 0.8 : 1))
         .animation(.spring(response: 0.4, dampingFraction: 0.7), value: turn)
     }
 }

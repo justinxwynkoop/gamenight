@@ -81,6 +81,14 @@ try {
   await shot(tv, 'lobby'); await shot(ann, 'phone-lobby');
   await bo.getByRole('button', { name: /^start game$/i }).click();   // either player may start
   await until(async () => (await tv.locator('.c4-board, .c4-wrap').count()) > 0, 'the board on the TV');
+  // The TV menu's music switch: on by default, and it can be turned off and on again (and is remembered on this TV).
+  await tv.locator('.tvmenu-btn').click();
+  await tv.getByRole('button', { name: /^Music: on/ }).click();
+  await until(async () => (await tv.getByRole('button', { name: /^Music: off/ }).count()) === 1, 'the music switch to say off');
+  if ((await tv.evaluate(() => localStorage.getItem('gn-music'))) !== 'off') fail('the music switch is not remembered');
+  await tv.getByRole('button', { name: /^Music: off/ }).click();
+  await until(async () => (await tv.getByRole('button', { name: /^Music: on/ }).count()) === 1, 'the music switch to say on again');
+  await tv.locator('.tvmenu-btn').click();
 
   const mover = async () => (await ann.getByRole('button', { name: /^(pick a column|drop!)$/i }).count()) ? ann : bo;
   const play = async (cols) => {
@@ -100,14 +108,14 @@ try {
   await play([0, 1, 0, 1, 0]);
   await shot(tv, 'tv-playing');
   await play([1, 0]);
-  await until(async () => (await tv.locator('.c4-banner').count()) > 0, 'the winner banner on the TV');
-  if (!/Ann wins/.test(await tv.locator('.c4-banner').innerText())) fail('Ann should win with four in a row');
+  await until(async () => (await tv.locator('.c4-now.win').count()) > 0, 'the winner banner on the TV');
+  if (!/Ann wins/.test(await tv.locator('.c4-now.win').innerText())) fail('Ann should win with four in a row');
   if ((await tv.locator('.c4-disc').count()) < discsBefore + 7) fail('the TV does not show all seven discs');
   await shot(tv, 'tv-win');
   await until(async () => (await ann.getByRole('button', { name: /^play again$/i }).count()) > 0, 'Play again on the phone');
   await shot(bo, 'phone-over');
   await bo.getByRole('button', { name: /^play again$/i }).click();
-  await until(async () => (await tv.locator('.c4-banner').count()) === 0, 'a fresh board after Play again');
+  await until(async () => (await tv.locator('.c4-now.win').count()) === 0, 'a fresh board after Play again');
   if (!/1/.test(await tv.locator('.c4-player.red .wins').innerText())) fail("Ann's win should carry over to the next game");
   // End the game: two taps, back to the lobby.
   const endBtn = ann.getByRole('button', { name: /end game/i });

@@ -21,6 +21,7 @@ private enum LC {
         default: return .white
         }
     }
+    static func isPlayColor(_ name: String?) -> Bool { ["red", "yellow", "green", "blue"].contains(name ?? "") }
     static func symbol(_ card: LCCard) -> String {
         switch card.kind {
         case "skip": return "\u{2298}"
@@ -57,53 +58,43 @@ struct LastCardScreen: View {
                 CelebrationBurst(colors: [LC.red, LC.yellow, LC.green, LC.blue])
                     .transition(.opacity)
             }
-            VStack(spacing: 20) {
-                HStack(spacing: 0) {
-                    Text("Last ").foregroundStyle(.white)
-                    Text("Card").foregroundStyle(LC.yellow)
+            VStack(spacing: 8) {
+                HStack(alignment: .firstTextBaseline) {
+                    HStack(spacing: 0) {
+                        Text("Last ").foregroundStyle(.white)
+                        Text("Card").foregroundStyle(LC.yellow)
+                    }
+                    .font(.system(size: 54, weight: .black, design: .rounded))
+                    Spacer(minLength: 30)
+                    nowText
                 }
-                .font(.system(size: 64, weight: .black, design: .rounded))
-                HStack(alignment: .center, spacing: 60) {
-                    LCTable(game: game).frame(maxWidth: .infinity)
-                    LCPlayerList(game: game)
-                }
-                .frame(maxHeight: .infinity)
-                status
+                LCTable(game: game)
             }
-            .padding(.horizontal, 70)
-            .padding(.top, 36)
-            .padding(.bottom, 30)
+            .padding(.horizontal, 80)
+            .padding(.top, 50)
+            .padding(.bottom, 56)
         }
         .animation(.easeInOut(duration: 0.3), value: game.phase)
     }
 
-    private var status: some View {
-        VStack(spacing: 6) {
+    /// What just happened, or who won (in the corner at the top: the bottom of a TV screen can be cut off).
+    private var nowText: some View {
+        Group {
             if game.isOver {
                 Text("\(game.player(id: game.winner)?.name ?? "Someone") wins!")
-                    .font(.system(size: 60, weight: .black, design: .rounded))
+                    .font(.system(size: 46, weight: .black, design: .rounded))
                     .foregroundStyle(.white)
                     .transition(.scale.combined(with: .opacity))
-                Text("Anyone can press Play again on their phone")
-                    .font(.system(size: 28, weight: .semibold)).foregroundStyle(LC.dim)
+            } else if let name = game.player(id: game.catchable)?.name {
+                Text("\(name) has one card left and has not called!")
+                    .font(.system(size: 30, weight: .bold)).foregroundStyle(LC.yellow)
             } else {
-                Text(game.lineText.text)
-                    .font(.system(size: 48, weight: .heavy, design: .rounded)).foregroundStyle(.white)
-                Text(catchLine)
-                    .font(.system(size: 28, weight: .semibold)).foregroundStyle(LC.dim)
-                    .lineLimit(1).minimumScaleFactor(0.6)
+                Text(game.last?.text ?? game.lineText.text)
+                    .font(.system(size: 30, weight: .semibold)).foregroundStyle(Color(hex: 0xCFD6FF))
             }
         }
-        .frame(height: 130)
+        .lineLimit(1).minimumScaleFactor(0.5)
         .animation(.spring(response: 0.45, dampingFraction: 0.7), value: game.isOver)
-    }
-
-    private var catchLine: String {
-        let what = game.last?.text ?? ""
-        if let name = game.player(id: game.catchable)?.name {
-            return "\(name) has one card left and has not called! \(what)"
-        }
-        return what
     }
 }
 
@@ -111,21 +102,24 @@ struct LastCardScreen: View {
 private struct LCCardView: View {
     let card: LCCard
     var width: CGFloat = 200
+    /// The colour a played Wild was given: the card is then drawn in that colour (still showing its star or +4).
+    var chosen: String? = nil
 
     var body: some View {
         let h = width * 1.43
-        let face: AnyShapeStyle = card.color == "wild"
+        let color = card.color == "wild" && LC.isPlayColor(chosen) ? chosen! : card.color
+        let face: AnyShapeStyle = color == "wild"
             ? AnyShapeStyle(AngularGradient(colors: [LC.red, LC.blue, LC.green, LC.yellow, LC.red], center: .center))
-            : AnyShapeStyle(LC.color(card.color))
+            : AnyShapeStyle(LC.color(color))
         ZStack {
             RoundedRectangle(cornerRadius: width * 0.12).fill(.white)
             RoundedRectangle(cornerRadius: width * 0.09).fill(face).padding(width * 0.06)
-            Ellipse().fill(card.color == "wild" ? LC.ink : Color.white.opacity(0.92))
+            Ellipse().fill(color == "wild" ? LC.ink : Color.white.opacity(0.92))
                 .frame(width: width * 0.78, height: h * 0.52)
                 .rotationEffect(.degrees(-24))
             Text(LC.symbol(card))
                 .font(.system(size: width * 0.44, weight: .black, design: .rounded))
-                .foregroundStyle(card.color == "wild" ? .white : LC.color(card.color))
+                .foregroundStyle(color == "wild" ? .white : LC.color(color))
         }
         .frame(width: width, height: h)
         .shadow(color: .black.opacity(0.45), radius: 8, y: 5)
@@ -148,72 +142,109 @@ private struct LCCardBack: View {
     }
 }
 
-/// The middle of the table: the draw pile, the direction of play, and the top card ringed in the colour to match.
+/// The table: the card in play in the middle with the draw pile beside it, and the players in a circle around it in turn order (the
+/// first at the top, clockwise) so the direction of play can be seen: a ring round the cards turns the way the game is going.
 private struct LCTable: View {
     let game: LastCardState
+    @State private var spin = 0.0
 
     var body: some View {
-        HStack(spacing: 60) {
-            VStack(spacing: 10) {
-                LCCardBack()
-                Text("\(game.drawCount) to draw").font(.system(size: 26, weight: .heavy)).foregroundStyle(LC.dim)
+        GeometryReader { geo in
+            let w = geo.size.width, h = geo.size.height
+            // The circle is an ellipse that fills the space, but no wider than 1.5 times its height.
+            let rx = min(w, h * 1.5) / 2 * 0.82
+            let ry = h / 2 * 0.80
+            let n = max(1, game.players.count)
+            ZStack {
+                ring(radius: h * 0.31)
+                    .frame(width: h * 0.62, height: h * 0.62)
+                    .position(x: w / 2, y: h / 2)
+                HStack(spacing: 36) {
+                    VStack(spacing: 8) {
+                        LCCardBack(width: 112)
+                        Text("\(game.drawCount) to draw").font(.system(size: 22, weight: .heavy)).foregroundStyle(LC.dim)
+                    }
+                    if let top = game.top {
+                        LCCardView(card: top, width: 190, chosen: game.color)
+                            .padding(14)
+                            .overlay(RoundedRectangle(cornerRadius: 30).strokeBorder(LC.color(game.color), lineWidth: 8))
+                            .shadow(color: LC.color(game.color).opacity(0.6), radius: 36)
+                            .id(top.id)
+                            .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .scale(scale: 1.3)).combined(with: .opacity), removal: .opacity))
+                    }
+                }
+                .position(x: w / 2, y: h / 2)
+                ForEach(Array(game.players.enumerated()), id: \.element.id) { index, p in
+                    let angle = -Double.pi / 2 + Double(index) * 2 * Double.pi / Double(n)
+                    LCSeat(game: game, player: p)
+                        .position(x: w / 2 + rx * CGFloat(cos(angle)), y: h / 2 + ry * CGFloat(sin(angle)))
+                }
             }
-            Text(game.dir == -1 ? "\u{21BA}" : "\u{21BB}")
-                .font(.system(size: 80, weight: .bold)).foregroundStyle(LC.dim)
-            if let top = game.top {
-                LCCardView(card: top, width: 240)
-                    .padding(18)
-                    .overlay(RoundedRectangle(cornerRadius: 36).strokeBorder(LC.color(game.color), lineWidth: 10))
-                    .shadow(color: LC.color(game.color).opacity(0.6), radius: 40)
-                    .id(top.id)
-                    .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .scale(scale: 1.3)).combined(with: .opacity), removal: .opacity))
+            .animation(.spring(response: 0.5, dampingFraction: 0.7), value: game.top?.id)
+        }
+        .onAppear {
+            withAnimation(.linear(duration: 22).repeatForever(autoreverses: false)) { spin = 360 }
+        }
+    }
+
+    /// A dashed ring with arrowheads running clockwise (flipped when the game goes the other way), turning slowly.
+    private func ring(radius: CGFloat) -> some View {
+        ZStack {
+            Circle().stroke(Color.white.opacity(0.3), style: StrokeStyle(lineWidth: 5, lineCap: .round, dash: [26, 22]))
+            ForEach(0 ..< 6, id: \.self) { i in
+                Image(systemName: "arrowtriangle.forward.fill")
+                    .font(.system(size: 34)).foregroundStyle(Color.white.opacity(0.32))
+                    .offset(y: -radius)
+                    .rotationEffect(.degrees(Double(i) * 60))
             }
         }
-        .animation(.spring(response: 0.5, dampingFraction: 0.7), value: game.top?.id)
+        .scaleEffect(x: game.dir == -1 ? -1 : 1, y: 1)
+        .rotationEffect(.degrees(game.dir == -1 ? -spin : spin))
     }
 }
 
-/// Everyone's card count, with whose turn it is and who is down to one card.
-private struct LCPlayerList: View {
+/// A player's place at the table: their name (lit up when it is their turn), cards left, and a badge when they are down to one.
+private struct LCSeat: View {
     let game: LastCardState
+    let player: LCPlayer
 
     var body: some View {
-        let columns = game.players.count > 5 ? 2 : 1
-        LazyVGrid(columns: Array(repeating: GridItem(.fixed(300), spacing: 14), count: columns), spacing: 14) {
-            ForEach(game.players) { p in
-                row(p)
+        let turn = game.phase == "playing" && game.turn == player.seat
+        let won = game.isOver && game.winner == player.id
+        VStack(spacing: 4) {
+            HStack(spacing: 10) {
+                Circle().fill(Color(hexText: player.color)).frame(width: 24, height: 24)
+                    .overlay(Circle().strokeBorder(turn ? Color(hex: 0x14170F) : .clear, lineWidth: 3))
+                Text(player.name).font(.system(size: 30, weight: .heavy, design: .rounded)).lineLimit(1).minimumScaleFactor(0.6)
             }
-        }
-    }
-
-    private func row(_ p: LCPlayer) -> some View {
-        let turn = game.phase == "playing" && game.turn == p.seat
-        let won = game.isOver && game.winner == p.id
-        return HStack(spacing: 14) {
-            Circle().fill(Color(hexText: p.color)).frame(width: 30, height: 30)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(p.name).font(.system(size: 30, weight: .heavy, design: .rounded)).lineLimit(1).minimumScaleFactor(0.6)
-                Text(sub(p, turn: turn, won: won)).font(.system(size: 18, weight: .bold)).foregroundStyle(LC.dim).kerning(1)
+            .padding(.horizontal, turn ? 16 : 0).padding(.vertical, turn ? 4 : 0)
+            .background(Capsule().fill(turn ? LC.yellow : .clear))
+            .foregroundStyle(turn ? Color(hex: 0x14170F) : Color(hex: 0xDFE4FF))
+            .shadow(color: turn ? LC.yellow.opacity(0.8) : .clear, radius: 14)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text("\(player.cards)").font(.system(size: 38, weight: .black, design: .rounded))
+                    .foregroundStyle(player.cards == 1 ? LC.yellow : .white)
+                Text(player.cards == 1 ? "card" : "cards").font(.system(size: 20, weight: .bold)).foregroundStyle(LC.dim)
             }
-            Spacer(minLength: 4)
-            Text("\(p.cards)").font(.system(size: 40, weight: .black, design: .rounded))
-                .foregroundStyle(p.cards == 1 ? LC.yellow : .white)
+            if let note = note(won: won) {
+                Text(note).font(.system(size: 18, weight: .heavy)).kerning(1).foregroundStyle(LC.yellow)
+            }
         }
         .foregroundStyle(.white)
-        .padding(.vertical, 12).padding(.horizontal, 16)
-        .background(RoundedRectangle(cornerRadius: 20).fill(Color.white.opacity(turn || won ? 0.16 : 0.07)))
-        .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(won ? LC.yellow : (turn ? .white : .clear), lineWidth: 4))
-        .scaleEffect(turn ? 1.04 : 1)
-        .opacity(p.connected ? 1 : 0.5)
+        .padding(.vertical, 10).padding(.horizontal, 22)
+        .frame(minWidth: 200, maxWidth: 300)
+        .background(RoundedRectangle(cornerRadius: 22).fill(Color.white.opacity(turn || won ? 0.16 : 0.06)))
+        .overlay(RoundedRectangle(cornerRadius: 22).strokeBorder(won ? LC.yellow : (turn ? .white : .clear), lineWidth: 5))
+        .shadow(color: turn ? .white.opacity(0.35) : .clear, radius: 24)
+        .scaleEffect(turn ? 1.12 : 1)
+        .opacity(player.connected ? 1 : 0.5)
         .animation(.spring(response: 0.4, dampingFraction: 0.7), value: turn)
     }
 
-    private func sub(_ p: LCPlayer, turn: Bool, won: Bool) -> String {
+    private func note(won: Bool) -> String? {
         if won { return "WINNER!" }
-        if p.cards == 1 { return p.called ? "LAST CARD!" : "ONE LEFT" }
-        if !p.connected { return "AWAY" }
-        if turn { return "YOUR MOVE" }
-        if p.wins > 0 { return "\(p.wins) \(p.wins == 1 ? "WIN" : "WINS")" }
-        return ""
+        if player.cards == 1 { return player.called ? "LAST CARD!" : "ONE LEFT" }
+        if !player.connected { return "AWAY" }
+        return nil
     }
 }
