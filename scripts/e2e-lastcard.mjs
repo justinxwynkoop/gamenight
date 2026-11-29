@@ -75,6 +75,8 @@ try {
   // Nobody's hand is on the TV: only the top card face and the draw pile back are cards there.
   if ((await tv.locator('.lc-card').count()) !== 2) fail(`the TV should show exactly 2 cards (top and draw pile), saw ${await tv.locator('.lc-card').count()}`);
   for (const p of phones) { const n = await p.locator('.lc-hand .lc-card').count(); if (n !== 7) fail(`a phone should hold 7 cards, holds ${n}`); }
+  // The ring that shows the way round is one element for the whole game (rebuilt with every update it would restart its turn each time).
+  const ring = await tv.locator('.dir-ring').elementHandle();
   let turns = 0; let draws = 0; let wilds = 0; let calls = 0; let catches = 0;
   const end = Date.now() + 170_000;
   while (Date.now() < end && !(await tv.locator('.lc-now.win').count())) {
@@ -101,6 +103,7 @@ try {
     await sleep(80);
   }
   await until(async () => (await tv.locator('.lc-now.win').count()) > 0, 'the winner banner on the TV', 20000);
+  if (!(await ring.evaluate((el) => el.isConnected))) fail('the direction ring was rebuilt during the game');
   const banner = await tv.locator('.lc-now.win').innerText();
   if (!/wins!/.test(banner)) fail(`unexpected result: ${banner}`);
   console.log(`played ${turns} cards, ${draws} draws, ${wilds} wilds, ${calls} calls, ${catches} catches; result: ${banner}`);
