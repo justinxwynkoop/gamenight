@@ -1,5 +1,5 @@
-// The TV's main menu: shown before anyone has picked a game. A big card for each game (its art, name, two facts and a
-// line about it), the clock, and the QR code and room code so phones can join while the family decides.
+// The TV's main menu: shown before anyone has picked a game. A tile for each game (its art), the highlighted game told in
+// full below them (name, two facts and a line about it), the clock, and the QR code and room code so phones can join while the family decides.
 // On the website's TV page the cards are buttons (click, or arrow keys and Enter on a TV remote); on a home server the
 // host picks the game from their phone, so the cards are only shown.
 import { h, ink } from './common.js';
@@ -66,6 +66,7 @@ const CARDS = {
 };
 
 let selected = 0;   // the highlighted card, kept across redraws (the page redraws on every update)
+let perRow = 1;     // tiles in a row of the current layout, for the up and down arrows
 let keysBound = false;
 const seen = new Set();   // players already pictured, so only a newcomer's circle pops in
 
@@ -97,8 +98,11 @@ function bindKeys() {
     const cards = [...document.querySelectorAll('.mn .gamecard')];
     if (!cards.length || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
     e.preventDefault();
-    const step = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1;
-    select(cards, Math.max(0, Math.min(cards.length - 1, selected + step)));
+    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -perRow, ArrowDown: perRow }[e.key];
+    const to = selected + step;
+    // Up from the top row or down from the bottom row stays put; left and right run on across the rows.
+    if (to < 0 || to >= cards.length) { if (Math.abs(step) === 1) select(cards, Math.max(0, Math.min(cards.length - 1, to))); return; }
+    select(cards, to);
   });
 }
 
@@ -106,8 +110,42 @@ function select(cards, i) {
   selected = i;
   cards.forEach((c, n) => c.classList.toggle('sel', n === i));
   const card = cards[i];
-  card?.closest('.mn')?.style.setProperty('--accent', card.style.getPropertyValue('--accent'));
+  const mn = card?.closest('.mn');
+  mn?.style.setProperty('--accent', card.style.getPropertyValue('--accent'));
+  const spot = mn?.querySelector('.mn-spot');
+  if (spot && CARDS[card.dataset.game]) { const next = spotlight(card.dataset.game, spot.dataset.choose === '1'); next.classList.add('moved'); spot.replaceWith(next); }
   if (card && card.tagName === 'BUTTON') card.focus({ preventScroll: true });
+}
+
+/** The highlighted game, told in full under the tiles: its name, two facts and a line about it. */
+function spotlight(id, choose, first = false) {
+  const c = CARDS[id];
+  return h('section', { class: `mn-spot${first ? ' first' : ''}`, 'data-choose': choose ? '1' : '0', style: { '--accent': c.accent }, 'aria-live': 'polite' },
+    h('div', { class: 'spot-top' },
+      h('h2', { class: 'name' }, c.title),
+      h('div', { class: 'tags' }, c.tags.map(([icon, text]) => h('span', { class: 'tag' }, h('i', {}, icon), text))),
+      choose ? h('span', { class: 'go' }, h('b', {}, 'Enter'), ' to play') : null),
+    h('p', { class: 'blurb' }, c.blurb));
+}
+
+/**
+ * How the tiles are laid out: every way of splitting them into 1 to 4 rows is tried and the one with the biggest tiles
+ * wins (fewer rows on a tie), like the Apple TV app's menu. Sizes are in vh; the box is what is left beside the join panel.
+ */
+function layout(n) {
+  const vw = innerWidth / innerHeight;                       // 1vw in vh
+  const boxW = 90 * vw - Math.min(24 * vw, 42) - 4 * vw;     // the screen less padding, the join panel and the gap
+  const boxH = 50;
+  const gap = 2;
+  const aspect = 0.6;
+  let best = { cols: n, w: 0 };
+  for (let rows = 1; rows <= Math.min(4, n); rows++) {
+    const cols = Math.ceil(n / rows);
+    if (Math.ceil(n / cols) !== rows) continue;
+    const w = Math.min(46, (boxW - (cols - 1) * gap) / cols, ((boxH - (rows - 1) * gap) / rows) / aspect);
+    if (w > best.w + 0.3) best = { cols, w };
+  }
+  return best;
 }
 
 /**
@@ -125,22 +163,19 @@ export function menuScreen(v, { info, qr, music, choose }) {
     .filter((g) => CARDS[g.id]);
   if (selected >= games.length) selected = 0;
 
+  const fit = layout(games.length);
+  perRow = fit.cols;
+  // A tile is the game's art (its name is in the art); the highlighted game is told in full below the tiles.
   const cards = games.map((g, i) => {
     const c = CARDS[g.id];
-    const kids = [
-      h('div', { class: 'art' }, h('img', { src: c.art, alt: '' })),
-      h('div', { class: 'body' },
-        h('div', { class: 'top' }, h('span', { class: 'name' }, c.title), choose ? h('span', { class: 'go', 'aria-hidden': 'true' }, '▶') : null),
-        h('div', { class: 'tags' }, c.tags.map(([icon, text]) => h('span', { class: 'tag' }, h('i', {}, icon), text))),
-        h('p', { class: 'blurb' }, c.blurb)),
-    ];
+    const kids = [h('img', { src: c.art, alt: '' }), h('span', { class: 'label' }, c.title)];
     const props = {
-      class: `gamecard${i === selected ? ' sel' : ''}`, style: { '--accent': c.accent },
+      class: `gamecard${i === selected ? ' sel' : ''}`, style: { '--accent': c.accent }, 'data-game': g.id,
       onmouseenter: (e) => select([...e.currentTarget.parentNode.children], i),
     };
     return choose
       ? h('button', { ...props, type: 'button', 'aria-label': c.title, onclick: () => choose(g.id), onfocus: (e) => { if (selected !== i) select([...e.currentTarget.parentNode.children], i); } }, ...kids)
-      : h('div', props, ...kids);
+      : h('div', { ...props, 'aria-label': c.title }, ...kids);
   });
 
   const joined = room.units ?? [];
@@ -172,11 +207,13 @@ export function menuScreen(v, { info, qr, music, choose }) {
         h('div', { class: 'mn-bar' }, ['#ff5a5f', '#ff9f1c', '#ffd23f', '#3ddc97', '#3abeff', '#b388ff'].map((c) => h('i', { style: { background: c } })))),
       h('div', { class: 'mn-clock' }, h('div', { class: 'mn-time' }, timeText(now)), h('div', { class: 'mn-date' }, dateText(now)))),
     h('main', { class: 'mn-main' },
-      h('div', { class: `gamepick${cards.length >= 5 ? ' many' : ''}`, role: choose ? 'group' : null, 'aria-label': 'Games', style: { '--n': String(cards.length) } }, cards),
+      h('div', { class: 'mn-games' },
+        h('div', { class: 'gamepick', role: choose ? 'group' : null, 'aria-label': 'Games', style: { '--cols': String(fit.cols), '--tw': `${fit.w.toFixed(2)}vh` } }, cards),
+        games[selected] ? spotlight(games[selected].id, !!choose, entering) : null),
       join),
     h('footer', { class: 'mn-hints' },
       choose
-        ? [h('span', {}, h('b', {}, '← →'), ' choose'), h('span', {}, h('b', {}, 'Enter'), ' play'), h('span', {}, h('b', {}, 'M'), ' room code and host PIN')]
+        ? [h('span', {}, h('b', {}, '← → ↑ ↓'), ' choose'), h('span', {}, h('b', {}, 'Enter'), ' play'), h('span', {}, h('b', {}, 'M'), ' room code and host PIN')]
         : h('span', {}, 'The host picks the game on their phone: open ', h('b', {}, '/host'), ' and type the room code.')));
 
   // Put the keyboard on the highlighted card once the screen is on the page (it is redrawn on every update).

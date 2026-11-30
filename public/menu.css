@@ -1,5 +1,5 @@
 /* The TV's main menu (public/menu.js), in the look of the Apple TV app's game picker: the night-time stage of the
-   Jeopardy screens, a big card for each game that lifts and glows in its colour, the clock, and the join panel.
+   Jeopardy screens, a tile for each game that lifts and glows in its colour, the highlighted game told in full below, the clock, and the join panel.
    Sized in vh so it fills any TV the same way. */
 .mn {
   --bg: #0e0f1a; --panel: #1c1f36; --panel2: #272b4a; --line: rgba(255, 255, 255, .10);
@@ -34,39 +34,36 @@
 .mn-date { color: var(--muted); font-weight: 600; font-size: 2.6vh; margin-top: .6vh; }
 
 .mn-main { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr auto; gap: 4vw; align-items: center; }
-.mn .gamepick { display: flex; gap: 2.4vw; justify-content: center; align-items: flex-start; }
+.mn-games { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3.2vh; }
+.mn .gamepick { display: flex; flex-wrap: wrap; gap: 2vh; justify-content: center; max-width: calc(var(--cols, 4) * var(--tw, 30vh) + (var(--cols, 4) - 1) * 2vh); }
 
-/* A game's card */
-.mn .gamecard { all: unset; box-sizing: border-box; width: min(calc((92vw - (var(--n, 3) - 1) * 2.4vw) / var(--n, 3)), 52vh); display: flex; flex-direction: column; border-radius: 3.2vh; overflow: hidden;
-  background: linear-gradient(var(--panel), #121426); border: .25vh solid var(--line); cursor: pointer;
-  box-shadow: 0 1.2vh 3vh rgba(0, 0, 0, .45); filter: saturate(.7) brightness(.85); transform: scale(.96);
+/* A game's tile: its art (the name is in it), lifting and glowing in the game's colour when highlighted. */
+.mn .gamecard { all: unset; box-sizing: border-box; position: relative; flex: none; width: var(--tw, 30vh); aspect-ratio: 5 / 3; border-radius: 2.2vh; overflow: hidden;
+  background: var(--panel); border: .3vh solid var(--line); cursor: pointer;
+  box-shadow: 0 1vh 2.4vh rgba(0, 0, 0, .45); filter: saturate(.6) brightness(.7); transform: scale(.95);
   transition: transform .3s cubic-bezier(.3, 1.4, .5, 1), box-shadow .3s, filter .3s, border-color .3s; }
 .mn div.gamecard { cursor: default; }
-.mn .gamecard.sel { transform: translateY(-1.2vh) scale(1.06); filter: none; border: .5vh solid var(--accent);
-  box-shadow: 0 2.4vh 6vh color-mix(in srgb, var(--accent) 55%, transparent); }
+.mn .gamecard img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mn .gamecard .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.mn .gamecard.sel { transform: scale(1.08); filter: none; border: .45vh solid var(--accent); z-index: 2;
+  box-shadow: 0 0 0 .5vh color-mix(in srgb, var(--accent) 35%, transparent), 0 2vh 5vh color-mix(in srgb, var(--accent) 55%, transparent); }
 .mn .gamecard:focus-visible { outline: none; }
-.mn .gamecard:active { transform: translateY(-1.2vh) scale(1.02); }
-.mn .gamecard .art { aspect-ratio: 5 / 3; overflow: hidden; }
-.mn .gamecard .art img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.mn .gamecard .body { padding: 2.2vh 2.6vh 2.6vh; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5vh; }
-.mn .gamecard .top { display: flex; align-items: center; justify-content: space-between; gap: 1vw; }
-.mn .gamecard .name { font-family: var(--display); font-weight: 700; font-size: 3.4vh; white-space: nowrap; }
-.mn .gamecard .go { width: 5.4vh; height: 5.4vh; border-radius: 50%; display: inline-grid; place-items: center; font-size: 2.2vh; padding-left: .3vh; box-sizing: border-box;
-  background: var(--panel2); color: var(--muted); transition: background .3s, color .3s; }
-.mn .gamecard.sel .go { background: var(--accent); color: #fff; }
-.mn .gamecard .tags { display: flex; gap: .9vh; flex-wrap: wrap; }
-.mn .gamecard .tag { display: inline-flex; align-items: center; gap: .7vh; font-weight: 600; font-size: 1.95vh; padding: .7vh 1.4vh; border-radius: 3vh;
-  background: var(--panel2); color: var(--text); transition: background .3s, color .3s; }
-.mn .gamecard .tag i { font-style: normal; }
-.mn .gamecard.sel .tag { background: var(--accent); color: var(--ink); }
-.mn .gamecard .blurb { margin: 0; color: var(--muted); font-size: 2.3vh; line-height: 1.3; min-height: 2.6em; }
-/* Five or more games: narrower cards, so their words get a little smaller to fit. */
-.mn .gamepick.many .gamecard .body { padding: 1.8vh 1.9vh 2.2vh; gap: 1.2vh; }
-.mn .gamepick.many .gamecard .name { font-size: 2.5vh; }
-.mn .gamepick.many .gamecard .go { width: 4.2vh; height: 4.2vh; font-size: 1.8vh; flex: none; }
-.mn .gamepick.many .gamecard .tags { gap: .7vh; }
-.mn .gamepick.many .gamecard .tag { font-size: 1.65vh; padding: .55vh 1.1vh; }
-.mn .gamepick.many .gamecard .blurb { font-size: 1.95vh; }
+.mn .gamecard:active { transform: scale(1.03); }
+
+/* The highlighted game, told in full */
+.mn-spot { width: min(100%, 120vh); box-sizing: border-box; padding: 2.2vh 3vh; border-radius: 2.6vh; display: grid; gap: 1.2vh;
+  background: rgba(28, 31, 54, .82); border: .2vh solid var(--line); border-left: .9vh solid var(--accent); backdrop-filter: blur(8px); }
+.mn-spot.moved { animation: mn-spot .25s ease-out; }
+@keyframes mn-spot { from { opacity: .3; transform: translateY(.8vh); } }
+.mn-spot .spot-top { display: flex; align-items: center; gap: 2vh; flex-wrap: wrap; }
+.mn-spot .name { margin: 0; font-family: var(--display); font-weight: 900; font-size: 4.4vh; line-height: 1.1; white-space: nowrap; }
+.mn-spot .tags { display: flex; gap: 1vh; flex-wrap: wrap; }
+.mn-spot .tag { display: inline-flex; align-items: center; gap: .7vh; font-weight: 700; font-size: 2.1vh; padding: .7vh 1.5vh; border-radius: 3vh;
+  background: color-mix(in srgb, var(--accent) 22%, var(--panel2)); color: var(--text); }
+.mn-spot .tag i { font-style: normal; }
+.mn-spot .go { margin-left: auto; font-weight: 700; font-size: 2.1vh; color: var(--muted); white-space: nowrap; }
+.mn-spot .go b { color: var(--sun); }
+.mn-spot .blurb { margin: 0; color: var(--muted); font-size: 2.6vh; line-height: 1.35; }
 
 /* Joining: QR code, room code and who is here */
 .mn-join { width: min(24vw, 42vh); background: rgba(28, 31, 54, .82); border: .2vh solid var(--line); border-radius: 3.2vh; padding: 3vh 2.6vh;
@@ -89,12 +86,25 @@
 .mn-hints { display: flex; justify-content: center; gap: 4vw; color: var(--muted); font-size: 2.2vh; font-weight: 600; }
 .mn-hints b { color: var(--sun); font-weight: 800; }
 
-/* Cards slide in when the menu first appears. */
-.mn.enter .gamecard, .mn.enter .mn-join { animation: mn-in .6s cubic-bezier(.2, 1, .3, 1) both; }
-.mn.enter .gamecard:nth-child(2) { animation-delay: .08s; }
-.mn.enter .gamecard:nth-child(3) { animation-delay: .16s; }
-.mn.enter .gamecard:nth-child(4) { animation-delay: .24s; }
-.mn.enter .gamecard:nth-child(5) { animation-delay: .32s; }
+/* Tiles slide in, one after another, when the menu first appears. */
+/* (The panel below them only on the first draw: it is swapped for a new one as the highlight moves.) */
+.mn.enter .gamecard, .mn.enter .mn-join, .mn.enter .mn-spot.first { animation: mn-in .6s cubic-bezier(.2, 1, .3, 1) both; }
+.mn.enter .gamecard:nth-child(2) { animation-delay: 0.05s; }
+.mn.enter .gamecard:nth-child(3) { animation-delay: 0.10s; }
+.mn.enter .gamecard:nth-child(4) { animation-delay: 0.15s; }
+.mn.enter .gamecard:nth-child(5) { animation-delay: 0.20s; }
+.mn.enter .gamecard:nth-child(6) { animation-delay: 0.25s; }
+.mn.enter .gamecard:nth-child(7) { animation-delay: 0.30s; }
+.mn.enter .gamecard:nth-child(8) { animation-delay: 0.35s; }
+.mn.enter .gamecard:nth-child(9) { animation-delay: 0.40s; }
+.mn.enter .gamecard:nth-child(10) { animation-delay: 0.45s; }
+.mn.enter .gamecard:nth-child(11) { animation-delay: 0.50s; }
+.mn.enter .gamecard:nth-child(12) { animation-delay: 0.55s; }
+.mn.enter .gamecard:nth-child(13) { animation-delay: 0.60s; }
+.mn.enter .gamecard:nth-child(14) { animation-delay: 0.65s; }
+.mn.enter .gamecard:nth-child(15) { animation-delay: 0.70s; }
+.mn.enter .gamecard:nth-child(16) { animation-delay: 0.75s; }
 .mn.enter .mn-join { animation-delay: .2s; }
+.mn.enter .mn-spot.first { animation-delay: .35s; }
 @keyframes mn-in { from { opacity: 0; transform: translateY(6vh); } }
-@media (prefers-reduced-motion: reduce) { .mn-glow, .mn .gamecard, .mn-join, .mn-join .av { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .mn-glow, .mn .gamecard, .mn-join, .mn-join .av, .mn-spot { animation: none; } }
