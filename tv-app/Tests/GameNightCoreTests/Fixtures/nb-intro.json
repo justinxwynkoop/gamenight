@@ -1,0 +1,135 @@
+{
+  "room": {
+    "mode": "players",
+    "modeSetting": "auto",
+    "teamCount": 0,
+    "fixedTeams": 0,
+    "picksSides": false,
+    "individualsOnly": true,
+    "maxPlayers": 12,
+    "individualMax": 5,
+    "teamSize": 5,
+    "teams": [],
+    "units": [
+      {
+        "id": "p1",
+        "name": "Ann",
+        "color": "#ef4444",
+        "score": 0,
+        "connected": true,
+        "members": 1
+      },
+      {
+        "id": "p2",
+        "name": "Ben",
+        "color": "#f97316",
+        "score": 0,
+        "connected": true,
+        "members": 1
+      },
+      {
+        "id": "p3",
+        "name": "Cy",
+        "color": "#eab308",
+        "score": 0,
+        "connected": true,
+        "members": 1
+      }
+    ],
+    "gameId": "nobrainer",
+    "inProgress": true,
+    "removeBlocked": "Players can only be removed before the game starts (end the game first)",
+    "settings": {
+      "sound": true,
+      "volume": 70,
+      "lateJoin": false,
+      "ping": 0
+    }
+  },
+  "game": {
+    "game": "nobrainer",
+    "scoreFormat": "none",
+    "lobbyTitle": "No-Brainer",
+    "phase": "intro",
+    "status": "intro",
+    "hosted": false,
+    "minPlayers": 1,
+    "maxPlayers": 12,
+    "startBrains": 20,
+    "levels": [
+      {
+        "level": 1,
+        "key": "gimme",
+        "name": "Gimme",
+        "cost": 3
+      },
+      {
+        "level": 2,
+        "key": "should",
+        "name": "Should-Know",
+        "cost": 2
+      },
+      {
+        "level": 3,
+        "key": "bender",
+        "name": "Brain-Bender",
+        "cost": 1
+      }
+    ],
+    "settings": {
+      "setId": "everyday-basics",
+      "count": 8,
+      "seconds": 20
+    },
+    "number": 1,
+    "total": 8,
+    "players": [
+      {
+        "id": "p1",
+        "name": "Ann",
+        "color": "#ef4444",
+        "connected": true,
+        "wins": 0,
+        "brains": 20,
+        "misses": 0,
+        "rank": 1,
+        "answered": false
+      },
+      {
+        "id": "p2",
+        "name": "Ben",
+        "color": "#f97316",
+        "connected": true,
+        "wins": 0,
+        "brains": 20,
+        "misses": 0,
+        "rank": 2,
+        "answered": false
+      },
+      {
+        "id": "p3",
+        "name": "Cy",
+        "color": "#eab308",
+        "connected": true,
+        "wins": 0,
+        "brains": 20,
+        "misses": 0,
+        "rank": 3,
+        "answered": false
+      }
+    ],
+    "timer": null,
+    "games": 0,
+    "winners": [],
+    "lineText": {
+      "text": "Question 1 of 8",
+      "next": "Play: a Brain-Bender. Miss it and lose 1"
+    },
+    "question": {
+      "cat": "Play",
+      "level": 3,
+      "levelName": "Brain-Bender",
+      "cost": 1
+    }
+  }
+}

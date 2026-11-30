@@ -1,0 +1,131 @@
+{
+  "room": {
+    "mode": "players",
+    "modeSetting": "auto",
+    "teamCount": 0,
+    "fixedTeams": 0,
+    "picksSides": false,
+    "individualsOnly": true,
+    "maxPlayers": 12,
+    "individualMax": 5,
+    "teamSize": 5,
+    "teams": [],
+    "units": [
+      {
+        "id": "p1",
+        "name": "Ann",
+        "color": "#ef4444",
+        "score": 0,
+        "connected": true,
+        "members": 1
+      },
+      {
+        "id": "p2",
+        "name": "Ben",
+        "color": "#f97316",
+        "score": 0,
+        "connected": true,
+        "members": 1
+      },
+      {
+        "id": "p3",
+        "name": "Cy",
+        "color": "#eab308",
+        "score": 0,
+        "connected": true,
+        "members": 1
+      }
+    ],
+    "gameId": "nobrainer",
+    "inProgress": true,
+    "removeBlocked": "Players can only be removed before the game starts (end the game first)",
+    "settings": {
+      "sound": true,
+      "volume": 70,
+      "lateJoin": false,
+      "ping": 0
+    }
+  },
+  "game": {
+    "game": "nobrainer",
+    "scoreFormat": "none",
+    "lobbyTitle": "No-Brainer",
+    "phase": "over",
+    "status": "over",
+    "hosted": false,
+    "minPlayers": 1,
+    "maxPlayers": 12,
+    "startBrains": 20,
+    "levels": [
+      {
+        "level": 1,
+        "key": "gimme",
+        "name": "Gimme",
+        "cost": 3
+      },
+      {
+        "level": 2,
+        "key": "should",
+        "name": "Should-Know",
+        "cost": 2
+      },
+      {
+        "level": 3,
+        "key": "bender",
+        "name": "Brain-Bender",
+        "cost": 1
+      }
+    ],
+    "settings": {
+      "setId": "everyday-basics",
+      "count": 8,
+      "seconds": 20
+    },
+    "number": 8,
+    "total": 8,
+    "players": [
+      {
+        "id": "p1",
+        "name": "Ann",
+        "color": "#ef4444",
+        "connected": true,
+        "wins": 1,
+        "brains": 20,
+        "misses": 0,
+        "rank": 1,
+        "answered": false
+      },
+      {
+        "id": "p2",
+        "name": "Ben",
+        "color": "#f97316",
+        "connected": true,
+        "wins": 0,
+        "brains": 4,
+        "misses": 8,
+        "rank": 3,
+        "answered": false
+      },
+      {
+        "id": "p3",
+        "name": "Cy",
+        "color": "#eab308",
+        "connected": true,
+        "wins": 0,
+        "brains": 20,
+        "misses": 0,
+        "rank": 2,
+        "answered": false
+      }
+    ],
+    "timer": null,
+    "games": 1,
+    "winners": [
+      "p1"
+    ],
+    "lineText": {
+      "text": "Ann wins!",
+      "next": "Most brain cells left"
+    }
+  }
+}

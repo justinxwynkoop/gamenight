@@ -23,7 +23,7 @@ struct DelayedCue: Equatable {
 /// Decides which sound goes with which change in the game.
 enum SoundPlanner {
     /// A game with no recordings of its own uses another game's (public/audio.js has the same list).
-    static let borrowedSounds: [String: String] = ["piechase": "jeopardy", "overunder": "guysvsgals"]
+    static let borrowedSounds: [String: String] = ["piechase": "jeopardy", "overunder": "guysvsgals", "nobrainer": "jeopardy"]
 
     static func plan(from previous: ServerState?, to next: ServerState) -> SoundPlan {
         var plan = SoundPlan()
@@ -56,6 +56,10 @@ enum SoundPlanner {
         }
         if let before = previous.overUnder, let after = next.overUnder {
             overUnderPlan(from: before, to: after, into: &plan)   // GameNight/Core/OverUnderState.swift
+            return plan
+        }
+        if let before = previous.noBrainer, let after = next.noBrainer {
+            noBrainerPlan(from: before, to: after, into: &plan)   // GameNight/Core/NoBrainerState.swift
             return plan
         }
         if let before = previous.guysVsGals, let after = next.guysVsGals {

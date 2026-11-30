@@ -516,6 +516,39 @@ game with an original name, look and questions.)
   Write your own in the Questions tab: each question needs a line and an answer, plus an optional unit, category and fun
   fact.
 - Sounds borrow the Guys vs Gals game-show set unless the family adds its own.
+## No-Brainer
+
+Trivia about things everybody **ought to know**, scored backwards, for **1 to 12 players**, each answering on their own
+phone with the question on the TV. No host needed. It is in the same genre as the card game "I should have known that!"
+(reverse scoring), with an original name, questions and look.
+
+**Starting.** Everyone joins with the room code and starts with a full head of **20 brain cells** (a pink brain that drains
+as they miss). Anyone taps **Start game**.
+
+**A question.** The TV first shows **Question 3**, the category and what kind of question it is. Then the question comes up
+with **four answers** (A to D) on the TV and every phone, and a clock (20 seconds unless the host changes it). Tap your answer:
+it locks in and cannot be changed. The TV shows who has locked in, never what they picked. When everyone here has answered,
+or the clock runs out, the answer is revealed.
+
+**Scoring.** A right answer costs nothing. A wrong answer, or no answer before the clock runs out, costs brain cells, and
+**the easier the question, the more it costs**:
+- a **Gimme** (everybody knows it): **3**
+- a **Should-Know**: **2**
+- a **Brain-Bender** (honestly tough): **1**
+
+Brain cells never go below zero. Someone who has dropped off is not charged for a question they never saw. At the answer the
+right one lights up, everyone's name sits under the answer they picked, and whoever missed gets a **DUH!**; some questions
+add a "Did you know?". The next question comes after a few seconds, or when anyone taps **Next question**.
+
+**Winning.** After the last question (12 unless the host picks 8 or 16) the most brain cells left wins. A tie goes to the
+quicker thinker: whoever spent less time answering over the whole game (a question not answered counts as the full clock).
+Anyone can press **Play again** (everyone's brain fills up again) or **End game** (two taps).
+
+**The host page** (optional) picks the question set (Everyday Basics, the default, Grown-Up Know-How, any the family wrote,
+or all of them mixed), 8, 12 or 16 questions, and 15, 20 or 30 seconds to answer. It sees the right answer while a question is
+up, so a host can read questions out, and can show the answer early or move on. A TV does not ask the same question twice
+until a set runs out. Write your own in the **Questions** tab: one right answer and up to three wrong ones per question, in
+three groups by level.
 
 ## Players and teams
 

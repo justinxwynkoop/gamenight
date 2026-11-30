@@ -526,3 +526,41 @@ save('host-answering');
   wait(11000);
   saveO('over');
 }
+
+// No-Brainer: what the Apple TV reads at each step (nb-*.json): the lobby, the "Question 1" intro, a question with one
+// player locked in (no right answer in the view yet), the answer with one player who missed (a DUH!), and the final
+// standings. Three players and eight questions from Everyday Basics: Ann always picks the right answer, Ben the first wrong
+// one, Cy the right one, slower than Ann.
+{
+  let t = 1000;
+  let seed = 23;
+  const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const set = JSON.parse(readFileSync(path.join(root, 'data/nobrainer/everyday-basics.json'), 'utf8'));
+  const nroom = new Room({
+    games: GAMES, now: () => t, random,
+    loadContent: (game, id) => (game === 'nobrainer' && id === 'everyday-basics' ? set : null),
+    listContent: (game) => (game === 'nobrainer' ? [{ id: 'everyday-basics', title: set.title }] : []),
+  });
+  nroom.chooseGame('nobrainer');
+  const ng = nroom.game;
+  const nps = ['Ann', 'Ben', 'Cy'].map((name) => { const p = nroom.join({ name }); nroom.setConnected(p.id, true); return p; });
+  const wait = (ms) => { t += ms; nroom.tick(); };
+  const saveN = (name) => { writeFileSync(path.join(out, `nb-${name}.json`), JSON.stringify(nroom.publicView(), null, 2)); console.log('recorded nb', name); };
+  ng.setCount(8);
+  saveN('lobby');
+  nroom.playerMessage(nps[1].id, { t: 'start' });
+  saveN('intro');
+  for (let n = 1; n <= 8; n++) {
+    if (n > 1) wait(10000);   // the answer's pause, and the next intro
+    wait(3000);
+    const right = ng.question.correct;
+    const wrong = (right + 1) % ng.question.choices.length;
+    wait(2000); nroom.playerMessage(nps[0].id, { t: 'answer', choice: right });
+    if (n === 1) saveN('question');
+    nroom.playerMessage(nps[1].id, { t: 'answer', choice: wrong });
+    wait(2000); nroom.playerMessage(nps[2].id, { t: 'answer', choice: right });
+    if (n === 1) saveN('reveal');
+  }
+  wait(10000);
+  saveN('over');
+}
