@@ -43,6 +43,8 @@ struct ServerState: Decodable, Equatable {
             game = .lastCard(try container.decode(LastCardState.self, forKey: .game))
         case "cardgolf":
             game = .cardGolf(try container.decode(CardGolfState.self, forKey: .game))
+        case "nobrainer":
+            game = .noBrainer(try container.decode(NoBrainerState.self, forKey: .game))
         default:
             game = .unsupported(id: header.game)
         }
@@ -95,6 +97,7 @@ struct ServerState: Decodable, Equatable {
         case .reversi(let state): return state.phase != "lobby"
         case .lastCard(let state): return state.phase != "lobby"
         case .cardGolf(let state): return state.phase != "lobby"
+        case .noBrainer(let state): return state.phase != "lobby"
         default: return false
         }
     }
@@ -117,6 +120,12 @@ struct ServerState: Decodable, Equatable {
         return nil
     }
 
+    /// The No-Brainer state, when that is the active game.
+    var noBrainer: NoBrainerState? {
+        if case .noBrainer(let state) = game { return state }
+        return nil
+    }
+
     /// The big title on the lobby screen: the question set's name, or a generic one.
     var lobbyTitle: String {
         switch game {
@@ -129,6 +138,7 @@ struct ServerState: Decodable, Equatable {
         case .reversi(let state): return state.lobbyTitle
         case .lastCard(let state): return state.lobbyTitle
         case .cardGolf(let state): return state.lobbyTitle
+        case .noBrainer(let state): return state.lobbyTitle
         default: return "Game Night"
         }
     }
@@ -150,6 +160,7 @@ enum ActiveGame: Equatable {
     case reversi(ReversiState)
     case lastCard(LastCardState)
     case cardGolf(CardGolfState)
+    case noBrainer(NoBrainerState)
     /// A game the server runs that this app has no screens for yet.
     case unsupported(id: String)
 }

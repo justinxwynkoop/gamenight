@@ -1,0 +1,1037 @@
+{
+ "title": "Grown-Up Know-How",
+ "about": "Kitchen, car, money, house and civics: the things grown-ups are supposed to just know.",
+ "questions": [
+  {
+   "level": 2,
+   "cat": "Money",
+   "q": "How many cents are in a dime?",
+   "a": "10",
+   "wrong": [
+    "5",
+    "25",
+    "1"
+   ]
+  },
+  {
+   "level": 1,
+   "cat": "Kitchen",
+   "q": "Which appliance keeps food cold?",
+   "a": "The refrigerator",
+   "wrong": [
+    "The oven",
+    "The toaster",
+    "The dishwasher"
+   ]
+  },
+  {
+   "level": 1,
+   "cat": "Geography",
+   "q": "Which country is directly north of the United States?",
+   "a": "Canada",
+   "wrong": [
+    "Mexico",
+    "Greenland",
+    "Russia"
+   ]
+  },
+  {
+   "level": 1,
+   "cat": "Civics",
+   "q": "What is the national bird of the United States?",
+   "a": "The bald eagle",
+   "wrong": [
+    "The wild turkey",
+    "The robin",
+    "The red-tailed hawk"
+   ]
+  },
+  {
+   "level": 1,
+   "cat": "Time",
+   "q": "What is the first month of the year?",
+   "a": "January",
+   "wrong": [
+    "December",
+    "March",
+    "June"
+   ]
+  },
+  {
+   "level": 1,
+   "cat": "Home",
+   "q": "What do you plug into a wall outlet to charge a phone?",
+   "a": "A charger",
+   "wrong": [
+    "A remote",
+    "A battery",
+    "A doorbell"
+   ]
+  },
+  {
+   "level": 3,
+   "cat": "Money",
+   "q": "Whose face is on the U.S. $100 bill?",
+   "a": "Benjamin Franklin",
+   "wrong": [
+    "George Washington",
+    "Abraham Lincoln",
+    "Ulysses S. Grant"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Money",
+   "q": "What does the \"APR\" on a credit card stand for?",
+   "a": "Annual percentage rate",
+   "wrong": [
+    "Average payment rate",
+    "Account price ratio",
+    "Approved purchase rate"
+   ]
+  },
+  {
+   "level": 3,
+   "cat": "Money",
+   "q": "Whose face is on the U.S. $20 bill?",
+   "a": "Andrew Jackson",
+   "wrong": [
+    "Alexander Hamilton",
+    "Ulysses S. Grant",
+    "Thomas Jefferson"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Money",
+   "q": "What is 15% of 100?",
+   "a": "15",
+   "wrong": [
+    "1.5",
+    "150",
+    "115"
+   ]
+  },
+  {
+   "level": 3,
+   "cat": "Money",
+   "q": "What is 20% of 45?",
+   "a": "9",
+   "wrong": [
+    "4.5",
+    "20",
+    "12"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Money",
+   "q": "What is the currency of Japan?",
+   "a": "The yen",
+   "wrong": [
+    "The won",
+    "The yuan",
+    "The ringgit"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Money",
+   "q": "What is the currency of the United Kingdom?",
+   "a": "The pound sterling",
+   "wrong": [
+    "The euro",
+    "The krone",
+    "The franc"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Kitchen",
+   "q": "How many tablespoons are in a quarter cup?",
+   "a": "Four",
+   "wrong": [
+    "Two",
+    "Three",
+    "Eight"
+   ]
+  },
+  {
+   "level": 3,
+   "cat": "Kitchen",
+   "q": "How many teaspoons are in a tablespoon?",
+   "a": "Three",
+   "wrong": [
+    "Two",
+    "Four",
+    "Five"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Kitchen",
+   "q": "At what temperature does water boil at sea level, in Fahrenheit?",
+   "a": "212°F",
+   "wrong": [
+    "100°F",
+    "180°F",
+    "250°F"
+   ]
+  },
+  {
+   "level": 1,
+   "cat": "Kitchen",
+   "q": "What should you never put on a grease fire?",
+   "a": "Water",
+   "wrong": [
+    "A lid",
+    "Baking soda",
+    "A fire blanket"
+   ],
+   "fact": "Water makes burning grease spray and spread."
+  },
+  {
+   "level": 2,
+   "cat": "Kitchen",
+   "q": "How many ounces are in a pound?",
+   "a": "16",
+   "wrong": [
+    "12",
+    "10",
+    "20"
+   ]
+  },
+  {
+   "level": 3,
+   "cat": "Kitchen",
+   "q": "How many cups are in a gallon?",
+   "a": "16",
+   "wrong": [
+    "8",
+    "4",
+    "12"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Kitchen",
+   "q": "Which kitchen tool is used to beat eggs by hand?",
+   "a": "A whisk",
+   "wrong": [
+    "A ladle",
+    "A spatula",
+    "A colander"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Kitchen",
+   "q": "What gives bread dough its rise?",
+   "a": "Yeast",
+   "wrong": [
+    "Salt",
+    "Sugar",
+    "Butter"
+   ]
+  },
+  {
+   "level": 3,
+   "cat": "Kitchen",
+   "q": "What is the safe inside temperature for cooked chicken?",
+   "a": "165°F",
+   "wrong": [
+    "125°F",
+    "145°F",
+    "200°F"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Car",
+   "q": "What does a red octagon road sign mean?",
+   "a": "Stop",
+   "wrong": [
+    "Yield",
+    "Slow down",
+    "No parking"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Car",
+   "q": "What does the \"P\" on an automatic car's gear shift mean?",
+   "a": "Park",
+   "wrong": [
+    "Power",
+    "Pause",
+    "Pass"
+   ]
+  },
+  {
+   "level": 3,
+   "cat": "Car",
+   "q": "On most cars, what color is coolant?",
+   "a": "Green, orange or pink",
+   "wrong": [
+    "Clear",
+    "Black",
+    "Brown"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Car",
+   "q": "What should you do at a yellow traffic light?",
+   "a": "Stop if you safely can",
+   "wrong": [
+    "Speed up to beat it",
+    "Honk and go",
+    "Stop in the middle of the road"
+   ]
+  },
+  {
+   "level": 3,
+   "cat": "Car",
+   "q": "How often should a car's tires be checked for pressure?",
+   "a": "About once a month",
+   "wrong": [
+    "Once every five years",
+    "Only when one goes flat",
+    "Never, they don't lose air"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Car",
+   "q": "Which fluid does a car's dipstick check?",
+   "a": "Engine oil",
+   "wrong": [
+    "Gasoline",
+    "Windshield washer fluid",
+    "Brake fluid"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "House",
+   "q": "Which way do you turn a screw to tighten it?",
+   "a": "Clockwise",
+   "wrong": [
+    "Counterclockwise",
+    "Either way",
+    "Upward"
+   ],
+   "fact": "Righty tighty, lefty loosey."
+  },
+  {
+   "level": 2,
+   "cat": "House",
+   "q": "What is a circuit breaker for?",
+   "a": "Cutting the power when a circuit is overloaded",
+   "wrong": [
+    "Making the lights brighter",
+    "Recording how much power you use",
+    "Charging batteries"
+   ]
+  },
+  {
+   "level": 3,
+   "cat": "House",
+   "q": "How often should you test a smoke alarm?",
+   "a": "Once a month",
+   "wrong": [
+    "Once a year",
+    "Once every ten years",
+    "Never"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "House",
+   "q": "What is the main gas in the air we breathe?",
+   "a": "Nitrogen",
+   "wrong": [
+    "Oxygen",
+    "Carbon dioxide",
+    "Hydrogen"
+   ],
+   "fact": "Air is about 78% nitrogen and 21% oxygen."
+  },
+  {
+   "level": 2,
+   "cat": "House",
+   "q": "What does a dehumidifier take out of the air?",
+   "a": "Moisture",
+   "wrong": [
+    "Dust",
+    "Smells",
+    "Heat"
+   ]
+  },
+  {
+   "level": 3,
+   "cat": "House",
+   "q": "What is the standard voltage of a U.S. wall outlet?",
+   "a": "About 120 volts",
+   "wrong": [
+    "About 12 volts",
+    "About 240 volts",
+    "About 1,000 volts"
+   ]
+  },
+  {
+   "level": 1,
+   "cat": "Civics",
+   "q": "How many years is a U.S. President's term?",
+   "a": "Four",
+   "wrong": [
+    "Two",
+    "Six",
+    "Eight"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Civics",
+   "q": "How many senators does each U.S. state have?",
+   "a": "Two",
+   "wrong": [
+    "One",
+    "Four",
+    "It depends on the population"
+   ]
+  },
+  {
+   "level": 3,
+   "cat": "Civics",
+   "q": "How many members are in the U.S. House of Representatives?",
+   "a": "435",
+   "wrong": [
+    "100",
+    "50",
+    "538"
+   ]
+  },
+  {
+   "level": 3,
+   "cat": "Civics",
+   "q": "How many justices sit on the U.S. Supreme Court?",
+   "a": "Nine",
+   "wrong": [
+    "Seven",
+    "Eleven",
+    "Twelve"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Civics",
+   "q": "In which month are U.S. presidential elections held?",
+   "a": "November",
+   "wrong": [
+    "October",
+    "January",
+    "March"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Civics",
+   "q": "What are the first ten amendments to the U.S. Constitution called?",
+   "a": "The Bill of Rights",
+   "wrong": [
+    "The Preamble",
+    "The Articles",
+    "The Declaration"
+   ]
+  },
+  {
+   "level": 3,
+   "cat": "Civics",
+   "q": "What is the minimum age to be President of the United States?",
+   "a": "35",
+   "wrong": [
+    "30",
+    "40",
+    "21"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Geography",
+   "q": "What is the capital of Canada?",
+   "a": "Ottawa",
+   "wrong": [
+    "Toronto",
+    "Vancouver",
+    "Montreal"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Geography",
+   "q": "Which is the largest country by area?",
+   "a": "Russia",
+   "wrong": [
+    "Canada",
+    "China",
+    "The United States"
+   ]
+  },
+  {
+   "level": 3,
+   "cat": "Geography",
+   "q": "What is the capital of Brazil?",
+   "a": "Brasília",
+   "wrong": [
+    "Rio de Janeiro",
+    "São Paulo",
+    "Buenos Aires"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Geography",
+   "q": "Which mountain is the tallest above sea level?",
+   "a": "Mount Everest",
+   "wrong": [
+    "K2",
+    "Mount Kilimanjaro",
+    "Denali"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Geography",
+   "q": "Which desert is the largest hot desert in the world?",
+   "a": "The Sahara",
+   "wrong": [
+    "The Gobi",
+    "The Mojave",
+    "The Kalahari"
+   ]
+  },
+  {
+   "level": 3,
+   "cat": "Geography",
+   "q": "Which U.S. state is the biggest by area?",
+   "a": "Alaska",
+   "wrong": [
+    "Texas",
+    "California",
+    "Montana"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Geography",
+   "q": "The Great Barrier Reef is off the coast of which country?",
+   "a": "Australia",
+   "wrong": [
+    "Brazil",
+    "Mexico",
+    "Indonesia"
+   ]
+  },
+  {
+   "level": 3,
+   "cat": "Geography",
+   "q": "Which river runs through London?",
+   "a": "The Thames",
+   "wrong": [
+    "The Seine",
+    "The Danube",
+    "The Rhine"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Science",
+   "q": "What is the chemical symbol for gold?",
+   "a": "Au",
+   "wrong": [
+    "Go",
+    "Gd",
+    "Ag"
+   ],
+   "fact": "Ag is silver."
+  },
+  {
+   "level": 2,
+   "cat": "Science",
+   "q": "What is H2O better known as?",
+   "a": "Water",
+   "wrong": [
+    "Salt",
+    "Hydrogen peroxide",
+    "Oxygen"
+   ]
+  },
+  {
+   "level": 3,
+   "cat": "Science",
+   "q": "What is the chemical symbol for sodium?",
+   "a": "Na",
+   "wrong": [
+    "So",
+    "Sd",
+    "S"
+   ],
+   "fact": "S is sulfur."
+  },
+  {
+   "level": 2,
+   "cat": "Science",
+   "q": "What part of a plant makes food from sunlight?",
+   "a": "The leaves",
+   "wrong": [
+    "The roots",
+    "The flowers",
+    "The bark"
+   ]
+  },
+  {
+   "level": 3,
+   "cat": "Science",
+   "q": "Roughly how fast does light travel?",
+   "a": "About 186,000 miles per second",
+   "wrong": [
+    "About 186 miles per hour",
+    "About 186,000 miles per hour",
+    "About 1,860 miles per second"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Science",
+   "q": "What kind of animal is a Komodo dragon?",
+   "a": "A lizard",
+   "wrong": [
+    "A snake",
+    "A crocodile",
+    "A dinosaur"
+   ]
+  },
+  {
+   "level": 3,
+   "cat": "Science",
+   "q": "How many chromosomes do most humans have?",
+   "a": "46",
+   "wrong": [
+    "23",
+    "44",
+    "48"
+   ],
+   "fact": "23 pairs."
+  },
+  {
+   "level": 2,
+   "cat": "Science",
+   "q": "Which blood type can be given to almost anyone?",
+   "a": "O negative",
+   "wrong": [
+    "AB positive",
+    "A positive",
+    "B negative"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Body",
+   "q": "What does the body need vitamin D from?",
+   "a": "Sunlight, and some foods",
+   "wrong": [
+    "Only water",
+    "Only sleep",
+    "Only exercise"
+   ]
+  },
+  {
+   "level": 3,
+   "cat": "Body",
+   "q": "What is the normal human body temperature, roughly, in Fahrenheit?",
+   "a": "98.6°F",
+   "wrong": [
+    "96.1°F",
+    "100.4°F",
+    "92.4°F"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Body",
+   "q": "Which organ cleans the blood and makes urine?",
+   "a": "The kidneys",
+   "wrong": [
+    "The lungs",
+    "The stomach",
+    "The heart"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Body",
+   "q": "Which vitamin are oranges famous for?",
+   "a": "Vitamin C",
+   "wrong": [
+    "Vitamin A",
+    "Vitamin D",
+    "Vitamin B12"
+   ]
+  },
+  {
+   "level": 3,
+   "cat": "Body",
+   "q": "What is the strongest muscle for its size?",
+   "a": "The jaw muscle (masseter)",
+   "wrong": [
+    "The biceps",
+    "The thigh",
+    "The tongue"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Words",
+   "q": "What does \"RSVP\" ask you to do?",
+   "a": "Reply to say if you are coming",
+   "wrong": [
+    "Bring a gift",
+    "Wear something formal",
+    "Arrive early"
+   ],
+   "fact": "It is from the French \"répondez s'il vous plaît\"."
+  },
+  {
+   "level": 2,
+   "cat": "Words",
+   "q": "What does \"e.g.\" mean?",
+   "a": "For example",
+   "wrong": [
+    "That is",
+    "And so on",
+    "Note well"
+   ]
+  },
+  {
+   "level": 3,
+   "cat": "Words",
+   "q": "What does \"i.e.\" mean?",
+   "a": "That is",
+   "wrong": [
+    "For example",
+    "In other words, maybe",
+    "Instead"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Words",
+   "q": "How many years are in a decade?",
+   "a": "Ten",
+   "wrong": [
+    "Five",
+    "Twelve",
+    "One hundred"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Words",
+   "q": "How many years are in a century?",
+   "a": "100",
+   "wrong": [
+    "10",
+    "1,000",
+    "50"
+   ]
+  },
+  {
+   "level": 3,
+   "cat": "Words",
+   "q": "What is the plural of \"cactus\"?",
+   "a": "Cacti (or cactuses)",
+   "wrong": [
+    "Cactae",
+    "Cactuss",
+    "Cactie"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "History",
+   "q": "In which year did World War II end?",
+   "a": "1945",
+   "wrong": [
+    "1939",
+    "1918",
+    "1950"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "History",
+   "q": "What wall came down in 1989?",
+   "a": "The Berlin Wall",
+   "wrong": [
+    "The Great Wall of China",
+    "Hadrian's Wall",
+    "The Western Wall"
+   ]
+  },
+  {
+   "level": 3,
+   "cat": "History",
+   "q": "Who wrote the Declaration of Independence, mostly?",
+   "a": "Thomas Jefferson",
+   "wrong": [
+    "George Washington",
+    "Benjamin Franklin",
+    "John Adams"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "History",
+   "q": "Which ship sank in 1912 after hitting an iceberg?",
+   "a": "The Titanic",
+   "wrong": [
+    "The Lusitania",
+    "The Mayflower",
+    "The Bismarck"
+   ]
+  },
+  {
+   "level": 3,
+   "cat": "History",
+   "q": "Who was President during the U.S. Civil War?",
+   "a": "Abraham Lincoln",
+   "wrong": [
+    "George Washington",
+    "Ulysses S. Grant",
+    "Andrew Johnson"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "History",
+   "q": "Which empire built the Colosseum?",
+   "a": "The Roman Empire",
+   "wrong": [
+    "The Greek Empire",
+    "The Ottoman Empire",
+    "The Persian Empire"
+   ]
+  },
+  {
+   "level": 3,
+   "cat": "History",
+   "q": "In which country did the Olympic Games begin?",
+   "a": "Greece",
+   "wrong": [
+    "Italy",
+    "Egypt",
+    "France"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Play",
+   "q": "How long is a marathon, roughly?",
+   "a": "26.2 miles",
+   "wrong": [
+    "13.1 miles",
+    "10 miles",
+    "50 miles"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Play",
+   "q": "How many holes are on a full golf course?",
+   "a": "18",
+   "wrong": [
+    "9",
+    "12",
+    "24"
+   ]
+  },
+  {
+   "level": 3,
+   "cat": "Play",
+   "q": "How many points is a field goal worth in American football?",
+   "a": "Three",
+   "wrong": [
+    "Two",
+    "Six",
+    "One"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Play",
+   "q": "How many strikes make an out in baseball?",
+   "a": "Three",
+   "wrong": [
+    "Two",
+    "Four",
+    "Five"
+   ]
+  },
+  {
+   "level": 3,
+   "cat": "Play",
+   "q": "How often are the Summer Olympics held?",
+   "a": "Every four years",
+   "wrong": [
+    "Every two years",
+    "Every year",
+    "Every five years"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Play",
+   "q": "In which game do you say \"checkmate\"?",
+   "a": "Chess",
+   "wrong": [
+    "Checkers",
+    "Poker",
+    "Backgammon"
+   ]
+  },
+  {
+   "level": 3,
+   "cat": "Play",
+   "q": "What is the highest score possible in a game of ten-pin bowling?",
+   "a": "300",
+   "wrong": [
+    "200",
+    "250",
+    "500"
+   ]
+  },
+  {
+   "level": 1,
+   "cat": "Time",
+   "q": "How many hours are in a day?",
+   "a": "24",
+   "wrong": [
+    "12",
+    "20",
+    "36"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Time",
+   "q": "When clocks \"spring forward\", do you lose or gain an hour of sleep?",
+   "a": "You lose an hour",
+   "wrong": [
+    "You gain an hour",
+    "Nothing changes",
+    "You lose a day"
+   ]
+  },
+  {
+   "level": 3,
+   "cat": "Time",
+   "q": "How many weeks are in a year?",
+   "a": "52",
+   "wrong": [
+    "48",
+    "50",
+    "56"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Time",
+   "q": "Which day comes right after Thursday?",
+   "a": "Friday",
+   "wrong": [
+    "Wednesday",
+    "Saturday",
+    "Monday"
+   ]
+  },
+  {
+   "level": 3,
+   "cat": "Time",
+   "q": "How many days are in September?",
+   "a": "30",
+   "wrong": [
+    "31",
+    "28",
+    "29"
+   ],
+   "fact": "Thirty days hath September, April, June and November."
+  },
+  {
+   "level": 1,
+   "cat": "Home",
+   "q": "What color do you get by mixing red and white?",
+   "a": "Pink",
+   "wrong": [
+    "Purple",
+    "Orange",
+    "Brown"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Home",
+   "q": "How many sides does a stop sign have?",
+   "a": "Eight",
+   "wrong": [
+    "Six",
+    "Five",
+    "Ten"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Home",
+   "q": "What do you call a group of crows?",
+   "a": "A murder",
+   "wrong": [
+    "A flock of doom",
+    "A gang",
+    "A pride"
+   ]
+  },
+  {
+   "level": 3,
+   "cat": "Home",
+   "q": "How many feet are in a mile?",
+   "a": "5,280",
+   "wrong": [
+    "1,000",
+    "3,280",
+    "5,000"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Home",
+   "q": "How many inches are in a foot?",
+   "a": "12",
+   "wrong": [
+    "10",
+    "16",
+    "36"
+   ]
+  },
+  {
+   "level": 2,
+   "cat": "Home",
+   "q": "How many feet are in a yard?",
+   "a": "Three",
+   "wrong": [
+    "Two",
+    "Four",
+    "Twelve"
+   ]
+  }
+ ]
+}

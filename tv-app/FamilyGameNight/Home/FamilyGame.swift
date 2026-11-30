@@ -15,6 +15,7 @@ enum FamilyGame: String, CaseIterable, Identifiable {
     case reversi
     case lastcard
     case cardgolf
+    case nobrainer
 
     var id: String { rawValue }
 
@@ -98,6 +99,7 @@ enum FamilyGame: String, CaseIterable, Identifiable {
         case .reversi: return "Reversi"
         case .lastcard: return "Last Card"
         case .cardgolf: return "Card Golf"
+        case .nobrainer: return "No-Brainer"
         }
     }
 
@@ -114,6 +116,7 @@ enum FamilyGame: String, CaseIterable, Identifiable {
         case .reversi: return "Trap their discs between yours and flip them. Pick a square on your phone; the board is on the TV."
         case .lastcard: return "Match the top card by colour or number and be first out. Your hand is on your phone; the table is on the TV."
         case .cardgolf: return "Nine holes of golf with cards: swap, match columns, keep your score low. Play on your phone; the table is on the TV."
+        case .nobrainer: return "Trivia about things you ought to know, scored backwards: a miss costs brain cells, and the easier the question, the more it costs."
         }
     }
 
@@ -150,6 +153,9 @@ enum FamilyGame: String, CaseIterable, Identifiable {
         case .cardgolf:
             return GameFacts(players: "2–6 players", host: .notNeeded, devices: .each,
                              devicesNote: "Everyone plays their cards on their own phone")
+        case .nobrainer:
+            return GameFacts(players: "1–12 players", host: .notNeeded, devices: .each,
+                             devicesNote: "Everyone answers on their own phone")
         }
     }
 
@@ -166,6 +172,7 @@ enum FamilyGame: String, CaseIterable, Identifiable {
         case .reversi: return "Tile-Reversi"
         case .lastcard: return "Tile-LastCard"
         case .cardgolf: return "Tile-CardGolf"
+        case .nobrainer: return "Tile-NoBrainer"
         }
     }
 
@@ -182,6 +189,7 @@ enum FamilyGame: String, CaseIterable, Identifiable {
         case .reversi: return Color(red: 0.18, green: 0.66, blue: 0.27)
         case .lastcard: return Color(red: 0.90, green: 0.22, blue: 0.21)
         case .cardgolf: return Color(red: 0.25, green: 0.64, blue: 0.30)
+        case .nobrainer: return Color(red: 1.0, green: 0.31, blue: 0.64)
         }
     }
 }

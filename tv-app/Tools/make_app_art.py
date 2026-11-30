@@ -2,7 +2,7 @@
 screen tiles (Singo Night, Jeopardy, Family Feud, Spy Night, Pie Chase, Guys vs Gals).
 
 `python3 Tools/make_app_art.py <Assets.xcassets> spynight [menu.webp]` draws only the Spy Night tile (and the website's menu picture);
-`... piechase [menu.webp]` the same for Pie Chase, `... guysvsgals [menu.webp]` for Guys vs Gals and `... connectfour [menu.webp]` for Connect Four `... reversi [menu.webp]` for Reversi `... lastcard [menu.webp]` for Last Card and `... cardgolf [menu.webp]` for Card Golf.
+`... piechase [menu.webp]` the same for Pie Chase, `... guysvsgals [menu.webp]` for Guys vs Gals and `... connectfour [menu.webp]` for Connect Four `... reversi [menu.webp]` for Reversi `... lastcard [menu.webp]` for Last Card, `... cardgolf [menu.webp]` for Card Golf and `... nobrainer [menu.webp]` for No-Brainer.
 
 Usage: python3 Tools/make_app_art.py FamilyGameNight/Assets.xcassets
 
@@ -955,6 +955,113 @@ def cardgolf_tile(w, h):
     return img.convert("RGB")
 
 
+def _cubic(p0, c1, c2, p1, n=14):
+    """Points along a cubic Bezier curve (Pillow has no curves of its own)."""
+    pts = []
+    for i in range(1, n + 1):
+        t = i / n
+        u = 1 - t
+        pts.append((u ** 3 * p0[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t ** 3 * p1[0],
+                    u ** 3 * p0[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t ** 3 * p1[1]))
+    return pts
+
+
+# The No-Brainer brain, in a 64 x 56 box: the outline (two lobes, mirrored) and its folds. The same shape as the games' own
+# (public/games/nobrainer/shared.js and NoBrainerScreens.swift).
+_NB_OUTLINE = [(29, 7, 26, 6, 20, 6), (14, 6, 10, 10, 10, 15), (5, 16, 2, 20, 2, 25), (2, 29, 4, 32, 7, 34),
+               (6, 40, 10, 46, 17, 46), (19, 50, 23, 52, 27, 51), (29, 51, 31, 50, 32, 49),
+               (33, 50, 35, 51, 37, 51), (41, 52, 45, 50, 47, 46), (54, 46, 58, 40, 57, 34), (60, 32, 62, 29, 62, 25),
+               (62, 20, 59, 16, 54, 15), (54, 10, 50, 6, 44, 6), (38, 6, 35, 7, 32, 9)]
+_NB_FOLDS = [(32, 11, 30, 21, 34, 30, 32, 47), (12, 22, 17, 20, 20, 24, 24, 21), (10, 32, 15, 30, 18, 35, 24, 31), (18, 40, 22, 37, 25, 41, 28, 38),
+             (20, 13, 22, 17, 26, 16, 27, 20), (52, 22, 47, 20, 44, 24, 40, 21), (54, 32, 49, 30, 46, 35, 40, 31), (46, 40, 42, 37, 39, 41, 36, 38),
+             (44, 13, 42, 17, 38, 16, 37, 20)]
+
+
+def draw_brain(img, x, y, scale, fill=(255, 122, 192, 255), line=(42, 15, 47, 255)):
+    """A brain with its top-left corner at (x, y), 64 x 56 units of `scale` pixels."""
+    P = lambda px, py: (x + px * scale, y + py * scale)
+    pts = [P(32, 9)]
+    cur = (32, 9)
+    for c in _NB_OUTLINE:
+        pts += _cubic(P(*cur), P(c[0], c[1]), P(c[2], c[3]), P(c[4], c[5]))
+        cur = (c[4], c[5])
+    d = ImageDraw.Draw(img)
+    d.polygon(pts, fill=fill)
+    for f in _NB_FOLDS:
+        seg = [P(f[0], f[1])] + _cubic(P(f[0], f[1]), P(f[2], f[3]), P(f[4], f[5]), P(f[6], f[7]))
+        d.line(seg, fill=line[:3] + (150,), width=max(2, int(scale * 2.6)), joint="curve")
+    d.line(pts + [pts[0]], fill=line, width=max(3, int(scale * 3)), joint="curve")
+    d.line([P(14, 14)] + _cubic(P(14, 14), P(17, 10), P(22, 9), P(25, 10)), fill=(255, 255, 255, 190), width=max(2, int(scale * 2.4)), joint="curve")
+
+
+def nobrainer_tile(w, h):
+    """No-Brainer: a glowing pink brain on a violet lab wall, a DUH! stamp and a -3, four answer chips, and the title."""
+    ss = 3
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (20, 7, 42, 255))
+    d = ImageDraw.Draw(img)
+    step = int(H * 0.075)
+    for gx in range(0, W, step):
+        d.line([(gx, 0), (gx, H)], fill=(255, 255, 255, 12), width=2)
+    for gy in range(0, H, step):
+        d.line([(0, gy), (W, gy)], fill=(255, 255, 255, 12), width=2)
+    img.alpha_composite(radial(W, H, W * 0.33, H * 0.38, H * 0.7, (255, 79, 163), 0.55))
+    img.alpha_composite(radial(W, H, W * 0.9, H * 0.85, H * 0.55, (34, 211, 238), 0.3))
+    # The brain, with a soft glow behind it.
+    scale = H * 0.0105
+    bx, by = W * 0.33 - 32 * scale, H * 0.36 - 28 * scale
+    glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    draw_brain(glow, bx, by, scale, fill=(255, 122, 192, 200), line=(255, 122, 192, 200))
+    img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(radius=H * 0.05)))
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    draw_brain(sh, bx + H * 0.01, by + H * 0.025, scale, fill=(0, 0, 0, 150), line=(0, 0, 0, 150))
+    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(radius=H * 0.012)))
+    draw_brain(img, bx, by, scale)
+    # Four answer chips on the right.
+    font = ImageFont.truetype(os.path.join(APP_FONTS, "Unbounded-Black.ttf"), int(H * 0.08))
+    chips = [((255, 79, 163), "A"), ((34, 211, 238), "B"), ((250, 204, 21), "C"), ((251, 146, 60), "D")]
+    cw, ch = W * 0.26, H * 0.115
+    cx0, cy0 = W * 0.66, H * 0.08
+    for i, (col, letter) in enumerate(chips):
+        y = cy0 + i * (ch + H * 0.03)
+        right = i == 2
+        layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        ld = ImageDraw.Draw(layer)
+        if right:
+            ld.rounded_rectangle([cx0 - 10, y - 10, cx0 + cw + 10, y + ch + 10], radius=ch * 0.32, outline=(255, 255, 255, 255), width=10)
+        ld.rounded_rectangle([cx0, y, cx0 + cw, y + ch], radius=ch * 0.28, fill=col + ((255,) if right else (70,)), outline=col + (255,), width=8)
+        ld.rounded_rectangle([cx0 + ch * 0.16, y + ch * 0.16, cx0 + ch * 0.84, y + ch * 0.84], radius=ch * 0.16, fill=(255, 255, 255, 255) if right else col + (255,))
+        ld.text((cx0 + ch * 0.5, y + ch * 0.52), letter, font=font, fill=(10, 143, 85, 255) if right else (23, 7, 38, 255), anchor="mm")
+        bar_w = cw * (0.5 if i % 2 else 0.42)
+        ld.rounded_rectangle([cx0 + ch * 1.05, y + ch * 0.4, cx0 + ch * 1.05 + bar_w, y + ch * 0.6], radius=ch * 0.1, fill=(23, 7, 38, 200) if right else (255, 255, 255, 120))
+        img.alpha_composite(layer)
+    d = ImageDraw.Draw(img)
+    # The DUH! stamp, tilted, over the brain's corner.
+    stamp = Image.new("RGBA", (int(W * 0.24), int(H * 0.16)), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(stamp)
+    sd.rounded_rectangle([8, 8, stamp.width - 8, stamp.height - 8], radius=H * 0.02, fill=(255, 90, 95, 255), outline=(255, 255, 255, 255), width=12)
+    sfont = ImageFont.truetype(os.path.join(APP_FONTS, "Unbounded-Black.ttf"), int(H * 0.095))
+    sd.text((stamp.width / 2, stamp.height / 2), "DUH!", font=sfont, fill=(255, 255, 255, 255), anchor="mm")
+    stamp = stamp.rotate(14, resample=Image.BICUBIC, expand=True)
+    img.alpha_composite(stamp, (int(W * 0.40), int(H * 0.06)))
+    mfont = ImageFont.truetype(os.path.join(APP_FONTS, "Unbounded-Black.ttf"), int(H * 0.11))
+    front0 = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    gradient_text(front0, (W * 0.11, H * 0.55), "\u22123", mfont, (255, 140, 150), (255, 70, 80), stroke=int(H * 0.006), stroke_fill=(60, 0, 20, 255), shadow=0.05)
+    img.alpha_composite(front0)
+    img = img.resize((w, h), Image.LANCZOS)
+    shade = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ImageDraw.Draw(shade).rounded_rectangle([-w * 0.02, h * 0.72, w * 1.02, h * 1.02], radius=h * 0.1, fill=(12, 4, 28, 225))
+    img.alpha_composite(shade.filter(ImageFilter.GaussianBlur(radius=h * 0.04)))
+    front = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    title = ImageFont.truetype(os.path.join(APP_FONTS, "Unbounded-Black.ttf"), int(h * 0.125))
+    gradient_text(front, (w * 0.285, h * 0.82), "NO-", title, (255, 255, 255), (220, 205, 255), stroke=int(h * 0.008), stroke_fill=(60, 15, 90, 255), shadow=0.04)
+    gradient_text(front, (w * 0.6, h * 0.82), "BRAINER", title, (255, 150, 205), (255, 60, 150), stroke=int(h * 0.008), stroke_fill=(70, 5, 50, 255), shadow=0.04, glow=(255, 79, 163, 140))
+    tag = ImageFont.truetype(os.path.join(APP_FONTS, "Outfit-ExtraBold.ttf"), int(h * 0.055))
+    gradient_text(front, (w / 2, h * 0.935), "MISS IT, LOSE BRAIN CELLS", tag, (200, 255, 120), (150, 230, 50), shadow=0.06, spacing=h * 0.01)
+    img.alpha_composite(front)
+    return img.convert("RGB")
+
+
 # ---------- Writing the asset catalog ----------
 
 def save_stack(root, name, size, scales):
@@ -1031,6 +1138,12 @@ def main():
         save_tile(assets, "Tile-LastCard", lastcard_tile)
         if len(sys.argv) > 3:
             lastcard_tile(840, 504).save(sys.argv[3], quality=88)
+        return
+    if len(sys.argv) > 2 and sys.argv[2] == "nobrainer":
+        # Only the No-Brainer tile (and its picture for the website's menu).
+        save_tile(assets, "Tile-NoBrainer", nobrainer_tile)
+        if len(sys.argv) > 3:
+            nobrainer_tile(840, 504).save(sys.argv[3], quality=88)
         return
     if len(sys.argv) > 2 and sys.argv[2] == "cardgolf":
         # Only the Card Golf tile (and its picture for the website's menu).

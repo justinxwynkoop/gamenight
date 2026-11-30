@@ -48,6 +48,11 @@ const CARDS = {
     tags: [['👥', '2–6 players'], ['⛳', 'Nine holes']],
     blurb: 'Nine holes of golf with cards: swap, match columns, keep your score low. Play on your phone; the table is on the TV.',
   },
+  nobrainer: {
+    title: 'No-Brainer', art: '/menu/nobrainer.webp', accent: '#ff4fa3',
+    tags: [['👥', '1–12 players'], ['🧠', 'Lose points for misses']],
+    blurb: 'Trivia about things you ought to know, scored backwards: a miss costs brain cells, and the easier the question, the more it costs.',
+  },
   guysvsgals: {
     title: 'Guys vs Gals', art: '/menu/guysvsgals.webp', accent: '#ff4fa3',
     tags: [['⚔️', 'Guys against Gals'], ['🏆', 'Tug of war or pawn race']],
