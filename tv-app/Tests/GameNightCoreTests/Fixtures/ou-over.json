@@ -1,0 +1,124 @@
+{
+  "room": {
+    "mode": "players",
+    "modeSetting": "auto",
+    "teamCount": 0,
+    "fixedTeams": 0,
+    "picksSides": false,
+    "individualsOnly": true,
+    "maxPlayers": 12,
+    "individualMax": 5,
+    "teamSize": 5,
+    "teams": [],
+    "units": [
+      {
+        "id": "p1",
+        "name": "Dad",
+        "color": "#ef4444",
+        "score": 80,
+        "connected": true,
+        "members": 1
+      },
+      {
+        "id": "p2",
+        "name": "Leo",
+        "color": "#f97316",
+        "score": 70,
+        "connected": true,
+        "members": 1
+      },
+      {
+        "id": "p3",
+        "name": "Maya",
+        "color": "#eab308",
+        "score": 60,
+        "connected": true,
+        "members": 1
+      }
+    ],
+    "gameId": "overunder",
+    "inProgress": true,
+    "removeBlocked": null,
+    "settings": {
+      "sound": true,
+      "volume": 70,
+      "lateJoin": false,
+      "ping": 0
+    }
+  },
+  "game": {
+    "game": "overunder",
+    "scoreFormat": "points",
+    "lobbyTitle": "Over Under",
+    "phase": "over",
+    "status": "over",
+    "minPlayers": 2,
+    "maxPlayers": 12,
+    "hosted": false,
+    "settings": {
+      "length": 6,
+      "bullseye": true,
+      "setId": "family-mix"
+    },
+    "lengths": [
+      6,
+      10,
+      15
+    ],
+    "sets": [
+      {
+        "id": "family-mix",
+        "title": "Family Mix"
+      },
+      {
+        "id": "brain-busters",
+        "title": "Brain Busters"
+      }
+    ],
+    "setTitle": "Family Mix",
+    "players": [
+      {
+        "id": "p1",
+        "name": "Dad",
+        "color": "#ef4444",
+        "connected": true,
+        "score": 80,
+        "sure": 2,
+        "streak": 5,
+        "wins": 1
+      },
+      {
+        "id": "p2",
+        "name": "Leo",
+        "color": "#f97316",
+        "connected": true,
+        "score": 70,
+        "sure": 1,
+        "streak": 6,
+        "wins": 0
+      },
+      {
+        "id": "p3",
+        "name": "Maya",
+        "color": "#eab308",
+        "connected": true,
+        "score": 60,
+        "sure": 2,
+        "streak": 6,
+        "wins": 0
+      }
+    ],
+    "question": null,
+    "locked": [],
+    "result": null,
+    "timer": null,
+    "winners": [
+      "p1"
+    ],
+    "games": 1,
+    "lineText": {
+      "text": "Dad wins!",
+      "next": "Play again on a phone"
+    }
+  }
+}
