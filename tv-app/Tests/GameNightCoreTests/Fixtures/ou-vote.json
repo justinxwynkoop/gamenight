@@ -1,0 +1,142 @@
+{
+  "room": {
+    "mode": "players",
+    "modeSetting": "auto",
+    "teamCount": 0,
+    "fixedTeams": 0,
+    "picksSides": false,
+    "individualsOnly": true,
+    "maxPlayers": 12,
+    "individualMax": 5,
+    "teamSize": 5,
+    "teams": [],
+    "units": [
+      {
+        "id": "p1",
+        "name": "Dad",
+        "color": "#ef4444",
+        "score": 0,
+        "connected": true,
+        "members": 1
+      },
+      {
+        "id": "p2",
+        "name": "Leo",
+        "color": "#f97316",
+        "score": 0,
+        "connected": true,
+        "members": 1
+      },
+      {
+        "id": "p3",
+        "name": "Maya",
+        "color": "#eab308",
+        "score": 0,
+        "connected": true,
+        "members": 1
+      }
+    ],
+    "gameId": "overunder",
+    "inProgress": true,
+    "removeBlocked": null,
+    "settings": {
+      "sound": true,
+      "volume": 70,
+      "lateJoin": false,
+      "ping": 0
+    }
+  },
+  "game": {
+    "game": "overunder",
+    "scoreFormat": "points",
+    "lobbyTitle": "Over Under",
+    "phase": "vote",
+    "status": "vote",
+    "minPlayers": 2,
+    "maxPlayers": 12,
+    "hosted": false,
+    "settings": {
+      "length": 6,
+      "bullseye": true,
+      "setId": "family-mix"
+    },
+    "lengths": [
+      6,
+      10,
+      15
+    ],
+    "sets": [
+      {
+        "id": "family-mix",
+        "title": "Family Mix"
+      },
+      {
+        "id": "brain-busters",
+        "title": "Brain Busters"
+      }
+    ],
+    "setTitle": "Family Mix",
+    "players": [
+      {
+        "id": "p1",
+        "name": "Dad",
+        "color": "#ef4444",
+        "connected": true,
+        "score": 0,
+        "sure": 2,
+        "streak": 0,
+        "wins": 0
+      },
+      {
+        "id": "p2",
+        "name": "Leo",
+        "color": "#f97316",
+        "connected": true,
+        "score": 0,
+        "sure": 1,
+        "streak": 0,
+        "wins": 0
+      },
+      {
+        "id": "p3",
+        "name": "Maya",
+        "color": "#eab308",
+        "connected": true,
+        "score": 0,
+        "sure": 2,
+        "streak": 0,
+        "wins": 0
+      }
+    ],
+    "question": {
+      "n": 1,
+      "of": 7,
+      "regular": 6,
+      "bull": false,
+      "c": "Movies & TV",
+      "q": "How many movies are in the main Star Wars saga (the Skywalker story)?",
+      "unit": "movies",
+      "line": 5,
+      "lineText": "5 movies",
+      "a": null,
+      "aText": null,
+      "fact": null
+    },
+    "locked": [
+      "p2"
+    ],
+    "result": null,
+    "timer": {
+      "kind": "vote",
+      "totalMs": 20000,
+      "leftMs": 15000,
+      "timedOut": false
+    },
+    "winners": [],
+    "games": 0,
+    "lineText": {
+      "text": "More or less?",
+      "next": "1 of 3 locked in"
+    }
+  }
+}

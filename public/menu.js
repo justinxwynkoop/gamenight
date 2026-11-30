@@ -48,6 +48,11 @@ const CARDS = {
     tags: [['👥', '2–6 players'], ['⛳', 'Nine holes']],
     blurb: 'Nine holes of golf with cards: swap, match columns, keep your score low. Play on your phone; the table is on the TV.',
   },
+  overunder: {
+    title: 'Over Under', art: '/menu/overunder.webp', accent: '#ff7a1a',
+    tags: [['👥', '2–12 players'], ['🤔', 'More or less?']],
+    blurb: 'Is the real number more or less than the line? Pick on your phone, then watch the TV count up to the truth.',
+  },
   nobrainer: {
     title: 'No-Brainer', art: '/menu/nobrainer.webp', accent: '#ff4fa3',
     tags: [['👥', '1–12 players'], ['🧠', 'Lose points for misses']],

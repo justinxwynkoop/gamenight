@@ -496,6 +496,37 @@ save('host-answering');
   saveG('win');
 }
 
+// Over Under: what the Apple TV reads at each step (ou-*.json): the lobby, a question with one player locked in, its
+// answer, the Bullseye's answer, and the final scores. Three players, a 6-question game from Family Mix.
+{
+  const ouSets = Object.fromEntries(['family-mix', 'brain-busters'].map((id) => [id, JSON.parse(readFileSync(path.join(root, `data/overunder/${id}.json`), 'utf8'))]));
+  let ot = 1000;
+  const oroom = new Room({ games: GAMES, now: () => ot, random: () => 0.41, loadContent: (gid, id) => ouSets[id] ?? null, listContent: () => Object.entries(ouSets).map(([id, s]) => ({ id, title: s.title })) });
+  oroom.chooseGame('overunder');
+  const ops = ['Dad', 'Leo', 'Maya'].map((name) => { const p = oroom.join({ name }); oroom.setConnected(p.id, true); return p; });
+  const og = oroom.game;
+  const wait = (ms) => { ot += ms; oroom.tick(); };
+  const saveO = (name) => { writeFileSync(path.join(out, `ou-${name}.json`), JSON.stringify(oroom.publicView(), null, 2)); console.log('recorded ou', name); };
+  oroom.playerMessage(ops[0].id, { t: 'rules', length: 6 });
+  saveO('lobby');
+  oroom.playerMessage(ops[2].id, { t: 'start' });
+  wait(3500);
+  oroom.playerMessage(ops[1].id, { t: 'vote', pick: 'more', sure: true });
+  wait(5000);
+  saveO('vote');
+  oroom.playerMessage(ops[0].id, { t: 'vote', pick: 'less' });
+  oroom.playerMessage(ops[2].id, { t: 'vote', pick: 'more' });
+  oroom.tick();
+  saveO('reveal');
+  while (!og.questions[og.index].bull) { wait(9000); wait(3500); if (og.questions[og.index].bull) break; for (const p of ops) if (og.phase === 'vote') oroom.playerMessage(p.id, { t: 'vote', pick: 'more' }); oroom.tick(); }
+  const a = og.questions[og.index].a;
+  [a + 3, a * 2, Math.max(0, a - 10)].forEach((v, i) => oroom.playerMessage(ops[i].id, { t: 'guess', value: v }));
+  oroom.tick();
+  saveO('bull');
+  wait(11000);
+  saveO('over');
+}
+
 // No-Brainer: what the Apple TV reads at each step (nb-*.json): the lobby, the "Question 1" intro, a question with one
 // player locked in (no right answer in the view yet), the answer with one player who missed (a DUH!), and the final
 // standings. Three players and eight questions from Everyday Basics: Ann always picks the right answer, Ben the first wrong

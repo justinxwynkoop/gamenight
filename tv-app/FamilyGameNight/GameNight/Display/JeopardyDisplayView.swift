@@ -200,6 +200,8 @@ struct JeopardyDisplayView: View {
             LastCardContent(state: state)   // LastCard/LastCardScreens.swift
         case .cardGolf:
             CardGolfContent(state: state)   // CardGolf/CardGolfScreens.swift
+        case .overUnder:
+            OverUnderContent(state: state, receivedAt: client.stateReceivedAt)   // OverUnder/OverUnderScreens.swift
         case .noBrainer:
             NoBrainerContent(state: state)   // NoBrainer/NoBrainerScreens.swift
         case .unsupported(let id):

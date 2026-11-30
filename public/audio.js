@@ -97,9 +97,9 @@ function playBuffer(buf, loop = false, gain = FILE_GAIN) {
   return src;
 }
 
-// Pie Chase and No-Brainer have no recordings of their own: it uses Jeopardy's (the right-answer ding, the Daily Double sting for a wedge,
-// the fanfare for the win...) unless the family gave it its own files.
-const BORROW = { piechase: 'jeopardy', nobrainer: 'jeopardy' };
+// Pie Chase has no recordings of its own: it uses Jeopardy's (the right-answer ding, the Daily Double sting for a wedge,
+// the fanfare for the win...) unless the family gave it its own files. Over Under uses Guys vs Gals' game-show set, and No-Brainer uses Jeopardy's.
+const BORROW = { piechase: 'jeopardy', overunder: 'guysvsgals', nobrainer: 'jeopardy' };
 
 // A sound with no file of its own borrows another's if the family provided one (the third strike and a Fast Money zero use the strike buzzer).
 const ALIAS = { strikeout: 'strike', zero: 'strike' };

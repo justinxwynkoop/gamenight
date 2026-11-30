@@ -19,6 +19,7 @@ enum DisplayScreen: Equatable {
     case reversi
     case lastCard
     case cardGolf
+    case overUnder
     case noBrainer
     case unsupported(id: String)
 
@@ -44,6 +45,8 @@ enum DisplayScreen: Equatable {
             return lastCardScreen(for: game, inProgress: state.room.inProgress)   // GameNight/Core/LastCardState.swift
         case .cardGolf(let game):
             return cardGolfScreen(for: game, inProgress: state.room.inProgress)   // GameNight/Core/CardGolfState.swift
+        case .overUnder(let game):
+            return overUnderScreen(for: game, inProgress: state.room.inProgress)   // GameNight/Core/OverUnderState.swift
         case .noBrainer(let game):
             return noBrainerScreen(for: game, inProgress: state.room.inProgress)   // GameNight/Core/NoBrainerState.swift
         case .jeopardy(let game):
