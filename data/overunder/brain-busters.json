@@ -1,0 +1,400 @@
+{
+ "title": "Brain Busters",
+ "about": "Bigger numbers and weirder facts for when the grown-ups play.",
+ "questions": [
+  {
+   "c": "Big Numbers",
+   "q": "How many ants are there on Earth?",
+   "line": 1000000000000,
+   "a": 20000000000000000,
+   "lineText": "1 trillion",
+   "fact": "About 20 quadrillion: two and a half million ants for every person."
+  },
+  {
+   "c": "Big Numbers",
+   "q": "How many cells are in the human body?",
+   "line": 1000000000,
+   "a": 30000000000000,
+   "unit": "cells",
+   "lineText": "1 billion",
+   "fact": "About 30 trillion."
+  },
+  {
+   "c": "Big Numbers",
+   "q": "How many pounds does the Statue of Liberty weigh?",
+   "line": 100000,
+   "a": 450000,
+   "unit": "pounds",
+   "fact": "About 450,000 pounds."
+  },
+  {
+   "c": "Big Numbers",
+   "q": "How many miles of blood vessels are in your body?",
+   "line": 1000,
+   "a": 60000,
+   "unit": "miles",
+   "fact": "About 60,000 miles: enough to go round the Earth twice."
+  },
+  {
+   "c": "Big Numbers",
+   "q": "How many tons does the Great Pyramid of Giza weigh?",
+   "line": 1000000,
+   "a": 6000000,
+   "unit": "tons",
+   "fact": "About 6 million tons."
+  },
+  {
+   "c": "Big Numbers",
+   "q": "How many years did it take to build the Great Pyramid?",
+   "line": 50,
+   "a": 20,
+   "unit": "years",
+   "fact": "About 20 years."
+  },
+  {
+   "c": "Big Numbers",
+   "q": "How many miles of roads are there in the U.S.?",
+   "line": 1000000,
+   "a": 4000000,
+   "unit": "miles",
+   "fact": "About 4 million miles of public road."
+  },
+  {
+   "c": "Big Numbers",
+   "q": "How many people live in Tokyo's metro area?",
+   "line": 15000000,
+   "a": 37000000,
+   "unit": "people",
+   "fact": "About 37 million, the biggest in the world."
+  },
+  {
+   "c": "Big Numbers",
+   "q": "How many McDonald's restaurants are there in the world?",
+   "line": 10000,
+   "a": 40000,
+   "unit": "restaurants",
+   "fact": "About 40,000."
+  },
+  {
+   "c": "Big Numbers",
+   "q": "How many Google searches happen every second?",
+   "line": 10000,
+   "a": 99000,
+   "unit": "searches",
+   "fact": "About 99,000 a second."
+  },
+  {
+   "c": "Big Numbers",
+   "q": "How many miles does the average American drive in a year?",
+   "line": 5000,
+   "a": 13500,
+   "unit": "miles",
+   "fact": "About 13,500 miles."
+  },
+  {
+   "c": "Big Numbers",
+   "q": "How many pounds of food does the average American eat in a year?",
+   "line": 500,
+   "a": 2000,
+   "unit": "pounds",
+   "fact": "About a ton: close to 2,000 pounds."
+  },
+  {
+   "c": "Big Numbers",
+   "q": "How many gallons of water does the average American use at home in a day?",
+   "line": 20,
+   "a": 82,
+   "unit": "gallons",
+   "fact": "About 82 gallons."
+  },
+  {
+   "c": "Big Numbers",
+   "q": "How many dollars does it cost the U.S. Mint to make one penny?",
+   "line": 0.01,
+   "a": 0.037,
+   "unit": "dollars",
+   "fact": "About 3.7 cents: it cost more than it was worth (pennies stopped being made in 2025)."
+  },
+  {
+   "c": "Weird but True",
+   "q": "How many years can a Greenland shark live?",
+   "line": 150,
+   "a": 272,
+   "unit": "years",
+   "fact": "At least 272 years, and maybe 400 or more."
+  },
+  {
+   "c": "Weird but True",
+   "q": "How many hours can a sloth sleep in a day in the zoo?",
+   "line": 8,
+   "a": 15,
+   "unit": "hours",
+   "fact": "Sloths in zoos sleep about 15 hours a day."
+  },
+  {
+   "c": "Weird but True",
+   "q": "How many noses does a slug have?",
+   "line": 1,
+   "a": 4,
+   "unit": "noses",
+   "fact": "Four: its tentacles smell as well as see."
+  },
+  {
+   "c": "Weird but True",
+   "q": "How many years old is the oldest known piece of chewing gum?",
+   "line": 1000,
+   "a": 5700,
+   "unit": "years",
+   "fact": "About 5,700 years: it was made from birch tar and found in Denmark."
+  },
+  {
+   "c": "Weird but True",
+   "q": "How many pounds does the average cloud weigh?",
+   "line": 10000,
+   "a": 1100000,
+   "unit": "pounds",
+   "fact": "A fluffy cumulus cloud weighs about 1.1 million pounds."
+  },
+  {
+   "c": "Weird but True",
+   "q": "How many percent of the world's population is left-handed?",
+   "line": 25,
+   "a": 10,
+   "unit": "percent",
+   "fact": "About 10 percent."
+  },
+  {
+   "c": "Weird but True",
+   "q": "How many times its own height can a flea jump?",
+   "line": 20,
+   "a": 100,
+   "unit": "times",
+   "fact": "A flea can jump about 100 times its own height."
+  },
+  {
+   "c": "Weird but True",
+   "q": "How many gallons of saliva does a person make in a year?",
+   "line": 10,
+   "a": 100,
+   "unit": "gallons",
+   "fact": "Roughly 100 gallons a year."
+  },
+  {
+   "c": "Weird but True",
+   "q": "How many feet can a kangaroo jump in one hop?",
+   "line": 10,
+   "a": 25,
+   "unit": "feet",
+   "fact": "About 25 feet in a single bound."
+  },
+  {
+   "c": "Weird but True",
+   "q": "How many hours a day does a dolphin sleep with both halves of its brain at once?",
+   "line": 4,
+   "a": 0,
+   "unit": "hours",
+   "fact": "None: a dolphin rests one half of its brain at a time, so it can keep swimming and breathing."
+  },
+  {
+   "c": "History",
+   "q": "How many years did the Hundred Years' War last?",
+   "line": 100,
+   "a": 116,
+   "unit": "years",
+   "fact": "116 years, from 1337 to 1453."
+  },
+  {
+   "c": "History",
+   "q": "How many days did it take the Mayflower to cross the Atlantic?",
+   "line": 30,
+   "a": 66,
+   "unit": "days",
+   "fact": "66 days in 1620."
+  },
+  {
+   "c": "History",
+   "q": "How many people signed the Declaration of Independence?",
+   "line": 20,
+   "a": 56,
+   "unit": "people",
+   "fact": "56 signers."
+  },
+  {
+   "c": "History",
+   "q": "How many years did Queen Elizabeth II reign?",
+   "line": 50,
+   "a": 70,
+   "unit": "years",
+   "fact": "70 years, from 1952 to 2022."
+  },
+  {
+   "c": "History",
+   "q": "How many days did Apollo 11 take to get to the Moon?",
+   "line": 10,
+   "a": 4,
+   "unit": "days",
+   "fact": "About 4 days (launched July 16, landed July 20, 1969)."
+  },
+  {
+   "c": "History",
+   "q": "How many years did the Titanic's wreck lie undiscovered?",
+   "line": 50,
+   "a": 73,
+   "unit": "years",
+   "fact": "73 years: it sank in 1912 and was found in 1985."
+  },
+  {
+   "c": "History",
+   "q": "How many miles long was the original Route 66?",
+   "line": 1000,
+   "a": 2448,
+   "unit": "miles",
+   "fact": "About 2,448 miles, from Chicago to Santa Monica."
+  },
+  {
+   "c": "History",
+   "q": "How many years did it take to carve Mount Rushmore?",
+   "line": 30,
+   "a": 14,
+   "unit": "years",
+   "fact": "14 years, from 1927 to 1941."
+  },
+  {
+   "c": "History",
+   "q": "How many tons is the Liberty Bell?",
+   "line": 5,
+   "a": 1,
+   "unit": "tons",
+   "fact": "About a ton (2,080 pounds)."
+  },
+  {
+   "c": "History",
+   "q": "How many dollars did the U.S. pay Russia for Alaska in 1867?",
+   "line": 100000000,
+   "a": 7200000,
+   "unit": "dollars",
+   "fact": "$7.2 million, about 2 cents an acre."
+  },
+  {
+   "c": "Science",
+   "q": "How many elements are on the periodic table?",
+   "line": 150,
+   "a": 118,
+   "unit": "elements",
+   "fact": "118."
+  },
+  {
+   "c": "Science",
+   "q": "How many miles per second does light travel?",
+   "line": 100000,
+   "a": 186000,
+   "unit": "miles a second",
+   "fact": "About 186,000 miles a second."
+  },
+  {
+   "c": "Science",
+   "q": "How many degrees Fahrenheit is the middle of the Earth?",
+   "line": 2000,
+   "a": 10000,
+   "unit": "°F",
+   "fact": "About 10,000 °F: as hot as the surface of the Sun."
+  },
+  {
+   "c": "Science",
+   "q": "How many bones are in your skull?",
+   "line": 8,
+   "a": 22,
+   "unit": "bones",
+   "fact": "22."
+  },
+  {
+   "c": "Science",
+   "q": "How many gallons of air does a person breathe in a day?",
+   "line": 500,
+   "a": 2900,
+   "unit": "gallons",
+   "fact": "About 2,900 gallons."
+  },
+  {
+   "c": "Science",
+   "q": "How many neurons are in the human brain?",
+   "line": 1000000000,
+   "a": 86000000000,
+   "unit": "neurons",
+   "lineText": "1 billion",
+   "fact": "About 86 billion."
+  },
+  {
+   "c": "Science",
+   "q": "How many minutes can the brain last without oxygen before damage starts?",
+   "line": 20,
+   "a": 5,
+   "unit": "minutes",
+   "fact": "About 4 to 6 minutes."
+  },
+  {
+   "c": "Science",
+   "q": "How many gallons does a typical toilet flush use today?",
+   "line": 5,
+   "a": 1.6,
+   "unit": "gallons",
+   "fact": "1.6 gallons, the U.S. limit since 1994."
+  },
+  {
+   "c": "Science",
+   "q": "How many seconds does it take light from the Moon to reach Earth?",
+   "line": 10,
+   "a": 1.3,
+   "unit": "seconds",
+   "fact": "About 1.3 seconds."
+  },
+  {
+   "c": "Money",
+   "q": "How many dollars was a gallon of gas in the U.S. in 1970?",
+   "line": 1,
+   "a": 0.36,
+   "unit": "dollars",
+   "fact": "About 36 cents."
+  },
+  {
+   "c": "Money",
+   "q": "How many dollars did the first Apple computer cost in 1976?",
+   "line": 100,
+   "a": 666.66,
+   "unit": "dollars",
+   "fact": "$666.66."
+  },
+  {
+   "c": "Money",
+   "q": "How many dollars did a movie ticket cost in the U.S. in 1980, on average?",
+   "line": 5,
+   "a": 2.69,
+   "unit": "dollars",
+   "fact": "About $2.69."
+  },
+  {
+   "c": "Money",
+   "q": "How many dollars is the most ever paid for a baseball card?",
+   "line": 1000000,
+   "a": 12600000,
+   "unit": "dollars",
+   "fact": "$12.6 million, for a 1952 Mickey Mantle card in 2022."
+  },
+  {
+   "c": "Money",
+   "q": "How many years would it take to count to a billion, one number a second, without stopping?",
+   "line": 10,
+   "a": 31.7,
+   "unit": "years",
+   "fact": "About 31 years and 8 months."
+  },
+  {
+   "c": "Money",
+   "q": "How many days would it take to count to a million, one number a second, without stopping?",
+   "line": 30,
+   "a": 11.6,
+   "unit": "days",
+   "fact": "About 11 and a half days."
+  }
+ ]
+}

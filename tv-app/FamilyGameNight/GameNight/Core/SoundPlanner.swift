@@ -23,7 +23,7 @@ struct DelayedCue: Equatable {
 /// Decides which sound goes with which change in the game.
 enum SoundPlanner {
     /// A game with no recordings of its own uses another game's (public/audio.js has the same list).
-    static let borrowedSounds: [String: String] = ["piechase": "jeopardy"]
+    static let borrowedSounds: [String: String] = ["piechase": "jeopardy", "overunder": "guysvsgals"]
 
     static func plan(from previous: ServerState?, to next: ServerState) -> SoundPlan {
         var plan = SoundPlan()
@@ -52,6 +52,10 @@ enum SoundPlanner {
         }
         if let before = previous.reversi, let after = next.reversi {
             reversiPlan(from: before, to: after, into: &plan)   // GameNight/Core/ReversiState.swift
+            return plan
+        }
+        if let before = previous.overUnder, let after = next.overUnder {
+            overUnderPlan(from: before, to: after, into: &plan)   // GameNight/Core/OverUnderState.swift
             return plan
         }
         if let before = previous.guysVsGals, let after = next.guysVsGals {
@@ -192,6 +196,7 @@ enum SoundPlanner {
     static func wantsPlayMusic(_ state: ServerState) -> Bool? {
         if let game = state.connectFour { return game.phase == "playing" }
         if let game = state.reversi { return game.phase == "playing" }
+        if let game = state.overUnder { return game.phase == "vote" }
         if let game = state.spyNight { return game.phase != .lobby && game.phase != .gameover && game.phase != .unknown }
         return nil
     }
@@ -216,6 +221,7 @@ enum SoundPlanner {
     static func activeTimer(in state: ServerState) -> TimerState? {
         if let feud = state.feud { return feudActiveTimer(in: state, game: feud) }
         if let game = state.guysVsGals { return guysVsGalsActiveTimer(in: game) }
+        if let game = state.overUnder { return game.activeTimer }
         guard let game = state.jeopardy, let timer = game.timer, !timer.timedOut else { return nil }
         switch game.phase {
         case .open, .answering, .ddAnswer, .finalAnswer: return timer

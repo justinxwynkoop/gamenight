@@ -495,6 +495,28 @@ again) or **End game** (two taps) to go back to the lobby. If the player to move
 **skip them**: a card is turned over for them and the turn moves on. Nobody can be removed from the room while a game is
 under way.
 
+## Over Under
+
+A "more or less?" guessing game for 2 to 12 players, each on their own phone. No host is needed. (It is the classic party
+game with an original name, look and questions.)
+
+- Every question has a number for an answer and a **line**: "How tall is the Eiffel Tower, in feet? More or less than
+  700 feet?" Everyone secretly taps **More** or **Less** on their phone before the 20-second clock runs out (it stops
+  early once everyone who is here has locked in).
+- The TV then counts up to the real number on a meter with the line marked, stamps MORE or LESS, and shows who picked
+  which side. A right answer scores **10**.
+- Everyone has two **Sure Things** a game: switched on for a question, a right answer scores **20** and a wrong one costs
+  **10**.
+- The last question is **the Bullseye** (the lobby can switch it off): no line, everyone types their best guess at the
+  number. The closest guess scores **30**, a dead-on guess **50**, and a tie for closest scores for everyone in it.
+- The most points at the end wins; equal top scores share the win. Anyone can press **Next** to move on from an answer,
+  **Play again** or **End game**.
+- Games are 6, 10 or 15 questions, chosen on any phone in the lobby. Two sets ship with it: **Family Mix** (the default)
+  and **Brain Busters** (bigger numbers, weirder facts). A TV does not ask the same question twice until a set runs out.
+  Write your own in the Questions tab: each question needs a line and an answer, plus an optional unit, category and fun
+  fact.
+- Sounds borrow the Guys vs Gals game-show set unless the family adds its own.
+
 ## Players and teams
 
 - **Jeopardy** is always individuals, up to ten players.

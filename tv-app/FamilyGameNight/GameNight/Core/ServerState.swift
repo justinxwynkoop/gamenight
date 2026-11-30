@@ -43,6 +43,8 @@ struct ServerState: Decodable, Equatable {
             game = .lastCard(try container.decode(LastCardState.self, forKey: .game))
         case "cardgolf":
             game = .cardGolf(try container.decode(CardGolfState.self, forKey: .game))
+        case "overunder":
+            game = .overUnder(try container.decode(OverUnderState.self, forKey: .game))
         default:
             game = .unsupported(id: header.game)
         }
@@ -95,6 +97,7 @@ struct ServerState: Decodable, Equatable {
         case .reversi(let state): return state.phase != "lobby"
         case .lastCard(let state): return state.phase != "lobby"
         case .cardGolf(let state): return state.phase != "lobby"
+        case .overUnder(let state): return state.phase != "lobby"
         default: return false
         }
     }
@@ -108,6 +111,12 @@ struct ServerState: Decodable, Equatable {
     /// The Last Card state, when that is the active game.
     var lastCard: LastCardState? {
         if case .lastCard(let state) = game { return state }
+        return nil
+    }
+
+    /// The Over Under state, when that is the active game.
+    var overUnder: OverUnderState? {
+        if case .overUnder(let state) = game { return state }
         return nil
     }
 
@@ -129,6 +138,7 @@ struct ServerState: Decodable, Equatable {
         case .reversi(let state): return state.lobbyTitle
         case .lastCard(let state): return state.lobbyTitle
         case .cardGolf(let state): return state.lobbyTitle
+        case .overUnder(let state): return state.lobbyTitle
         default: return "Game Night"
         }
     }
@@ -150,6 +160,7 @@ enum ActiveGame: Equatable {
     case reversi(ReversiState)
     case lastCard(LastCardState)
     case cardGolf(CardGolfState)
+    case overUnder(OverUnderState)
     /// A game the server runs that this app has no screens for yet.
     case unsupported(id: String)
 }

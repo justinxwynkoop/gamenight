@@ -2,7 +2,7 @@
 screen tiles (Singo Night, Jeopardy, Family Feud, Spy Night, Pie Chase, Guys vs Gals).
 
 `python3 Tools/make_app_art.py <Assets.xcassets> spynight [menu.webp]` draws only the Spy Night tile (and the website's menu picture);
-`... piechase [menu.webp]` the same for Pie Chase, `... guysvsgals [menu.webp]` for Guys vs Gals and `... connectfour [menu.webp]` for Connect Four `... reversi [menu.webp]` for Reversi `... lastcard [menu.webp]` for Last Card and `... cardgolf [menu.webp]` for Card Golf.
+`... piechase [menu.webp]` the same for Pie Chase, `... guysvsgals [menu.webp]` for Guys vs Gals and `... connectfour [menu.webp]` for Connect Four `... reversi [menu.webp]` for Reversi `... lastcard [menu.webp]` for Last Card and `... cardgolf [menu.webp]` for Card Golf and `... overunder [menu.webp]` for Over Under.
 
 Usage: python3 Tools/make_app_art.py FamilyGameNight/Assets.xcassets
 
@@ -957,6 +957,48 @@ def cardgolf_tile(w, h):
 
 # ---------- Writing the asset catalog ----------
 
+
+def overunder_tile(w, h):
+    """Over Under: the thinking face between a rising chart (more) and a falling one (less), on a stage lit orange on the
+    left and ice blue on the right, and the title. The pictures are Fluent Emoji (MIT), public/games/overunder/art/."""
+    ss = 3
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (18, 12, 46, 255))
+    img.alpha_composite(radial(W, H, W * 0.02, H * 0.45, H * 1.0, (255, 122, 26), 0.75))
+    img.alpha_composite(radial(W, H, W * 0.98, H * 0.45, H * 1.0, (34, 184, 240), 0.7))
+    img.alpha_composite(radial(W, H, W * 0.5, H * 0.35, H * 0.55, (139, 92, 246), 0.45))
+    art = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "public", "games", "overunder", "art")
+
+    def put(name, size, cx, cy, angle=0):
+        pic = Image.open(os.path.join(art, name)).convert("RGBA").resize((int(size), int(size)), Image.LANCZOS)
+        if angle:
+            pic = pic.rotate(angle, resample=Image.BICUBIC, expand=True)
+        sh = Image.new("RGBA", (pic.width + 80, pic.height + 80), (0, 0, 0, 0))
+        sh.paste((0, 0, 0, 140), (40, 60), pic.split()[3])
+        sh = sh.filter(ImageFilter.GaussianBlur(radius=H * 0.02))
+        sh.alpha_composite(pic, (40, 40))
+        img.alpha_composite(sh, (int(cx - sh.width / 2), int(cy - sh.height / 2)))
+
+    put("more.png", H * 0.36, W * 0.2, H * 0.36, 10)
+    put("less.png", H * 0.36, W * 0.8, H * 0.36, -10)
+    put("thinking.png", H * 0.58, W * 0.5, H * 0.34)
+    img = img.resize((w, h), Image.LANCZOS)
+    shade = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ImageDraw.Draw(shade).rounded_rectangle([-w * 0.02, h * 0.68, w * 1.02, h * 1.02], radius=h * 0.1, fill=(8, 6, 26, 225))
+    img.alpha_composite(shade.filter(ImageFilter.GaussianBlur(radius=h * 0.04)))
+    front = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    title = ImageFont.truetype(os.path.join(APP_FONTS, "Unbounded-Black.ttf"), int(h * 0.13))
+    gradient_text(front, (w * 0.29, h * 0.815), "OVER", title, (255, 214, 150), (255, 122, 26), stroke=int(h * 0.008), stroke_fill=(70, 22, 0, 255), shadow=0.04, glow=(255, 122, 26, 140))
+    gradient_text(front, (w * 0.70, h * 0.815), "UNDER", title, (200, 245, 255), (34, 160, 240), stroke=int(h * 0.008), stroke_fill=(5, 30, 70, 255), shadow=0.04, glow=(34, 184, 240, 140))
+    arrows = ImageFont.truetype(os.path.join(APP_FONTS, "Unbounded-Black.ttf"), int(h * 0.06))
+    d = ImageDraw.Draw(front)
+    d.polygon([(w * 0.475, h * 0.80), (w * 0.505, h * 0.80), (w * 0.49, h * 0.765)], fill=(255, 255, 255, 235))
+    d.polygon([(w * 0.475, h * 0.815), (w * 0.505, h * 0.815), (w * 0.49, h * 0.85)], fill=(255, 255, 255, 235))
+    tag = ImageFont.truetype(os.path.join(APP_FONTS, "Outfit-ExtraBold.ttf"), int(h * 0.055))
+    gradient_text(front, (w / 2, h * 0.935), "2-12 PLAYERS \u00b7 MORE OR LESS?", tag, (255, 236, 140), (255, 190, 50), shadow=0.06, spacing=h * 0.01)
+    img.alpha_composite(front)
+    return img.convert("RGB")
+
 def save_stack(root, name, size, scales):
     stack = os.path.join(root, name + ".imagestack")
     os.makedirs(stack, exist_ok=True)
@@ -1037,6 +1079,12 @@ def main():
         save_tile(assets, "Tile-CardGolf", cardgolf_tile)
         if len(sys.argv) > 3:
             cardgolf_tile(840, 504).save(sys.argv[3], quality=88)
+        return
+    if len(sys.argv) > 2 and sys.argv[2] == "overunder":
+        # Only the Over Under tile (and its picture for the website's menu).
+        save_tile(assets, "Tile-OverUnder", overunder_tile)
+        if len(sys.argv) > 3:
+            overunder_tile(840, 504).save(sys.argv[3], quality=88)
         return
     if len(sys.argv) > 2 and sys.argv[2] == "guysvsgals":
         # Only the Guys vs Gals tile (and its picture for the website's menu).

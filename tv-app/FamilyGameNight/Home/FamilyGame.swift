@@ -15,6 +15,7 @@ enum FamilyGame: String, CaseIterable, Identifiable {
     case reversi
     case lastcard
     case cardgolf
+    case overunder
 
     var id: String { rawValue }
 
@@ -98,6 +99,7 @@ enum FamilyGame: String, CaseIterable, Identifiable {
         case .reversi: return "Reversi"
         case .lastcard: return "Last Card"
         case .cardgolf: return "Card Golf"
+        case .overunder: return "Over Under"
         }
     }
 
@@ -114,6 +116,7 @@ enum FamilyGame: String, CaseIterable, Identifiable {
         case .reversi: return "Trap their discs between yours and flip them. Pick a square on your phone; the board is on the TV."
         case .lastcard: return "Match the top card by colour or number and be first out. Your hand is on your phone; the table is on the TV."
         case .cardgolf: return "Nine holes of golf with cards: swap, match columns, keep your score low. Play on your phone; the table is on the TV."
+        case .overunder: return "Is the real number more or less than the line? Pick on your phone, then watch the TV count up to the truth."
         }
     }
 
@@ -150,6 +153,9 @@ enum FamilyGame: String, CaseIterable, Identifiable {
         case .cardgolf:
             return GameFacts(players: "2–6 players", host: .notNeeded, devices: .each,
                              devicesNote: "Everyone plays their cards on their own phone")
+        case .overunder:
+            return GameFacts(players: "2–12 players", host: .notNeeded, devices: .each,
+                             devicesNote: "Everyone picks More or Less on their own phone")
         }
     }
 
@@ -166,6 +172,7 @@ enum FamilyGame: String, CaseIterable, Identifiable {
         case .reversi: return "Tile-Reversi"
         case .lastcard: return "Tile-LastCard"
         case .cardgolf: return "Tile-CardGolf"
+        case .overunder: return "Tile-OverUnder"
         }
     }
 
@@ -182,6 +189,7 @@ enum FamilyGame: String, CaseIterable, Identifiable {
         case .reversi: return Color(red: 0.18, green: 0.66, blue: 0.27)
         case .lastcard: return Color(red: 0.90, green: 0.22, blue: 0.21)
         case .cardgolf: return Color(red: 0.25, green: 0.64, blue: 0.30)
+        case .overunder: return Color(red: 1.0, green: 0.48, blue: 0.10)
         }
     }
 }

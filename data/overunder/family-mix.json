@@ -1,0 +1,1103 @@
+{
+ "title": "Family Mix",
+ "about": "Questions everyone can have a guess at, kids and grown-ups: animals, your body, space, places, food, sports and more.",
+ "questions": [
+  {
+   "c": "Animals",
+   "q": "How many hours a day does a koala sleep?",
+   "line": 12,
+   "a": 20,
+   "unit": "hours",
+   "fact": "Koalas sleep 18 to 22 hours a day: their eucalyptus leaves give them very little energy."
+  },
+  {
+   "c": "Animals",
+   "q": "How fast can a cheetah run, in miles per hour?",
+   "line": 45,
+   "a": 70,
+   "unit": "mph",
+   "fact": "A cheetah can reach about 70 mph, but only in short bursts."
+  },
+  {
+   "c": "Animals",
+   "q": "How long is a blue whale, in feet?",
+   "line": 50,
+   "a": 100,
+   "unit": "feet",
+   "fact": "The biggest blue whales reach about 100 feet, longer than two school buses end to end."
+  },
+  {
+   "c": "Animals",
+   "q": "How many months is an elephant pregnant?",
+   "line": 12,
+   "a": 22,
+   "unit": "months",
+   "fact": "An elephant carries her baby for about 22 months, the longest of any land animal."
+  },
+  {
+   "c": "Animals",
+   "q": "How many hearts does an octopus have?",
+   "line": 1,
+   "a": 3,
+   "unit": "hearts",
+   "fact": "Two pump blood through the gills and one pumps it round the body."
+  },
+  {
+   "c": "Animals",
+   "q": "How many bones are in a giraffe's neck?",
+   "line": 20,
+   "a": 7,
+   "unit": "bones",
+   "fact": "Seven, the same as in your neck. Each one is just much longer."
+  },
+  {
+   "c": "Animals",
+   "q": "How many eyes does a honeybee have?",
+   "line": 2,
+   "a": 5,
+   "unit": "eyes",
+   "fact": "Two big compound eyes, plus three small simple eyes on top of its head."
+  },
+  {
+   "c": "Animals",
+   "q": "How many stomach compartments does a cow have?",
+   "line": 2,
+   "a": 4,
+   "unit": "compartments",
+   "fact": "A cow's stomach has four parts, which is why it chews its food more than once."
+  },
+  {
+   "c": "Animals",
+   "q": "How many hours a day does a house cat sleep?",
+   "line": 8,
+   "a": 15,
+   "unit": "hours",
+   "fact": "Cats sleep 12 to 16 hours a day."
+  },
+  {
+   "c": "Animals",
+   "q": "How tall is the tallest kind of giraffe, in feet?",
+   "line": 12,
+   "a": 18,
+   "unit": "feet",
+   "fact": "A grown male giraffe can stand about 18 feet tall."
+  },
+  {
+   "c": "Animals",
+   "q": "How much does a newborn baby giraffe weigh, in pounds?",
+   "line": 40,
+   "a": 150,
+   "unit": "pounds",
+   "fact": "A baby giraffe weighs about 150 pounds and drops about 6 feet to the ground at birth."
+  },
+  {
+   "c": "Animals",
+   "q": "How many eggs does a good laying hen lay in a year?",
+   "line": 100,
+   "a": 300,
+   "unit": "eggs",
+   "fact": "A good laying hen lays close to an egg a day: about 300 a year."
+  },
+  {
+   "c": "Animals",
+   "q": "How many gallons of milk does a dairy cow give in a day?",
+   "line": 20,
+   "a": 7,
+   "unit": "gallons",
+   "fact": "A dairy cow gives about 6 to 8 gallons a day."
+  },
+  {
+   "c": "Animals",
+   "q": "How many times a second does a honeybee beat its wings?",
+   "line": 50,
+   "a": 200,
+   "unit": "times",
+   "fact": "About 200 beats a second, which is what makes the buzz."
+  },
+  {
+   "c": "Animals",
+   "q": "How many teeth can a shark go through in its lifetime?",
+   "line": 1000,
+   "a": 30000,
+   "unit": "teeth",
+   "fact": "Sharks keep growing new rows of teeth: some go through about 30,000."
+  },
+  {
+   "c": "Animals",
+   "q": "How many legs does a lobster have?",
+   "line": 6,
+   "a": 10,
+   "unit": "legs",
+   "fact": "Ten, counting the two big front claws."
+  },
+  {
+   "c": "Animals",
+   "q": "How many pounds does an adult hippo weigh?",
+   "line": 1000,
+   "a": 4000,
+   "unit": "pounds",
+   "fact": "Hippos usually weigh 3,000 to 9,000 pounds."
+  },
+  {
+   "c": "Animals",
+   "q": "How many kinds of penguin are there?",
+   "line": 50,
+   "a": 18,
+   "unit": "kinds",
+   "fact": "There are about 18 kinds of penguin, and all but one live south of the equator."
+  },
+  {
+   "c": "Animals",
+   "q": "How many sheep live in New Zealand?",
+   "line": 5000000,
+   "a": 24000000,
+   "lineText": "5 million (the number of people there)",
+   "fact": "There are about 24 million sheep in New Zealand, roughly five for every person."
+  },
+  {
+   "c": "Animals",
+   "q": "How many chickens are there in the world?",
+   "line": 8000000000,
+   "a": 26000000000,
+   "lineText": "8 billion (the number of people on Earth)",
+   "fact": "There are well over 20 billion chickens: about three for every person."
+  },
+  {
+   "c": "Animals",
+   "q": "How many kangaroos live in Australia?",
+   "line": 27000000,
+   "a": 40000000,
+   "lineText": "27 million (the number of people there)",
+   "fact": "Estimates run from about 35 to 50 million kangaroos, more than the people."
+  },
+  {
+   "c": "Animals",
+   "q": "How many hours a day does a giraffe sleep?",
+   "line": 8,
+   "a": 1.5,
+   "unit": "hours",
+   "fact": "Giraffes sleep somewhere between 30 minutes and 2 hours a day, often in short naps standing up."
+  },
+  {
+   "c": "Animals",
+   "q": "How long does a house fly live, in days?",
+   "line": 90,
+   "a": 28,
+   "unit": "days",
+   "fact": "A house fly lives about 2 to 4 weeks."
+  },
+  {
+   "c": "Animals",
+   "q": "How much does an ostrich egg weigh, in pounds?",
+   "line": 10,
+   "a": 3,
+   "unit": "pounds",
+   "fact": "About 3 pounds: the same as about two dozen chicken eggs."
+  },
+  {
+   "c": "Animals",
+   "q": "How many times its own weight can an ant carry?",
+   "line": 5,
+   "a": 50,
+   "unit": "times",
+   "fact": "Some ants can carry 50 times their own weight."
+  },
+  {
+   "c": "Animals",
+   "q": "How many years can a giant tortoise live?",
+   "line": 60,
+   "a": 150,
+   "unit": "years",
+   "fact": "Giant tortoises often pass 100, and some have lived past 150."
+  },
+  {
+   "c": "Your Body",
+   "q": "How many bones are in an adult human body?",
+   "line": 300,
+   "a": 206,
+   "unit": "bones",
+   "fact": "206. More than half of them are in the hands and feet."
+  },
+  {
+   "c": "Your Body",
+   "q": "How many bones is a newborn baby born with?",
+   "line": 206,
+   "a": 300,
+   "unit": "bones",
+   "lineText": "206 (the bones in a grown-up)",
+   "fact": "About 300. Many of them join together as the baby grows."
+  },
+  {
+   "c": "Your Body",
+   "q": "How many teeth does a grown-up have, counting wisdom teeth?",
+   "line": 40,
+   "a": 32,
+   "unit": "teeth",
+   "fact": "32, counting the four wisdom teeth."
+  },
+  {
+   "c": "Your Body",
+   "q": "How many baby teeth does a child have?",
+   "line": 30,
+   "a": 20,
+   "unit": "teeth",
+   "fact": "20 baby teeth, which fall out to make room for 32 grown-up ones."
+  },
+  {
+   "c": "Your Body",
+   "q": "How many times does your heart beat in a day?",
+   "line": 10000,
+   "a": 100000,
+   "unit": "times",
+   "fact": "About 100,000 times a day."
+  },
+  {
+   "c": "Your Body",
+   "q": "How many hairs are on the average person's head?",
+   "line": 1000000,
+   "a": 100000,
+   "unit": "hairs",
+   "fact": "About 100,000. Blondes tend to have more, redheads fewer."
+  },
+  {
+   "c": "Your Body",
+   "q": "How many times does the average person blink in a day?",
+   "line": 1000,
+   "a": 15000,
+   "unit": "times",
+   "fact": "About 15,000 to 20,000 times a day."
+  },
+  {
+   "c": "Your Body",
+   "q": "How many muscles are in the human body?",
+   "line": 200,
+   "a": 600,
+   "unit": "muscles",
+   "fact": "More than 600."
+  },
+  {
+   "c": "Your Body",
+   "q": "How many gallons of blood are in a grown-up's body?",
+   "line": 5,
+   "a": 1.5,
+   "unit": "gallons",
+   "fact": "About 1.5 gallons."
+  },
+  {
+   "c": "Your Body",
+   "q": "How long is the small intestine, in feet?",
+   "line": 8,
+   "a": 20,
+   "unit": "feet",
+   "fact": "About 20 feet, all folded up inside your belly."
+  },
+  {
+   "c": "Your Body",
+   "q": "How many taste buds does the average person have?",
+   "line": 500,
+   "a": 10000,
+   "unit": "taste buds",
+   "fact": "Somewhere between 2,000 and 10,000, and they are replaced every couple of weeks."
+  },
+  {
+   "c": "Your Body",
+   "q": "How many years of your life will you spend asleep, if you live to 80?",
+   "line": 10,
+   "a": 26,
+   "unit": "years",
+   "fact": "About a third of your life: around 26 years."
+  },
+  {
+   "c": "Your Body",
+   "q": "How many bones are in one of your hands, wrist included?",
+   "line": 10,
+   "a": 27,
+   "unit": "bones",
+   "fact": "27 bones in each hand and wrist."
+  },
+  {
+   "c": "Space",
+   "q": "How many moons does Mars have?",
+   "line": 5,
+   "a": 2,
+   "unit": "moons",
+   "fact": "Two small ones, Phobos and Deimos."
+  },
+  {
+   "c": "Space",
+   "q": "How many moons does Jupiter have?",
+   "line": 20,
+   "a": 95,
+   "unit": "moons",
+   "fact": "Jupiter has about 95 known moons, and more keep being found."
+  },
+  {
+   "c": "Space",
+   "q": "How far away is the Moon, in miles?",
+   "line": 100000,
+   "a": 239000,
+   "unit": "miles",
+   "fact": "About 239,000 miles. You could fit all the other planets in the gap."
+  },
+  {
+   "c": "Space",
+   "q": "How many Earths could fit inside the Sun?",
+   "line": 1000,
+   "a": 1300000,
+   "unit": "Earths",
+   "fact": "About 1.3 million."
+  },
+  {
+   "c": "Space",
+   "q": "How many minutes does sunlight take to reach Earth?",
+   "line": 60,
+   "a": 8,
+   "unit": "minutes",
+   "fact": "About 8 minutes, so you always see the Sun as it was 8 minutes ago."
+  },
+  {
+   "c": "Space",
+   "q": "How many Earth days is a year on Mercury?",
+   "line": 200,
+   "a": 88,
+   "unit": "days",
+   "fact": "Mercury goes round the Sun in 88 days."
+  },
+  {
+   "c": "Space",
+   "q": "How many hours is a day on Saturn?",
+   "line": 24,
+   "a": 10.7,
+   "unit": "hours",
+   "fact": "Saturn spins once in about 10 hours and 40 minutes."
+  },
+  {
+   "c": "Space",
+   "q": "How many Earth days does one spin of Venus take?",
+   "line": 50,
+   "a": 243,
+   "unit": "days",
+   "fact": "243 days. A day on Venus is longer than its year (225 days)."
+  },
+  {
+   "c": "Space",
+   "q": "How many people have walked on the Moon?",
+   "line": 30,
+   "a": 12,
+   "unit": "people",
+   "fact": "Twelve astronauts, all between 1969 and 1972."
+  },
+  {
+   "c": "Space",
+   "q": "How hot is the surface of the Sun, in degrees Fahrenheit?",
+   "line": 1000,
+   "a": 10000,
+   "unit": "°F",
+   "fact": "About 10,000 degrees Fahrenheit. The middle is millions of degrees."
+  },
+  {
+   "c": "Space",
+   "q": "How old is the Earth, in billions of years?",
+   "line": 10,
+   "a": 4.5,
+   "unit": "billion years",
+   "fact": "About 4.5 billion years."
+  },
+  {
+   "c": "Space",
+   "q": "How many trees are there on Earth?",
+   "line": 400000000000,
+   "a": 3000000000000,
+   "lineText": "400 billion (about the number of stars in our galaxy)",
+   "fact": "About 3 trillion trees."
+  },
+  {
+   "c": "Space",
+   "q": "How fast does the Earth travel round the Sun, in miles per hour?",
+   "line": 10000,
+   "a": 67000,
+   "unit": "mph",
+   "fact": "About 67,000 mph, and you don't feel a thing."
+  },
+  {
+   "c": "Space",
+   "q": "How many planets in our solar system have rings?",
+   "line": 2,
+   "a": 4,
+   "unit": "planets",
+   "fact": "Four: Jupiter, Saturn, Uranus and Neptune. Saturn's are just the easiest to see."
+  },
+  {
+   "c": "Places",
+   "q": "How many U.S. states border Canada?",
+   "line": 6,
+   "a": 13,
+   "unit": "states",
+   "fact": "13 states, Alaska included."
+  },
+  {
+   "c": "Places",
+   "q": "How many countries are there in the world?",
+   "line": 300,
+   "a": 195,
+   "unit": "countries",
+   "fact": "About 195."
+  },
+  {
+   "c": "Places",
+   "q": "How many countries are in Africa?",
+   "line": 30,
+   "a": 54,
+   "unit": "countries",
+   "fact": "54, more than any other continent."
+  },
+  {
+   "c": "Places",
+   "q": "How tall is Mount Everest, in feet?",
+   "line": 20000,
+   "a": 29032,
+   "unit": "feet",
+   "fact": "29,032 feet, about 5 and a half miles up."
+  },
+  {
+   "c": "Places",
+   "q": "How long is the Nile River, in miles?",
+   "line": 2000,
+   "a": 4130,
+   "unit": "miles",
+   "fact": "About 4,130 miles."
+  },
+  {
+   "c": "Places",
+   "q": "How many lakes does Minnesota have?",
+   "line": 5000,
+   "a": 11842,
+   "unit": "lakes",
+   "fact": "Minnesota calls itself the land of 10,000 lakes, but it has more than 11,000."
+  },
+  {
+   "c": "Places",
+   "q": "How many islands make up the Philippines?",
+   "line": 1000,
+   "a": 7641,
+   "unit": "islands",
+   "fact": "7,641 islands."
+  },
+  {
+   "c": "Places",
+   "q": "How many time zones does Russia have?",
+   "line": 5,
+   "a": 11,
+   "unit": "time zones",
+   "fact": "Eleven."
+  },
+  {
+   "c": "Places",
+   "q": "How deep is the deepest part of the ocean, in feet?",
+   "line": 10000,
+   "a": 36000,
+   "unit": "feet",
+   "fact": "The Mariana Trench goes down about 36,000 feet. Everest would fit with a mile to spare."
+  },
+  {
+   "c": "Places",
+   "q": "How deep is the Grand Canyon, in feet?",
+   "line": 2000,
+   "a": 6000,
+   "unit": "feet",
+   "fact": "About 6,000 feet at its deepest: more than a mile."
+  },
+  {
+   "c": "Places",
+   "q": "How tall is the Eiffel Tower, in feet?",
+   "line": 700,
+   "a": 1083,
+   "unit": "feet",
+   "fact": "1,083 feet, and it grows about 6 inches in summer heat."
+  },
+  {
+   "c": "Places",
+   "q": "How many floors does the Empire State Building have?",
+   "line": 80,
+   "a": 102,
+   "unit": "floors",
+   "fact": "102 floors."
+  },
+  {
+   "c": "Places",
+   "q": "How tall is the world's tallest building, in feet?",
+   "line": 1500,
+   "a": 2717,
+   "unit": "feet",
+   "fact": "The Burj Khalifa in Dubai is 2,717 feet tall."
+  },
+  {
+   "c": "Places",
+   "q": "How many Texases would fit inside Alaska?",
+   "line": 5,
+   "a": 2.5,
+   "unit": "Texases",
+   "fact": "Alaska is about two and a half times the size of Texas."
+  },
+  {
+   "c": "Places",
+   "q": "How many Rhode Islands would fit inside Alaska?",
+   "line": 100,
+   "a": 430,
+   "unit": "Rhode Islands",
+   "fact": "More than 400."
+  },
+  {
+   "c": "Places",
+   "q": "How long is the Great Wall of China, counting all its parts, in miles?",
+   "line": 3000,
+   "a": 13171,
+   "unit": "miles",
+   "fact": "About 13,000 miles, counting all its branches."
+  },
+  {
+   "c": "Places",
+   "q": "How many miles is the drive from New York to Los Angeles?",
+   "line": 1500,
+   "a": 2800,
+   "unit": "miles",
+   "fact": "About 2,800 miles."
+  },
+  {
+   "c": "Places",
+   "q": "How many rooms are there in the White House?",
+   "line": 50,
+   "a": 132,
+   "unit": "rooms",
+   "fact": "132 rooms and 35 bathrooms."
+  },
+  {
+   "c": "Places",
+   "q": "How long is the Statue of Liberty's nose, in feet?",
+   "line": 1,
+   "a": 4.5,
+   "unit": "feet",
+   "fact": "About four and a half feet."
+  },
+  {
+   "c": "Places",
+   "q": "How tall are the faces on Mount Rushmore, in feet?",
+   "line": 20,
+   "a": 60,
+   "unit": "feet",
+   "fact": "About 60 feet, chin to forehead."
+  },
+  {
+   "c": "Places",
+   "q": "What percent of the Earth's surface is covered by water?",
+   "line": 50,
+   "a": 71,
+   "unit": "percent",
+   "fact": "About 71 percent."
+  },
+  {
+   "c": "Places",
+   "q": "How many states are in Australia?",
+   "line": 10,
+   "a": 6,
+   "unit": "states",
+   "fact": "Six states, plus two mainland territories."
+  },
+  {
+   "c": "Places",
+   "q": "How many letters are in the Hawaiian alphabet?",
+   "line": 20,
+   "a": 13,
+   "unit": "letters",
+   "fact": "13: five vowels, seven consonants and the ʻokina."
+  },
+  {
+   "c": "Food",
+   "q": "How many peanuts does it take to make a 12-ounce jar of peanut butter?",
+   "line": 100,
+   "a": 540,
+   "unit": "peanuts",
+   "fact": "About 540 peanuts."
+  },
+  {
+   "c": "Food",
+   "q": "How many kernels are on an ear of corn?",
+   "line": 300,
+   "a": 800,
+   "unit": "kernels",
+   "fact": "About 800, always in an even number of rows."
+  },
+  {
+   "c": "Food",
+   "q": "How many seeds are on the outside of a strawberry?",
+   "line": 50,
+   "a": 200,
+   "unit": "seeds",
+   "fact": "About 200."
+  },
+  {
+   "c": "Food",
+   "q": "How many kinds of apple are grown around the world?",
+   "line": 1000,
+   "a": 7500,
+   "unit": "kinds",
+   "fact": "About 7,500 kinds."
+  },
+  {
+   "c": "Food",
+   "q": "How many calories are in a large banana?",
+   "line": 300,
+   "a": 120,
+   "unit": "calories",
+   "fact": "About 120."
+  },
+  {
+   "c": "Food",
+   "q": "How many hot dogs do Americans eat on the Fourth of July?",
+   "line": 10000000,
+   "a": 150000000,
+   "unit": "hot dogs",
+   "fact": "About 150 million."
+  },
+  {
+   "c": "Food",
+   "q": "How many pounds of chocolate does the average Swiss person eat in a year?",
+   "line": 5,
+   "a": 22,
+   "unit": "pounds",
+   "fact": "About 20 to 22 pounds: some of the most in the world."
+  },
+  {
+   "c": "Food",
+   "q": "At what temperature does water boil at sea level, in degrees Fahrenheit?",
+   "line": 300,
+   "a": 212,
+   "unit": "°F",
+   "fact": "212 °F. High up in the mountains it boils at less."
+  },
+  {
+   "c": "Food",
+   "q": "How many slices of pizza do Americans eat every second?",
+   "line": 50,
+   "a": 350,
+   "unit": "slices",
+   "fact": "About 350 slices a second."
+  },
+  {
+   "c": "Food",
+   "q": "How many gallons of water does it take to grow one almond?",
+   "line": 10,
+   "a": 1.1,
+   "unit": "gallons",
+   "fact": "About 1.1 gallons."
+  },
+  {
+   "c": "Food",
+   "q": "How many pounds does the biggest pumpkin ever grown weigh?",
+   "line": 800,
+   "a": 2749,
+   "unit": "pounds",
+   "fact": "The record is about 2,749 pounds, grown in Minnesota."
+  },
+  {
+   "c": "Food",
+   "q": "How many grapes does it take to make one bottle of wine?",
+   "line": 100,
+   "a": 700,
+   "unit": "grapes",
+   "fact": "About 600 to 800 grapes."
+  },
+  {
+   "c": "Food",
+   "q": "How many calories are in a stick of celery?",
+   "line": 30,
+   "a": 6,
+   "unit": "calories",
+   "fact": "About 6."
+  },
+  {
+   "c": "Sports & Games",
+   "q": "How many dimples are on a golf ball?",
+   "line": 100,
+   "a": 336,
+   "unit": "dimples",
+   "fact": "Most golf balls have 300 to 500; 336 is a common number."
+  },
+  {
+   "c": "Sports & Games",
+   "q": "How long is a marathon, in miles?",
+   "line": 20,
+   "a": 26.2,
+   "unit": "miles",
+   "fact": "26.2 miles."
+  },
+  {
+   "c": "Sports & Games",
+   "q": "How many squares are on a chessboard?",
+   "line": 100,
+   "a": 64,
+   "unit": "squares",
+   "fact": "64."
+  },
+  {
+   "c": "Sports & Games",
+   "q": "How many dots are on one ordinary die, all six sides added up?",
+   "line": 30,
+   "a": 21,
+   "unit": "dots",
+   "fact": "21: 1 + 2 + 3 + 4 + 5 + 6."
+  },
+  {
+   "c": "Sports & Games",
+   "q": "How many face cards (jacks, queens and kings) are in a deck?",
+   "line": 20,
+   "a": 12,
+   "unit": "cards",
+   "fact": "12."
+  },
+  {
+   "c": "Sports & Games",
+   "q": "How much does a hockey puck weigh, in ounces?",
+   "line": 12,
+   "a": 6,
+   "unit": "ounces",
+   "fact": "About 6 ounces."
+  },
+  {
+   "c": "Sports & Games",
+   "q": "How high is a basketball hoop, in feet?",
+   "line": 12,
+   "a": 10,
+   "unit": "feet",
+   "fact": "10 feet."
+  },
+  {
+   "c": "Sports & Games",
+   "q": "How many stitches are on a baseball?",
+   "line": 50,
+   "a": 108,
+   "unit": "stitches",
+   "fact": "108 double stitches, all sewn by hand."
+  },
+  {
+   "c": "Sports & Games",
+   "q": "How many tiles come in a game of Scrabble?",
+   "line": 150,
+   "a": 100,
+   "unit": "tiles",
+   "fact": "100 tiles."
+  },
+  {
+   "c": "Sports & Games",
+   "q": "What percent of an Olympic gold medal is actually gold?",
+   "line": 50,
+   "a": 1.2,
+   "unit": "percent",
+   "fact": "About 1 percent: it is mostly silver with a gold coating."
+  },
+  {
+   "c": "Sports & Games",
+   "q": "How long is the Tour de France, in miles?",
+   "line": 1000,
+   "a": 2200,
+   "unit": "miles",
+   "fact": "About 2,200 miles over three weeks."
+  },
+  {
+   "c": "Sports & Games",
+   "q": "What is a perfect score in bowling?",
+   "line": 200,
+   "a": 300,
+   "unit": "points",
+   "fact": "300: twelve strikes in a row."
+  },
+  {
+   "c": "Sports & Games",
+   "q": "How many colored stickers are on a classic Rubik's Cube?",
+   "line": 30,
+   "a": 54,
+   "unit": "stickers",
+   "fact": "54: nine on each of the six sides."
+  },
+  {
+   "c": "Sports & Games",
+   "q": "How many players does a soccer team have on the field at once?",
+   "line": 15,
+   "a": 11,
+   "unit": "players",
+   "fact": "11, goalkeeper included."
+  },
+  {
+   "c": "Sports & Games",
+   "q": "How many pieces does each player start with in checkers?",
+   "line": 20,
+   "a": 12,
+   "unit": "pieces",
+   "fact": "12 each."
+  },
+  {
+   "c": "Sports & Games",
+   "q": "How wide is an American football field, in yards?",
+   "line": 40,
+   "a": 53.3,
+   "unit": "yards",
+   "fact": "53 and a third yards."
+  },
+  {
+   "c": "Sports & Games",
+   "q": "How many feet is it from the pitcher's mound to home plate?",
+   "line": 80,
+   "a": 60.5,
+   "unit": "feet",
+   "fact": "60 feet 6 inches."
+  },
+  {
+   "c": "Everyday Stuff",
+   "q": "How many ridges are on the edge of a U.S. quarter?",
+   "line": 50,
+   "a": 119,
+   "unit": "ridges",
+   "fact": "119 ridges."
+  },
+  {
+   "c": "Everyday Stuff",
+   "q": "How many keys are on a piano?",
+   "line": 100,
+   "a": 88,
+   "unit": "keys",
+   "fact": "88: 52 white and 36 black."
+  },
+  {
+   "c": "Everyday Stuff",
+   "q": "How many miles long a line can one pencil draw?",
+   "line": 5,
+   "a": 35,
+   "unit": "miles",
+   "fact": "About 35 miles."
+  },
+  {
+   "c": "Everyday Stuff",
+   "q": "How many languages are spoken in the world?",
+   "line": 1000,
+   "a": 7000,
+   "unit": "languages",
+   "fact": "About 7,000."
+  },
+  {
+   "c": "Everyday Stuff",
+   "q": "How many years does a U.S. one-dollar bill usually last?",
+   "line": 20,
+   "a": 6.6,
+   "unit": "years",
+   "fact": "About 6 and a half years before it wears out."
+  },
+  {
+   "c": "Everyday Stuff",
+   "q": "How many one-dollar bills does it take to make a pound?",
+   "line": 100,
+   "a": 454,
+   "unit": "bills",
+   "fact": "About 454: each bill weighs about a gram."
+  },
+  {
+   "c": "Everyday Stuff",
+   "q": "How many bricks were used to build the Empire State Building?",
+   "line": 1000000,
+   "a": 10000000,
+   "unit": "bricks",
+   "fact": "About 10 million."
+  },
+  {
+   "c": "Everyday Stuff",
+   "q": "How many characters can one post on X (Twitter) be, for most people?",
+   "line": 200,
+   "a": 280,
+   "unit": "characters",
+   "fact": "280."
+  },
+  {
+   "c": "Everyday Stuff",
+   "q": "How many stripes are on the U.S. flag?",
+   "line": 20,
+   "a": 13,
+   "unit": "stripes",
+   "fact": "13, one for each of the first colonies."
+  },
+  {
+   "c": "Everyday Stuff",
+   "q": "How many crayons does the biggest crayon maker make in a year?",
+   "line": 100000000,
+   "a": 3000000000,
+   "unit": "crayons",
+   "fact": "About 3 billion crayons a year."
+  },
+  {
+   "c": "Everyday Stuff",
+   "q": "How many words are in the average novel?",
+   "line": 30000,
+   "a": 90000,
+   "unit": "words",
+   "fact": "About 80,000 to 100,000."
+  },
+  {
+   "c": "Everyday Stuff",
+   "q": "How many hours does the average American spend watching TV in a day?",
+   "line": 8,
+   "a": 3,
+   "unit": "hours",
+   "fact": "About 3 hours a day."
+  },
+  {
+   "c": "Everyday Stuff",
+   "q": "How many sides does a stop sign have?",
+   "line": 6,
+   "a": 8,
+   "unit": "sides",
+   "fact": "Eight."
+  },
+  {
+   "c": "Movies & TV",
+   "q": "How many Dalmatian puppies are in 101 Dalmatians?",
+   "line": 50,
+   "a": 99,
+   "unit": "puppies",
+   "fact": "99 puppies: with Pongo and Perdita that makes 101."
+  },
+  {
+   "c": "Movies & TV",
+   "q": "How many Harry Potter books are there?",
+   "line": 10,
+   "a": 7,
+   "unit": "books",
+   "fact": "Seven."
+  },
+  {
+   "c": "Movies & TV",
+   "q": "How many minutes long is the original Wizard of Oz movie?",
+   "line": 150,
+   "a": 102,
+   "unit": "minutes",
+   "fact": "About 102 minutes."
+  },
+  {
+   "c": "Movies & TV",
+   "q": "How many episodes of The Simpsons have been made?",
+   "line": 300,
+   "a": 780,
+   "unit": "episodes",
+   "fact": "Well over 750 episodes, the longest-running American scripted TV show."
+  },
+  {
+   "c": "Movies & TV",
+   "q": "How many number-one hits did the Beatles have in America?",
+   "line": 10,
+   "a": 20,
+   "unit": "number-one hits",
+   "fact": "20, more than anyone else."
+  },
+  {
+   "c": "Movies & TV",
+   "q": "How many movies are in the main Star Wars saga (the Skywalker story)?",
+   "line": 5,
+   "a": 9,
+   "unit": "movies",
+   "fact": "Nine, from A New Hope to The Rise of Skywalker."
+  },
+  {
+   "c": "Movies & TV",
+   "q": "How many balloons lift Carl's house in the movie Up, according to the animators?",
+   "line": 1000,
+   "a": 10297,
+   "unit": "balloons",
+   "fact": "The animators say 10,297 balloons lifted it off."
+  },
+  {
+   "c": "Movies & TV",
+   "q": "How many dwarfs did Snow White live with?",
+   "line": 10,
+   "a": 7,
+   "unit": "dwarfs",
+   "fact": "Seven."
+  },
+  {
+   "c": "Nature",
+   "q": "How hot can a bolt of lightning get, in degrees Fahrenheit?",
+   "line": 10000,
+   "a": 50000,
+   "unit": "°F",
+   "fact": "About 50,000 °F: five times hotter than the surface of the Sun."
+  },
+  {
+   "c": "Nature",
+   "q": "How many times does lightning strike the Earth every second?",
+   "line": 10,
+   "a": 44,
+   "unit": "times",
+   "fact": "About 40 to 50 times a second."
+  },
+  {
+   "c": "Nature",
+   "q": "How many sides does a snowflake have?",
+   "line": 8,
+   "a": 6,
+   "unit": "sides",
+   "fact": "Six, always."
+  },
+  {
+   "c": "Nature",
+   "q": "How fast does a raindrop fall, in miles per hour?",
+   "line": 60,
+   "a": 20,
+   "unit": "mph",
+   "fact": "A big raindrop falls about 20 mph."
+  },
+  {
+   "c": "Nature",
+   "q": "How tall is the tallest tree in the world, in feet?",
+   "line": 250,
+   "a": 380,
+   "unit": "feet",
+   "fact": "A redwood in California named Hyperion is about 380 feet tall."
+  },
+  {
+   "c": "Nature",
+   "q": "How old is the oldest known living tree, in years?",
+   "line": 2000,
+   "a": 4800,
+   "unit": "years",
+   "fact": "A bristlecone pine in California is about 4,800 years old."
+  },
+  {
+   "c": "Nature",
+   "q": "What is the hottest temperature ever recorded on Earth, in degrees Fahrenheit?",
+   "line": 150,
+   "a": 134,
+   "unit": "°F",
+   "fact": "134 °F, in Death Valley, California, in 1913."
+  },
+  {
+   "c": "Nature",
+   "q": "How fast does sound travel, in miles per hour?",
+   "line": 500,
+   "a": 767,
+   "unit": "mph",
+   "fact": "About 767 mph."
+  },
+  {
+   "c": "Nature",
+   "q": "How many gallons of water does a big oak tree drink in a day?",
+   "line": 10,
+   "a": 100,
+   "unit": "gallons",
+   "fact": "A big oak can pull up about 100 gallons a day."
+  },
+  {
+   "c": "Nature",
+   "q": "How many inches does bamboo grow in a single day, at its fastest?",
+   "line": 5,
+   "a": 35,
+   "unit": "inches",
+   "fact": "Some bamboo grows about 35 inches in a day."
+  }
+ ]
+}

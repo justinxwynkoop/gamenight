@@ -8367,8 +8367,517 @@
     create: (room) => new CardGolfGame(room)
   };
 
+  // games/overunder/game.js
+  var GAME11 = "overunder";
+  var NAME7 = "Over Under";
+  var MIN_PLAYERS4 = 2;
+  var MAX_PLAYERS6 = 12;
+  var ALL_SETS3 = "all";
+  var DEFAULT_SET3 = "family-mix";
+  var LENGTHS = [6, 10, 15];
+  var SURE_THINGS = 2;
+  var POINTS = { right: 10, sureRight: 20, sureWrong: -10, bullseye: 30, exact: 50 };
+  var T5 = {
+    intro: 3500,
+    // "Question 3 of 10" before the clock starts
+    vote: 2e4,
+    // the clock for MORE or LESS
+    guess: 3e4,
+    // the clock for the Bullseye guess
+    reveal: 9e3,
+    // the answer, before the next question by itself
+    bullReveal: 11e3
+  };
+  var MAX_SEEN4 = 3e3;
+  var keyOf3 = (q) => String(q.q).trim().toLowerCase().slice(0, 120);
+  var num = (v) => typeof v === "number" ? v : Number(String(v ?? "").replace(/[, ]/g, ""));
+  function validateSet5(set) {
+    if (!set || typeof set !== "object") fail("A question set must be an object");
+    if (!String(set.title ?? "").trim()) fail("Give the question set a title");
+    if (!Array.isArray(set.questions) || !set.questions.length) fail("Add at least one question");
+    set.questions.forEach((q, i) => {
+      const n = `Question ${i + 1}`;
+      if (!q || !String(q.q ?? "").trim()) fail(`${n}: write the question`);
+      if (!Number.isFinite(num(q.a))) fail(`${n}: the answer must be a number`);
+      if (!Number.isFinite(num(q.line))) fail(`${n}: the line must be a number`);
+      if (num(q.a) === num(q.line)) fail(`${n}: the line cannot be the answer itself`);
+    });
+    return true;
+  }
+  function say(n) {
+    const v = Number(n);
+    if (!Number.isFinite(v)) return String(n);
+    const abs = Math.abs(v);
+    const words2 = [[1e12, "trillion"], [1e9, "billion"], [1e6, "million"]];
+    for (const [size, word] of words2) {
+      if (abs >= size) {
+        const x = v / size;
+        return `${Number.isInteger(x) ? x : Number(x.toFixed(x < 10 ? 1 : 0))} ${word}`;
+      }
+    }
+    return Number.isInteger(v) ? v.toLocaleString("en-US") : String(Number(v.toFixed(2)));
+  }
+  var _OverUnderGame_instances, reset_fn8, changed_fn11, now_fn5, player_fn7, name_fn5, shuffle_fn5, setTimer_fn5, q_get, isBull_get, sets_fn3, pool_fn, pick_fn, begin_fn3, next_fn2, open_fn, score_fn2, finish_fn2, voter_fn, timerView_fn4, questionView_fn, line_fn8, pub_fn2;
+  var OverUnderGame = class {
+    constructor(room) {
+      __privateAdd(this, _OverUnderGame_instances);
+      this.room = room;
+      this.settings = { length: 10, bullseye: true, setId: DEFAULT_SET3 };
+      __privateMethod(this, _OverUnderGame_instances, reset_fn8).call(this);
+    }
+    // ---------- the room's side of the contract ----------
+    inProgress() {
+      return this.phase !== "lobby";
+    }
+    usesContent(id) {
+      return this.settings.setId === id || this.settings.setId === ALL_SETS3;
+    }
+    contentChanged(id) {
+      if (this.phase === "lobby" && this.settings.setId === id && !this.room.loadContent(GAME11, id)) this.settings.setId = ALL_SETS3;
+    }
+    removeBlocked() {
+      return null;
+    }
+    playerRemoved(id) {
+      this.seats = this.seats.filter((x) => x !== id);
+      delete this.votes[id];
+    }
+    tick() {
+      const t = this.timer;
+      if (t && __privateMethod(this, _OverUnderGame_instances, now_fn5).call(this) >= t.at) {
+        this.timer = null;
+        if (this.phase === "intro") __privateMethod(this, _OverUnderGame_instances, open_fn).call(this);
+        else if (this.phase === "vote") __privateMethod(this, _OverUnderGame_instances, score_fn2).call(this);
+        else if (this.phase === "reveal") __privateMethod(this, _OverUnderGame_instances, next_fn2).call(this);
+        return;
+      }
+      if (this.phase === "vote") {
+        const here = this.seats.filter((id) => this.room.connected.has(id));
+        if (here.length && here.every((id) => id in this.votes)) {
+          this.timer = null;
+          __privateMethod(this, _OverUnderGame_instances, score_fn2).call(this);
+        }
+      }
+    }
+    // ---------- starting, ending, playing again ----------
+    start() {
+      if (this.phase !== "lobby") fail("The game is already under way");
+      const players = this.room.players;
+      if (players.length < MIN_PLAYERS4) fail(`${NAME7} needs at least ${MIN_PLAYERS4} players`);
+      this.seats = players.slice(0, MAX_PLAYERS6).map((p) => p.id);
+      this.games = 0;
+      this.wins = {};
+      __privateMethod(this, _OverUnderGame_instances, begin_fn3).call(this);
+    }
+    endGame() {
+      const keepSettings = { ...this.settings };
+      __privateMethod(this, _OverUnderGame_instances, reset_fn8).call(this);
+      this.settings = keepSettings;
+      this.room.resetScores?.();
+      __privateMethod(this, _OverUnderGame_instances, changed_fn11).call(this);
+    }
+    playAgain() {
+      if (this.phase !== "over") fail("The game is not over yet");
+      for (const p of this.room.players) if (!this.seats.includes(p.id) && this.seats.length < MAX_PLAYERS6) this.seats.push(p.id);
+      __privateMethod(this, _OverUnderGame_instances, begin_fn3).call(this);
+    }
+    vote(pid, pick, sure) {
+      __privateMethod(this, _OverUnderGame_instances, voter_fn).call(this, pid);
+      if (__privateGet(this, _OverUnderGame_instances, isBull_get)) fail("This one needs a number: type your guess");
+      if (pick !== "more" && pick !== "less") fail("Pick More or Less");
+      const useSure = !!sure;
+      if (useSure) {
+        if ((this.sure[pid] ?? 0) < 1) fail("You have no Sure Things left");
+        this.sure[pid] -= 1;
+      }
+      this.votes[pid] = { pick, sure: useSure };
+      __privateMethod(this, _OverUnderGame_instances, changed_fn11).call(this);
+    }
+    guess(pid, value) {
+      __privateMethod(this, _OverUnderGame_instances, voter_fn).call(this, pid);
+      if (!__privateGet(this, _OverUnderGame_instances, isBull_get)) fail("Pick More or Less");
+      const v = num(value);
+      if (!Number.isFinite(v) || v < 0 || v > 1e13) fail("Type a number");
+      this.votes[pid] = { guess: Math.round(v * 100) / 100 };
+      __privateMethod(this, _OverUnderGame_instances, changed_fn11).call(this);
+    }
+    /** Moves on from an answer before its clock runs out (anyone may: everyone has seen it). */
+    skip() {
+      if (this.phase === "reveal" || this.phase === "intro") {
+        this.timer = null;
+        if (this.phase === "intro") __privateMethod(this, _OverUnderGame_instances, open_fn).call(this);
+        else __privateMethod(this, _OverUnderGame_instances, next_fn2).call(this);
+        return;
+      }
+      fail("Nothing to move on from right now");
+    }
+    /** Closes the voting before the clock runs out (a host, or when someone is clearly not coming back). */
+    closeVoting() {
+      if (this.phase !== "vote") fail("Nobody is answering right now");
+      this.timer = null;
+      __privateMethod(this, _OverUnderGame_instances, score_fn2).call(this);
+    }
+    setRules({ length, bullseye, setId } = {}) {
+      if (this.phase !== "lobby") fail("Change the rules before the game starts");
+      if (length !== void 0) {
+        const n = int(length);
+        if (!LENGTHS.includes(n)) fail(`A game is ${LENGTHS.join(", ")} questions`);
+        this.settings.length = n;
+      }
+      if (bullseye !== void 0) this.settings.bullseye = !!bullseye;
+      if (setId !== void 0) {
+        if (setId !== ALL_SETS3 && !this.room.loadContent(GAME11, setId)) fail("No such question set");
+        this.settings.setId = setId;
+      }
+      __privateMethod(this, _OverUnderGame_instances, changed_fn11).call(this);
+    }
+    // ---------- who may do what ----------
+    act(action, args = {}) {
+      switch (action) {
+        case "start":
+          return this.start();
+        case "endGame":
+          return this.endGame();
+        case "playAgain":
+          return this.playAgain();
+        case "next":
+          return this.skip();
+        case "closeVoting":
+          return this.closeVoting();
+        case "setRules":
+          return this.setRules(args);
+        default:
+          throw new GameError(`Unknown action ${action}`);
+      }
+    }
+    onPlayer(player, msg) {
+      const pid = player.id;
+      switch (msg.t) {
+        case "start":
+          this.start();
+          return void 0;
+        case "end-game":
+          this.endGame();
+          return void 0;
+        case "play-again":
+          this.playAgain();
+          return void 0;
+        case "next":
+          this.skip();
+          return void 0;
+        case "rules":
+          this.setRules({ length: msg.length, bullseye: msg.bullseye, setId: msg.setId });
+          return void 0;
+        case "vote":
+          this.vote(pid, msg.pick, msg.sure);
+          return { t: "ack", what: "vote" };
+        case "guess":
+          this.guess(pid, msg.value);
+          return { t: "ack", what: "guess" };
+        default:
+          return void 0;
+      }
+    }
+    publicView() {
+      const lobby = this.phase === "lobby";
+      const ids = lobby ? this.room.players.map((p) => p.id) : this.seats;
+      const sets = this.room.listContent(GAME11).map((s) => ({ id: s.id, title: s.title })).slice(0, 40);
+      return {
+        game: GAME11,
+        scoreFormat: "points",
+        lobbyTitle: NAME7,
+        phase: this.phase,
+        status: this.phase,
+        minPlayers: MIN_PLAYERS4,
+        maxPlayers: MAX_PLAYERS6,
+        hosted: this.room.hosts > 0,
+        settings: { ...this.settings },
+        lengths: LENGTHS,
+        sets,
+        setTitle: this.settings.setId === ALL_SETS3 ? "All question sets" : sets.find((s) => s.id === this.settings.setId)?.title ?? "",
+        players: ids.map((id) => __privateMethod(this, _OverUnderGame_instances, pub_fn2).call(this, id)).filter(Boolean),
+        question: lobby || this.phase === "over" ? null : __privateMethod(this, _OverUnderGame_instances, questionView_fn).call(this),
+        locked: this.phase === "vote" ? Object.keys(this.votes) : [],
+        result: this.phase === "reveal" ? this.result : null,
+        timer: __privateMethod(this, _OverUnderGame_instances, timerView_fn4).call(this),
+        winners: this.phase === "over" ? this.winners : [],
+        games: this.games,
+        lineText: __privateMethod(this, _OverUnderGame_instances, line_fn8).call(this)
+      };
+    }
+    playerView(player) {
+      const v = this.publicView();
+      const id = player.id;
+      const playing = this.phase === "lobby" || this.seats.includes(id);
+      v.me = { id, playing, vote: this.votes[id] ?? null, sure: this.sure[id] ?? SURE_THINGS, canAnswer: this.phase === "vote" && playing && !(id in this.votes) };
+      return v;
+    }
+    hostView() {
+      const v = this.publicView();
+      const q = __privateGet(this, _OverUnderGame_instances, q_get);
+      if (q && v.question) {
+        v.question.hostAnswer = `${say(q.a)}${q.unit ? ` ${q.unit}` : ""}`;
+        v.question.hostFact = q.fact;
+      }
+      return v;
+    }
+    // ---------- saving ----------
+    toJSON() {
+      return { phase: this.phase, settings: this.settings, seats: this.seats, questions: this.questions, index: this.index, votes: this.votes, sure: this.sure, streak: this.streak, result: this.result, winners: this.winners, games: this.games, wins: this.wins };
+    }
+    restore(d) {
+      __privateMethod(this, _OverUnderGame_instances, reset_fn8).call(this);
+      const obj = (x) => x && typeof x === "object" && !Array.isArray(x) ? { ...x } : {};
+      this.settings = { length: 10, bullseye: true, setId: DEFAULT_SET3, ...obj(d.settings) };
+      if (!LENGTHS.includes(this.settings.length)) this.settings.length = 10;
+      this.phase = ["lobby", "intro", "vote", "reveal", "over"].includes(d.phase) ? d.phase : "lobby";
+      this.seats = Array.isArray(d.seats) ? d.seats.map(String) : [];
+      this.questions = Array.isArray(d.questions) ? d.questions.filter((q) => q && typeof q.q === "string" && Number.isFinite(q.a) && Number.isFinite(q.line)) : [];
+      this.index = Number.isInteger(d.index) ? d.index : -1;
+      this.votes = obj(d.votes);
+      this.sure = obj(d.sure);
+      this.streak = obj(d.streak);
+      this.result = d.result ?? null;
+      this.winners = Array.isArray(d.winners) ? d.winners.map(String) : [];
+      this.games = int(d.games) || 0;
+      this.wins = obj(d.wins);
+      if (this.phase !== "lobby" && this.phase !== "over" && !__privateGet(this, _OverUnderGame_instances, q_get)) this.phase = "lobby";
+      if (this.phase === "intro") __privateMethod(this, _OverUnderGame_instances, setTimer_fn5).call(this, T5.intro, "intro");
+      if (this.phase === "vote") __privateMethod(this, _OverUnderGame_instances, setTimer_fn5).call(this, __privateGet(this, _OverUnderGame_instances, isBull_get) ? T5.guess : T5.vote, __privateGet(this, _OverUnderGame_instances, isBull_get) ? "guess" : "vote");
+      if (this.phase === "reveal") {
+        if (!this.result) this.phase = "vote";
+        __privateMethod(this, _OverUnderGame_instances, setTimer_fn5).call(this, this.phase === "vote" ? T5.vote : T5.reveal, this.phase);
+      }
+    }
+  };
+  _OverUnderGame_instances = new WeakSet();
+  reset_fn8 = function() {
+    this.phase = "lobby";
+    this.seats = [];
+    this.questions = [];
+    this.index = -1;
+    this.votes = {};
+    this.sure = {};
+    this.streak = {};
+    this.result = null;
+    this.timer = null;
+    this.winners = [];
+    this.games = 0;
+    this.wins = {};
+  };
+  changed_fn11 = function() {
+    this.room.changed();
+  };
+  now_fn5 = function() {
+    return this.room.now();
+  };
+  player_fn7 = function(id) {
+    return this.room.players.find((p) => p.id === id) ?? null;
+  };
+  name_fn5 = function(id) {
+    return __privateMethod(this, _OverUnderGame_instances, player_fn7).call(this, id)?.name ?? "Someone";
+  };
+  shuffle_fn5 = function(a) {
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(this.room.rng() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  setTimer_fn5 = function(ms, kind) {
+    this.timer = { at: __privateMethod(this, _OverUnderGame_instances, now_fn5).call(this) + ms, totalMs: ms, kind };
+  };
+  q_get = function() {
+    return this.questions[this.index] ?? null;
+  };
+  isBull_get = function() {
+    return !!__privateGet(this, _OverUnderGame_instances, q_get)?.bull;
+  };
+  // ---------- questions ----------
+  sets_fn3 = function() {
+    const all = () => this.room.listContent(GAME11).map((s) => this.room.loadContent(GAME11, s.id)).filter(Boolean);
+    if (this.settings.setId === ALL_SETS3) return all();
+    const one = this.room.loadContent(GAME11, this.settings.setId);
+    return one ? [one] : all();
+  };
+  pool_fn = function() {
+    const seen = /* @__PURE__ */ new Set();
+    const pool = [];
+    for (const set of __privateMethod(this, _OverUnderGame_instances, sets_fn3).call(this)) {
+      for (const q of set.questions ?? []) {
+        const k = keyOf3(q);
+        if (seen.has(k) || !Number.isFinite(num(q.a)) || !Number.isFinite(num(q.line)) || num(q.a) === num(q.line)) continue;
+        seen.add(k);
+        pool.push({ q: String(q.q).trim(), a: num(q.a), line: num(q.line), unit: String(q.unit ?? "").trim(), c: String(q.c ?? "").trim(), fact: String(q.fact ?? "").trim(), lineText: String(q.lineText ?? "").trim() });
+      }
+    }
+    return pool;
+  };
+  /** Picks this game's questions, new to this TV where it can; the Bullseye is one whose answer is a sensible number to type. */
+  pick_fn = function(count, bullseye) {
+    const pool = __privateMethod(this, _OverUnderGame_instances, pool_fn).call(this);
+    if (!pool.length) fail("That question set has no questions");
+    const memory = this.room.memory.load(GAME11) ?? {};
+    let seen = new Set(memory.seen ?? []);
+    let fresh = pool.filter((q) => !seen.has(keyOf3(q)));
+    if (fresh.length < count + (bullseye ? 1 : 0)) {
+      for (const q of pool) seen.delete(keyOf3(q));
+      fresh = pool;
+    }
+    __privateMethod(this, _OverUnderGame_instances, shuffle_fn5).call(this, fresh);
+    const typeable = (q) => Number.isInteger(q.a) && q.a >= 10 && q.a <= 1e5;
+    let bull = null;
+    if (bullseye) {
+      const at = fresh.findIndex(typeable);
+      if (at >= 0) [bull] = fresh.splice(at, 1);
+    }
+    const picked = fresh.slice(0, count).map((q) => ({ ...q }));
+    if (bull) picked.push({ ...bull, bull: true });
+    const list = [...seen, ...picked.map(keyOf3)].slice(-MAX_SEEN4);
+    this.room.memory.save(GAME11, { ...memory, seen: list });
+    return picked;
+  };
+  begin_fn3 = function() {
+    this.questions = __privateMethod(this, _OverUnderGame_instances, pick_fn).call(this, this.settings.length, this.settings.bullseye);
+    this.room.resetScores?.();
+    this.sure = Object.fromEntries(this.seats.map((id) => [id, SURE_THINGS]));
+    this.streak = {};
+    this.winners = [];
+    this.index = -1;
+    __privateMethod(this, _OverUnderGame_instances, next_fn2).call(this);
+  };
+  // ---------- one question ----------
+  next_fn2 = function() {
+    this.votes = {};
+    this.result = null;
+    if (this.index + 1 >= this.questions.length) {
+      __privateMethod(this, _OverUnderGame_instances, finish_fn2).call(this);
+      return;
+    }
+    this.index += 1;
+    this.phase = "intro";
+    __privateMethod(this, _OverUnderGame_instances, setTimer_fn5).call(this, T5.intro, "intro");
+    __privateMethod(this, _OverUnderGame_instances, changed_fn11).call(this);
+  };
+  open_fn = function() {
+    this.phase = "vote";
+    __privateMethod(this, _OverUnderGame_instances, setTimer_fn5).call(this, __privateGet(this, _OverUnderGame_instances, isBull_get) ? T5.guess : T5.vote, __privateGet(this, _OverUnderGame_instances, isBull_get) ? "guess" : "vote");
+    __privateMethod(this, _OverUnderGame_instances, changed_fn11).call(this);
+  };
+  score_fn2 = function() {
+    const q = __privateGet(this, _OverUnderGame_instances, q_get);
+    const right = q.a > q.line ? "more" : "less";
+    const rows = [];
+    if (q.bull) {
+      const guesses = this.seats.filter((id) => Number.isFinite(this.votes[id]?.guess)).map((id) => ({ id, guess: this.votes[id].guess, off: Math.abs(this.votes[id].guess - q.a) }));
+      const best = guesses.length ? Math.min(...guesses.map((g) => g.off)) : null;
+      for (const id of this.seats) {
+        const g = guesses.find((x) => x.id === id);
+        const won = !!g && g.off === best;
+        const points = won ? g.off === 0 ? POINTS.exact : POINTS.bullseye : 0;
+        rows.push({ id, guess: g ? g.guess : null, off: g ? g.off : null, right: won, points, exact: won && g.off === 0 });
+      }
+    } else {
+      for (const id of this.seats) {
+        const v = this.votes[id];
+        if (!v) {
+          rows.push({ id, pick: null, sure: false, right: false, points: 0 });
+          this.streak[id] = 0;
+          continue;
+        }
+        const ok = v.pick === right;
+        const points = v.sure ? ok ? POINTS.sureRight : POINTS.sureWrong : ok ? POINTS.right : 0;
+        this.streak[id] = ok ? (this.streak[id] ?? 0) + 1 : 0;
+        rows.push({ id, pick: v.pick, sure: !!v.sure, right: ok, points, streak: this.streak[id] });
+      }
+    }
+    for (const r of rows) {
+      const u = this.room.unit?.(r.id) ?? __privateMethod(this, _OverUnderGame_instances, player_fn7).call(this, r.id);
+      if (u) u.score = (u.score ?? 0) + r.points;
+    }
+    this.result = { n: this.index, right: q.bull ? null : right, rows };
+    this.phase = "reveal";
+    __privateMethod(this, _OverUnderGame_instances, setTimer_fn5).call(this, q.bull ? T5.bullReveal : T5.reveal, "reveal");
+    __privateMethod(this, _OverUnderGame_instances, changed_fn11).call(this);
+  };
+  finish_fn2 = function() {
+    const scores = this.seats.map((id) => ({ id, score: __privateMethod(this, _OverUnderGame_instances, player_fn7).call(this, id)?.score ?? 0 }));
+    const top = scores.length ? Math.max(...scores.map((s) => s.score)) : 0;
+    this.winners = scores.filter((s) => s.score === top).map((s) => s.id);
+    for (const id of this.winners) this.wins[id] = (this.wins[id] ?? 0) + 1;
+    this.games += 1;
+    this.phase = "over";
+    this.timer = null;
+    __privateMethod(this, _OverUnderGame_instances, changed_fn11).call(this);
+  };
+  // ---------- moves ----------
+  voter_fn = function(pid) {
+    if (this.phase !== "vote") fail("There is nothing to answer right now");
+    if (!this.seats.includes(pid)) fail("You are not playing this game");
+    if (pid in this.votes) fail("You already locked in your answer");
+  };
+  // ---------- views ----------
+  timerView_fn4 = function() {
+    const t = this.timer;
+    if (!t) return null;
+    return { kind: t.kind, totalMs: t.totalMs, leftMs: Math.max(0, Math.round(t.at - __privateMethod(this, _OverUnderGame_instances, now_fn5).call(this))), timedOut: false };
+  };
+  questionView_fn = function() {
+    const q = __privateGet(this, _OverUnderGame_instances, q_get);
+    if (!q) return null;
+    const shown = this.phase === "reveal";
+    return {
+      n: this.index + 1,
+      of: this.questions.length,
+      regular: this.questions.filter((x) => !x.bull).length,
+      bull: !!q.bull,
+      c: q.c,
+      q: q.q,
+      unit: q.unit,
+      line: q.bull ? null : q.line,
+      lineText: q.bull ? null : q.lineText || `${say(q.line)}${q.unit ? ` ${q.unit}` : ""}`,
+      // The answer only once it is revealed: phones see this view too.
+      a: shown ? q.a : null,
+      aText: shown ? `${say(q.a)}${q.unit ? ` ${q.unit}` : ""}` : null,
+      fact: shown ? q.fact : null
+    };
+  };
+  line_fn8 = function() {
+    switch (this.phase) {
+      case "lobby": {
+        const n = this.room.players.length;
+        return n < MIN_PLAYERS4 ? { text: "Waiting for players", next: `${NAME7} is for ${MIN_PLAYERS4} to ${MAX_PLAYERS6} players` } : { text: "Ready to play", next: "Anyone presses Start on their phone" };
+      }
+      case "intro":
+        return { text: __privateGet(this, _OverUnderGame_instances, isBull_get) ? "The Bullseye" : `Question ${this.index + 1} of ${this.questions.length}`, next: "Get ready" };
+      case "vote":
+        return { text: __privateGet(this, _OverUnderGame_instances, isBull_get) ? "Type your best guess" : "More or less?", next: `${Object.keys(this.votes).length} of ${this.seats.length} locked in` };
+      case "reveal":
+        return { text: `The answer: ${__privateMethod(this, _OverUnderGame_instances, questionView_fn).call(this)?.aText ?? ""}`, next: this.index + 1 >= this.questions.length ? "Then the final scores" : "Next question coming up" };
+      default:
+        return { text: this.winners.length > 1 ? "A tie at the top!" : `${__privateMethod(this, _OverUnderGame_instances, name_fn5).call(this, this.winners[0])} wins!`, next: "Play again on a phone" };
+    }
+  };
+  pub_fn2 = function(id) {
+    const p = __privateMethod(this, _OverUnderGame_instances, player_fn7).call(this, id);
+    if (!p) return null;
+    return { id, name: p.name, color: p.color, connected: this.room.connected.has(id), score: p.score ?? 0, sure: this.sure[id] ?? SURE_THINGS, streak: this.streak[id] ?? 0, wins: this.wins[id] ?? 0 };
+  };
+
+  // games/overunder/index.js
+  var overunder_default = {
+    id: "overunder",
+    name: NAME7,
+    description: "More or less? Each question has a number for an answer and a line: everyone picks More or Less on their phone, then the TV counts up to the truth. 2 to 12 players, no host needed.",
+    // Always played by individuals, each on their own phone.
+    needs: { individuals: true },
+    maxPlayers: MAX_PLAYERS6,
+    validateContent: validateSet5,
+    create: (room) => new OverUnderGame(room)
+  };
+
   // games/index.js
-  var GAMES = Object.fromEntries([jeopardy_default, feud_default, singo_default, spynight_default, piechase_default, guysvsgals_default, connectfour_default, reversi_default, lastcard_default, cardgolf_default].map((g) => [g.id, g]));
+  var GAMES = Object.fromEntries([jeopardy_default, feud_default, singo_default, spynight_default, piechase_default, guysvsgals_default, connectfour_default, reversi_default, lastcard_default, cardgolf_default, overunder_default].map((g) => [g.id, g]));
 
   // room.js
   var VERSION = 2;

@@ -11,5 +11,6 @@ import connectfour from './connectfour/index.js';
 import reversi from './reversi/index.js';
 import lastcard from './lastcard/index.js';
 import cardgolf from './cardgolf/index.js';
+import overunder from './overunder/index.js';
 
-export const GAMES = Object.fromEntries([jeopardy, feud, singo, spynight, piechase, guysvsgals, connectfour, reversi, lastcard, cardgolf].map((g) => [g.id, g]));
+export const GAMES = Object.fromEntries([jeopardy, feud, singo, spynight, piechase, guysvsgals, connectfour, reversi, lastcard, cardgolf, overunder].map((g) => [g.id, g]));

@@ -92,7 +92,7 @@ jobs:
           BUNDLE=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")
           xcrun simctl install "$UDID" "$APP"
           mkdir -p shots
-          for g in jeopardy feud singo spynight piechase guysvsgals connectfour reversi lastcard cardgolf; do
+          for g in jeopardy feud singo spynight piechase guysvsgals connectfour reversi lastcard cardgolf overunder; do
             xcrun simctl terminate "$UDID" "$BUNDLE" 2>/dev/null || true
             SIMCTL_CHILD_GN_HOME_FOCUS=$g xcrun simctl launch "$UDID" "$BUNDLE"
             sleep 10
@@ -157,6 +157,10 @@ jobs:
           shot lc-win lc-win
           shot cg-play cg-play
           shot cg-win cg-win
+          shot ou-vote ou-vote
+          shot ou-reveal ou-reveal
+          shot ou-bull ou-bull
+          shot ou-over ou-over
       - uses: actions/upload-artifact@v4
         with:
           name: home-screenshots
