@@ -1,0 +1,12 @@
+Every file here is CC0 (public domain dedication), free for any use, and none is a recording of a TV show or a board game.
+They were cut, levelled and looped by tv-app/Tools/make_show_sounds.py (run it again to remake them) from:
+  - Alvana Audio, https://github.com/seyedpouramir/alvana-audio (HoliznaCC0's music; Kenney's Casino Audio and Music Jingles)
+  - Free SFX Library, https://github.com/Robj1925/free-sfx-library (SFX Kit by Wyzowl, Soundkit by Soundza, PlinkFX,
+    sound-cc0 by Code for FUKUI, Ben Burnes' Slide Whistle pack, Kenney's two Voiceover packs)
+
+No-Brainer's own music: lobby loops while players join, think loops under the questions.
+
+lobby.mp3: "Npc Theme" by HoliznaCC0 (chiptune), trimmed on its bars to loop
+think.mp3: "Complications" by HoliznaCC0 (chiptune), trimmed on its bars to loop
+
+The Apple TV app has the same files as nobrainer__<name>.m4a in GameNight/Sounds/.

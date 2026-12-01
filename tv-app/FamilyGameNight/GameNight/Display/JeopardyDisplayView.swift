@@ -18,6 +18,8 @@ struct JeopardyDisplayView: View {
     /// The menu's music switch, kept on this Apple TV (SoundDirector remembers it).
     @State private var musicOn = SoundDirector.storedMusicPreference
     @State private var sound = SoundDirector()
+    /// The big moments the rules call out (ShowStage.swift).
+    @StateObject private var show = ShowStage()
     /// The game screens have no buttons, so the screen itself must hold the remote's focus: only then does Menu come
     /// here (and back to the game picker) instead of going to the Apple TV's own home screen.
     @FocusState private var boardFocused: Bool
@@ -28,6 +30,7 @@ struct JeopardyDisplayView: View {
             content
                 .animation(.easeInOut(duration: 0.25), value: client.state)
             ClipOverlay()
+            ShowCalloutOverlay(stage: show)
 
             if client.state != nil, let note = client.bannerNote {
                 VStack {
@@ -108,6 +111,7 @@ struct JeopardyDisplayView: View {
             guard let next else { return }
             if sound.act == nil { sound.act = { [client] action, args in client.act(action, args) } }
             sound.stateChanged(from: previous, to: next, receivedAt: client.stateReceivedAt)
+            show.update(from: previous, to: next, sound: sound)
         }
         // Fetches the family's own sound files from the server (and again if the server changes).
         .task(id: client.address) {
@@ -124,6 +128,7 @@ struct JeopardyDisplayView: View {
         .onDisappear {
             UIApplication.shared.isIdleTimerDisabled = false
             sound.deactivate()
+            show.clear()
         }
     }
 

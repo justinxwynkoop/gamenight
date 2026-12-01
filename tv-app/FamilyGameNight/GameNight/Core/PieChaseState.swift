@@ -170,6 +170,8 @@ extension SoundPlanner {
     /// (open, or final for the winning question), right or wrong (correct, wrong), a wedge is won (dd), the winning
     /// answer (fanfare), game over (applause). Follows the web TV (public/games/piechase/tv.js, onChange).
     static func pieChasePlan(from before: PieChaseState, to after: PieChaseState, into plan: inout SoundPlan) {
+        // Its own lo-fi loops under a question while it is read and answered.
+        plan.playMusic = after.phase == .question
         if after.phase == .lobby, before.phase == .lobby, after.units.count > before.units.count {
             plan.cues.append(.join)
         }

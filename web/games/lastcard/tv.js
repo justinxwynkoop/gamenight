@@ -42,6 +42,8 @@ export function render(v, ctx) {
   loadStyles();
   const g = v.game;
   celebrate(g.phase === 'over' ? `lc-${g.moves}-${g.winner}` : null, ['#e53935', '#fdd835', '#43a047', '#1e88e5']);
+  // The music under the play: from the deal until someone goes out.
+  if (g.phase === 'playing') { if (!ctx?.sound?.musicPlaying?.()) ctx?.sound?.music?.('think', { owner: 'game', loop: true }); } else ctx?.sound?.stopMusic?.('game');
   const fresh = g.top && g.top.id !== lastTopId;
   lastTopId = g.top?.id ?? null;
   const winner = g.players.find((p) => p.id === g.winner);

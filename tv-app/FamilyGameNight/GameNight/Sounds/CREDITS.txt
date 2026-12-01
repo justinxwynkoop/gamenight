@@ -35,7 +35,13 @@ timeup, pick (the trophy or a pawn moves), dd (a challenge is thrown, or a wild 
 a pawn gets across), lock (also a pawn taken prisoner), strike (not used any more),
 roundstart (the game begins), fanfare (the winners), applause, join.
 
-shared__chip.m4a, shared__drop.m4a, shared__flip.m4a and shared__tabletop.m4a are the tabletop games' own sounds, original and CC0,
-synthesized by Tools/make_tabletop_sounds.py (it also writes the website's copies in public/builtin-sounds/shared/): the effects of
-Connect Four and Reversi (a chip tapped on the board, a chip landing, discs turning over) and the music loop under those games, which
-the TV menu's "Music" switch turns off.
+shared__chip.m4a, shared__drop.m4a and shared__flip.m4a are Kenney's Casino Audio (CC0), the effects of Connect Four and Reversi,
+and shared__tabletop.m4a is "Something In The Air" by HoliznaCC0 (CC0), the loop under those games, which the TV menu's "Music"
+switch turns off. spynight__lobby.m4a and spynight__think.m4a are "Night Life" and "Floor 1" by HoliznaCC0 (CC0).
+
+show__*.m4a are the show layer's sounds (the drumroll, the crowd, the stingers and the announcer every game uses, see
+Core/ShowMoments.swift), and overunder__*, nobrainer__*, piechase__*, lastcard__* and cardgolf__*.m4a are those games' own music
+and card sounds. All are CC0 and none is a recording of a TV show or a board game: HoliznaCC0's music and Kenney's Casino
+Audio, Music Jingles and Voiceover packs, SFX Kit by Wyzowl, Soundkit by Soundza, PlinkFX, sound-cc0 by Code for FUKUI and Ben
+Burnes' Slide Whistle pack, cut, levelled and looped by Tools/make_show_sounds.py (it also writes the website's copies). The
+CREDITS.txt beside each website folder (public/builtin-sounds/<game>/) names the source of every file.

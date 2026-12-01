@@ -111,6 +111,11 @@ try {
   await until(async () => (await tv.locator('.c4-now.win').count()) > 0, 'the winner banner on the TV');
   if (!/Ann wins/.test(await tv.locator('.c4-now.win').innerText())) fail('Ann should win with four in a row');
   if ((await tv.locator('.c4-disc').count()) < discsBefore + 7) fail('the TV does not show all seven discs');
+  // The show layer calls out the winner across the screen (games/show.js, public/show.js).
+  await until(async () => (await tv.locator('.show-callout .sc-text').count()) > 0, 'the winner callout on the TV', 8000);
+  if (!/Ann wins/i.test(await tv.locator('.show-callout .sc-text').innerText())) fail('the callout should crown Ann');
+  if (!/Four in a row/i.test(await tv.locator('.show-callout .sc-sub').innerText())) fail('the callout should say four in a row');
+  await shot(tv, 'tv-callout');
   await shot(tv, 'tv-win');
   await until(async () => (await ann.getByRole('button', { name: /^play again$/i }).count()) > 0, 'Play again on the phone');
   await shot(bo, 'phone-over');

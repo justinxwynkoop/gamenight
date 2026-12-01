@@ -1,0 +1,19 @@
+Every file here is CC0 (public domain dedication), free for any use, and none is a recording of a TV show or a board game.
+They were cut, levelled and looped by tv-app/Tools/make_show_sounds.py (run it again to remake them) from:
+  - Alvana Audio, https://github.com/seyedpouramir/alvana-audio (HoliznaCC0's music; Kenney's Casino Audio and Music Jingles)
+  - Free SFX Library, https://github.com/Robj1925/free-sfx-library (SFX Kit by Wyzowl, Soundkit by Soundza, PlinkFX,
+    sound-cc0 by Code for FUKUI, Ben Burnes' Slide Whistle pack, Kenney's two Voiceover packs)
+
+Last Card's own music and real card sounds: roundstart = the deal, lock = a card played, pick = a card drawn,
+strike = caught without calling Last card, fanfare = the win, join = a player joins.
+
+roundstart.mp3: Kenney, Casino Audio (card-shuffle.wav)
+lock.mp3: Kenney, Casino Audio (card-place-1.wav)
+pick.mp3: Kenney, Casino Audio (card-slide-3.wav)
+strike.mp3: Ben Burnes, Slide Whistle pack (Tone Drop Fast.wav)
+fanfare.mp3: Kenney, Music Jingles (sax-07.wav)
+join.mp3: Kenney, Casino Audio (card-shove-2.wav)
+lobby.mp3: "Breath" by HoliznaCC0 (funk), trimmed on its bars to loop
+think.mp3: "Coins" by HoliznaCC0 (hiphop), trimmed on its bars to loop
+
+The Apple TV app has the same files as lastcard__<name>.m4a in GameNight/Sounds/.

@@ -62,6 +62,14 @@ enum SoundPlanner {
             noBrainerPlan(from: before, to: after, into: &plan)   // GameNight/Core/NoBrainerState.swift
             return plan
         }
+        if let before = previous.lastCard, let after = next.lastCard {
+            lastCardPlan(from: before, to: after, into: &plan)   // GameNight/Core/LastCardState.swift
+            return plan
+        }
+        if let before = previous.cardGolf, let after = next.cardGolf {
+            cardGolfPlan(from: before, to: after, into: &plan)   // GameNight/Core/CardGolfState.swift
+            return plan
+        }
         if let before = previous.guysVsGals, let after = next.guysVsGals {
             guysVsGalsPlan(from: before, to: after, into: &plan)   // GameNight/Core/GuysVsGalsState.swift
             return plan
@@ -201,6 +209,10 @@ enum SoundPlanner {
         if let game = state.connectFour { return game.phase == "playing" }
         if let game = state.reversi { return game.phase == "playing" }
         if let game = state.overUnder { return game.phase == "vote" }
+        if let game = state.noBrainer { return game.phase == "question" }
+        if let game = state.pieChase { return game.phase == .question }
+        if let game = state.lastCard { return game.phase == "playing" }
+        if let game = state.cardGolf { return game.phase == "playing" }
         if let game = state.spyNight { return game.phase != .lobby && game.phase != .gameover && game.phase != .unknown }
         return nil
     }

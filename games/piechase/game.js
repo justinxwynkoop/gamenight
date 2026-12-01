@@ -23,6 +23,7 @@
 //
 // No sockets, files or real timers: the short pauses after an answer run from tick(), and every time comes from room.now().
 import { GameError, fail, int } from '../../lib.js';
+import { crown, finalRound } from '../show.js';
 import { SPACES, HUB, space, destinations, CATEGORY_COUNT } from './board.js';
 
 const GAME = 'piechase';
@@ -309,6 +310,7 @@ export class PieChaseGame {
   #ask(cat, { hq, final, where }) {
     const q = this.#draw(cat);
     this.question = { cat, q: q.q, a: q.a, hq, final, where };
+    if (final) finalRound(this.room.show, 'For the win!', { sub: `**${this.#name(this.turn)}** answers for the game` });
     this.phase = 'question';
     this.chooser = null;
     this.#changed();
@@ -339,8 +341,25 @@ export class PieChaseGame {
     if (result.win) this.#note(`${name} answered the winning question`);
     else if (result.wedge !== null) this.#note(`${name} won the ${cat} wedge`);
     else this.#note(correct ? `${name} got a ${cat} question right` : `${name} missed a ${cat} question`);
+    this.#callOut(u, q, result);
     this.#setTimer(result.wedge !== null || result.win ? T.wedge : T.result, () => this.#afterResult());
     this.#changed();
+  }
+  /** The big moments of an answer: a wedge won, every wedge in, a winning question missed. */
+  #callOut(u, q, result) {
+    const show = this.room.show;
+    if (!show) return;
+    const name = this.#name(u);
+    const color = this.#unit(u)?.color;
+    if (result.wedge !== null) {
+      const all = this.#hasAll(u);
+      show.say(all ? 'Pie complete!' : 'Wedge!', {
+        sub: all ? `**${name}** heads for the middle to win` : `**${name}** wins the ${this.#catName(q.cat)} wedge`,
+        color, tone: all ? 'hot' : 'gold', at: 500, sounds: all ? ['jackpot', { n: 'cheer', at: 300 }] : ['coins', { n: 'clap', at: 250 }],
+      });
+    } else if (q.final && !result.correct) {
+      show.say('So close!', { sub: `**${name}** missed the winning question`, color, tone: 'bad', at: 400, sounds: ['flop', { n: 'vo-time-over', at: 600 }] });
+    }
   }
   #afterResult() {
     if (this.phase !== 'result') return;
@@ -355,7 +374,19 @@ export class PieChaseGame {
     if (!this.settings.equalTurns) { this.#end(); return; }
     // Equal turns: everyone who has not had a turn in this round gets one, and can tie.
     this.lastRound = true;
+    if (this.#leftThisRound()) this.room.show?.say('Last chance!', { sub: 'Everyone else gets one more turn to tie it', tone: 'hot', at: 300, sounds: ['heartbeat', { n: 'vo-hurry-up', at: 200 }] });
     this.#nextTurn();
+  }
+  /** Whether anyone still has a turn in this round, after the one playing now. */
+  #leftThisRound() {
+    const n = this.order.length;
+    let i = this.order.indexOf(this.turn);
+    for (let step = 1; step < n; step++) {
+      const id = this.order[(i + step) % n];
+      if (id === this.firstOfRound) return false;
+      if (!this.finished[id]) return true;
+    }
+    return false;
   }
   #nextTurn() {
     const n = this.order.length;
@@ -374,6 +405,7 @@ export class PieChaseGame {
   #end() {
     this.phase = 'gameover';
     this.timer = null;
+    crown(this.room.show, this.winners.map((id) => ({ name: this.#name(id), color: this.#unit(id)?.color })), { at: 1200 });
     this.options = []; this.paths = {};
     this.#changed();
   }

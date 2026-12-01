@@ -13,6 +13,7 @@
 //
 // No sockets, files or real timers: everything happens when a message arrives.
 import { GameError, fail, int } from '../../lib.js';
+import { crown } from '../show.js';
 
 const GAME = 'lastcard';
 export const NAME = 'Last Card';
@@ -181,6 +182,7 @@ export class LastCardGame {
       this.winner = pid; this.games += 1; this.wins[pid] = (this.wins[pid] ?? 0) + 1;
       this.phase = 'over';
       this.last = { n: this.moves, text: `${me} is out of cards` };
+      crown(this.room.show, [this.#player(pid)].filter(Boolean), { at: 900, sub: 'Out of cards!' });
       this.#changed();
       return;
     }
@@ -197,9 +199,28 @@ export class LastCardGame {
       case 'wild4': { const got = this.#give(victim(), 4); text += `, ${this.#name(victim())} draws ${got} and is skipped`; next = this.#step(next); break; }
       default: break;
     }
+    this.#cardMoment(card, pid, victim());
     this.turn = next;
     this.last = { n: this.moves, text };
     this.#changed();
+  }
+  /** The action cards, called out on the TV: who got hit. */
+  #cardMoment(card, pid, victim) {
+    const show = this.room.show;
+    if (!show) return;
+    const v = this.#player(victim);
+    const at = 350;   // the card lands on the pile
+    const quick = 1200;
+    switch (card.kind) {
+      case 'wild4': show.say('Draw four!', { sub: `**${v?.name ?? 'Someone'}** picks up 4`, color: v?.color, tone: 'hot', at, sounds: ['slam', { n: 'laugh', at: 350 }] }); break;
+      case 'draw2': show.say('Draw two!', { sub: `**${v?.name ?? 'Someone'}** picks up 2`, color: v?.color, tone: 'fun', at, hold: quick, sounds: ['slam'] }); break;
+      case 'skip': show.say('Skipped!', { sub: `Sorry, **${v?.name ?? 'Someone'}**`, color: v?.color, tone: 'bad', at, hold: quick, sounds: ['boing'] }); break;
+      case 'reverse':
+        if (this.seats.length === 2) show.say('Skipped!', { sub: `Sorry, **${v?.name ?? 'Someone'}**`, color: v?.color, tone: 'bad', at, hold: quick, sounds: ['boing'] });
+        else show.say('Reverse!', { sub: 'The other way round', tone: 'cool', at, hold: quick, sounds: ['whoosh'] });
+        break;
+      default: break;
+    }
   }
   /** Draw a card. If it can be played you may play it (and only it) or pass; otherwise the turn passes. */
   drawOne(pid) {
@@ -250,6 +271,7 @@ export class LastCardGame {
     this.called[pid] = true;
     if (this.catchable === pid) this.catchable = null;
     this.last = { n: this.moves, text: `${this.#name(pid)} called Last card!` };
+    this.room.show?.say('Last card!', { sub: `**${this.#name(pid)}** has one card left`, color: this.#player(pid)?.color, tone: 'hot', sounds: ['heartbeat', { n: 'riser', at: 100 }] });
     this.#changed();
   }
   /** Catch the player who has one card left and did not call: they draw two. */
@@ -262,6 +284,7 @@ export class LastCardGame {
     this.catchable = null;
     this.#give(target, 2);
     this.last = { n: this.moves, text: `${this.#name(pid)} caught ${this.#name(target)}, who draws 2` };
+    this.room.show?.say('Caught!', { sub: `**${this.#name(target)}** forgot to call Last card and draws 2`, color: this.#player(target)?.color, tone: 'bad', sounds: ['fail', { n: 'laugh', at: 400 }] });
     this.#changed();
   }
   /** Anyone else may move on when the player to move has dropped off: they draw a card and lose their turn. */

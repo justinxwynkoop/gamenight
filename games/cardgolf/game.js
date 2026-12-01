@@ -18,6 +18,7 @@
 //
 // No sockets, files or real timers: everything happens when a message arrives.
 import { GameError, fail, int } from '../../lib.js';
+import { crown, finalRound } from '../show.js';
 
 const GAME = 'cardgolf';
 export const NAME = 'Card Golf';
@@ -116,6 +117,7 @@ export class CardGolfGame {
     this.seats = players.slice(0, MAX_PLAYERS).map((p) => p.id);
     this.scores = {}; this.totals = {};
     for (const pid of this.seats) { this.scores[pid] = []; this.totals[pid] = 0; }
+    this.room.show?.resetLead();
     this.hole = 0; this.starter = 0; this.winners = [];
     this.#deal();
   }
@@ -128,6 +130,7 @@ export class CardGolfGame {
     this.turn = this.starter % this.seats.length;
     this.held = null; this.finisher = null; this.moves = 0;
     this.last = { n: 0, text: `Hole ${this.hole}: everyone turns over two cards` };
+    if (this.hole === HOLES && HOLES > 1) finalRound(this.room.show, 'Final hole!', { at: 300 });
     this.phase = 'playing';
     this.#changed();
   }
@@ -145,6 +148,7 @@ export class CardGolfGame {
     for (const pid of this.winners) this.wins[pid] = (this.wins[pid] ?? 0) + 1;
     this.games += 1;
     this.phase = 'over';
+    crown(this.room.show, this.winners.map((pid) => this.#player(pid)).filter(Boolean), { at: 1200, sub: this.winners.length === 1 ? `${best} over ${HOLES} holes` : undefined });
   }
   endGame() {
     const room = this.room;
@@ -155,6 +159,7 @@ export class CardGolfGame {
   playAgain() {
     if (this.phase !== 'over') fail('The game is not over yet');
     for (const pid of this.seats) { this.scores[pid] = []; this.totals[pid] = 0; }
+    this.room.show?.resetLead();
     this.hole = 0; this.winners = [];
     this.starter = (this.starter + 1) % this.seats.length;
     this.#deal();
@@ -254,6 +259,7 @@ export class CardGolfGame {
     if (this.finisher === null && this.grids[pid].every((s) => s.up)) {
       this.finisher = seat;
       this.last.text += `. That was the last card: everyone else gets one more turn`;
+      if (this.seats.length > 1) this.room.show?.say('Last turn!', { sub: `**${this.#name(pid)}** is all face up: one more turn each`, color: this.#player(pid)?.color, tone: 'hot', at: 400, sounds: ['heartbeat', { n: 'vo-hurry-up', at: 200 }] });
     }
     const next = (seat + 1) % this.seats.length;
     if (this.finisher !== null && next === this.finisher) { this.#endHole(); return; }
@@ -266,7 +272,22 @@ export class CardGolfGame {
     this.last = { n: this.moves, text };
     this.phase = 'holeover';
     if (this.hole >= HOLES) this.last.text += '. That was the last hole';
+    this.#holeMoments();
     this.#changed();
+  }
+  /** The end of a hole on the TV: a hole under par, and who leads now (lowest total). */
+  #holeMoments() {
+    const show = this.room.show;
+    if (!show) return;
+    const at = 900;   // the cards turn over on the TV
+    const scored = this.seats.map((pid) => ({ pid, sc: this.scores[pid].at(-1) ?? 0 }));
+    const best = Math.min(...scored.map((x) => x.sc));
+    const top = scored.filter((x) => x.sc === best);
+    if (best <= 0 && top.length === 1) {
+      const p = this.#player(top[0].pid);
+      show.say(best < 0 ? 'Under par!' : 'Zero!', { sub: `**${p?.name ?? 'Someone'}** scores ${best} on this hole`, color: p?.color, tone: 'good', at, sounds: ['jackpot', { n: 'clap', at: 300 }] });
+    }
+    if (this.hole < HOLES) show.lead(this.seats.map((pid) => ({ id: pid, name: this.#name(pid), color: this.#player(pid)?.color, score: this.totals[pid] })), { low: true, at: at + 300 });
   }
   /** Anyone else may move on when the player to move (or someone who has not done their opening flips) has dropped off. */
   skipAway(pid) {

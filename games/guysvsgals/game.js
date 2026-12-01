@@ -39,6 +39,7 @@
 //
 // No sockets, files or real timers: everything runs from tick() and room.now().
 import { GameError, fail, int } from '../../lib.js';
+import { crown } from '../show.js';
 
 const GAME = 'guysvsgals';
 export const NAME = 'Guys vs Gals';
@@ -609,9 +610,14 @@ export class GuysVsGalsGame {
     this.card = null;
     this.result = null;
     this.#note(`The ${this.#name(side)} win trophy ${this.trophyN}!`);
+    const show = this.room.show;
+    const team = this.#crowd(side);
     if (this.trophies[side] >= this.settings.target) {
       this.winners = [side];
       this.#setTimer(T.trophy, () => this.#end());
+    } else if (show && this.trophies[side] === this.settings.target - 1) {
+      show.say('Match point!', { sub: `**${team.name}** need one more trophy`, color: team.color, tone: 'hot', at: 900, sounds: ['riser', { n: 'boom', at: 700 }] });
+      this.#setTimer(T.trophy, () => this.#newTrophy(side));
     } else {
       this.#setTimer(T.trophy, () => this.#newTrophy(side));
     }
@@ -624,10 +630,16 @@ export class GuysVsGalsGame {
     this.lastMove = null;
     this.#next(SIDES[lastWinner]?.other ?? FIRST);
   }
+  /** A side as the show calls it: "The Guys". */
+  #crowd(side) {
+    const n = this.#name(side);
+    return { name: /^the /i.test(n) ? n : `The ${n}`, color: this.#team(side)?.color };
+  }
   #end() {
     this.phase = 'gameover';
     this.timer = null;
     this.card = null;
+    crown(this.room.show, this.winners.map((side) => this.#crowd(side)), { at: 1200, plural: true });
     this.#changed();
   }
 

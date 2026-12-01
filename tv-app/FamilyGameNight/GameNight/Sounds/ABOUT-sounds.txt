@@ -1,3 +1,4 @@
 Your own sound files go here, on your Mac only (they are ignored by git). Run Tools/install-sounds.sh to copy them in.
-The jeopardy__*.m4a files and shared__lobby.m4a (the theme) are the exception: the built-in recordings and music, free to use (CC0, see CREDITS.txt).
+The built-in files are the exception: jeopardy__*, shared__*, show__*, and the games' own (feud__, spynight__, guysvsgals__,
+overunder__, nobrainer__, piechase__, lastcard__, cardgolf__), all free to use (CC0, see CREDITS.txt).
 A file of your own with the same name replaces one.

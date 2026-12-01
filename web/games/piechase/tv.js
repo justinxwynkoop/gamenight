@@ -106,9 +106,11 @@ function winnerCard(g) {
     h('div', { class: 'pc-next' }, g.hosted ? 'The host can start another game.' : 'The first player can start another game from their phone.'));
 }
 
-export function render(v) {
+export function render(v, ctx) {
   loadStyles();
   const g = v.game;
+  // The music under the play: warm lo-fi under a question while it is read and answered.
+  if (g.phase === 'question') { if (!ctx?.sound?.musicPlaying?.()) ctx?.sound?.music?.('think', { owner: 'game', loop: true }); } else ctx?.sound?.stopMusic?.('game');
   const fresh = moveKey(g.lastMove);
   const animate = fresh && fresh !== seenMove && ['question', 'choose', 'roll'].includes(g.phase) && g.lastMove.unit === g.turn;
   const hops = animate ? g.lastMove.path.length : 0;

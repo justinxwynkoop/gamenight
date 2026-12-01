@@ -16,6 +16,7 @@
 //
 // No sockets, files or real timers: the clocks run from tick(), and every time comes from room.now().
 import { GameError, fail, int } from '../../lib.js';
+import { crown, finalRound, names } from '../show.js';
 
 const GAME = 'overunder';
 export const NAME = 'Over Under';
@@ -35,6 +36,9 @@ export const T = {
   reveal: 9000,      // the answer, before the next question by itself
   bullReveal: 11000,
 };
+
+/** When the TV's count of an answer lands (public/games/overunder/tv.js COUNT_MS), for the moments that come with it. */
+const COUNT_AT = 2600;
 
 const MAX_SEEN = 3000;
 const keyOf = (q) => String(q.q).trim().toLowerCase().slice(0, 120);
@@ -187,6 +191,7 @@ export class OverUnderGame {
     this.#begin();
   }
   #begin() {
+    this.room.show?.resetLead();
     this.questions = this.#pick(this.settings.length, this.settings.bullseye);
     this.room.resetScores?.();
     this.sure = Object.fromEntries(this.seats.map((id) => [id, SURE_THINGS]));
@@ -217,6 +222,9 @@ export class OverUnderGame {
     this.index += 1;
     this.phase = 'intro';
     this.#setTimer(T.intro, 'intro');
+    if (this.index === this.questions.length - 1 && this.questions.length > 1) {
+      finalRound(this.room.show, this.#isBull ? 'Bullseye!' : 'Final question!', { sub: this.#isBull ? 'Closest guess takes it' : undefined, at: 300 });
+    }
     this.#changed();
   }
   #open() {
@@ -252,9 +260,42 @@ export class OverUnderGame {
       if (u) u.score = (u.score ?? 0) + r.points;
     }
     this.result = { n: this.index, right: q.bull ? null : right, rows };
+    this.#callOut(rows, !!q.bull);
     this.phase = 'reveal';
     this.#setTimer(q.bull ? T.bullReveal : T.reveal, 'reveal');
     this.#changed();
+  }
+  /** The big moments of an answer, after the TV's count lands: a lone wolf, a streak, a bold bet that paid, a new leader. */
+  #callOut(rows, bull) {
+    const show = this.room.show;
+    if (!show) return;
+    const at = COUNT_AT;
+    const who = (r) => this.#player(r.id);
+    const voted = rows.filter((r) => r.pick || r.guess !== null && r.guess !== undefined);
+    const right = rows.filter((r) => r.right);
+    const exact = rows.find((r) => r.exact);
+    if (bull && exact) {
+      show.say('Bullseye!', { sub: `**${who(exact)?.name ?? 'Someone'}** nailed it exactly`, color: who(exact)?.color, tone: 'hot', at, sounds: ['jackpot', { n: 'cheer', at: 300 }] });
+    } else if (!bull && voted.length >= 3 && right.length === 1) {
+      const p = who(right[0]);
+      show.say('Lone wolf!', { sub: `Only **${p?.name ?? 'Someone'}** got it right`, color: p?.color, tone: 'cool', at, sounds: ['lonewolf'] });
+    } else if (!bull && voted.length >= 2 && right.length === 0) {
+      show.say('Nobody!', { sub: 'Everyone got that one wrong', tone: 'bad', at, sounds: ['flop', { n: 'laugh', at: 400 }] });
+    } else if (!bull && voted.length >= 3 && right.length === voted.length) {
+      show.say('Everybody knew it!', { tone: 'good', at, sounds: ['clap'] });
+    }
+    const hot = rows.filter((r) => r.streak >= 3 && r.streak % 2 === 1);
+    if (hot.length) {
+      const list = hot.map(who).filter(Boolean);
+      const top = Math.max(...hot.map((r) => r.streak));
+      show.say(top >= 5 ? 'Unstoppable!' : 'On fire!', { sub: `**${names(list.map((p) => p.name))}**: ${top} in a row`, color: list[0]?.color, tone: 'hot', at: at + 200, sounds: ['streak', { n: 'vo-combo', at: 150 }] });
+    }
+    const sureMiss = rows.filter((r) => r.sure && !r.right);
+    if (!hot.length && sureMiss.length && voted.length >= 2) {
+      const p = who(sureMiss[0]);
+      show.say('Not so sure!', { sub: `**${p?.name ?? 'Someone'}** bet a Sure Thing and lost`, color: p?.color, tone: 'bad', at: at + 200, sounds: ['boing'] });
+    }
+    show.lead(this.seats.map((id) => ({ id, name: this.#name(id), color: this.#player(id)?.color, score: this.#player(id)?.score ?? 0 })), { at: at + 400 });
   }
   #finish() {
     const scores = this.seats.map((id) => ({ id, score: this.#player(id)?.score ?? 0 }));
@@ -264,6 +305,7 @@ export class OverUnderGame {
     this.games += 1;
     this.phase = 'over';
     this.timer = null;
+    crown(this.room.show, this.winners.map((id) => this.#player(id)).filter(Boolean), { at: 2400 });
     this.#changed();
   }
 

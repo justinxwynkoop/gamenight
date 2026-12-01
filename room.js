@@ -26,6 +26,7 @@
 // The game scores by changing `unit.score` on room.units(): players in
 // individual mode, teams in team mode.
 
+import { Show } from './games/show.js';
 import { GameError, fail, cleanName, int, COLORS, MAX_PLAYERS, INDIVIDUAL_MAX, TEAM_SIZE, TEAM_DEFS, newToken } from './lib.js';
 
 const VERSION = 2;
@@ -60,6 +61,9 @@ export class Room {
     this.connected = new Set(); // runtime only: player ids with a live socket
     this.hosts = 0;             // runtime only: how many host pages are connected right now
     this.lags = new Map(); // runtime only: player id -> how long their messages usually take to reach the room (ms)
+    // runtime only: the big moments the TV calls out (games/show.js). A game says them with room.show.say(...); the TV
+    // sees them as game.show. Not saved: a restarted room starts again from 0, which the TVs take as a new game.
+    this.show = new Show();
   }
 
   now() { return this.clock(); }
@@ -188,6 +192,7 @@ export class Room {
     if (this.gameId === id && this.game) return;
     this.game?.leave?.();   // the game being put away tidies up (Guys vs Gals gives the teams their usual names back)
     this.gameId = id;
+    this.show.resetLead();
     this.game = mod.create(this);
     this.game.init?.();
     this.#reconcile();   // a game may need teams (or not)
@@ -420,7 +425,9 @@ export class Room {
   }
   /** What the TV and phones may see. */
   publicView() {
-    return { room: this.#roomView(), game: this.game?.publicView() ?? null };
+    const game = this.game?.publicView() ?? null;
+    if (game) game.show = this.show.view();
+    return { room: this.#roomView(), game };
   }
   /** The host also sees answers, the roster and the list of games. */
   hostView() {

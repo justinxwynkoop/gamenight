@@ -105,3 +105,18 @@ extension DisplayScreen {
         (!inProgress || game.phase == "lobby") ? .lobby : .cardGolf
     }
 }
+
+extension SoundPlanner {
+    /// Card Golf (real card recordings, tv-app/Tools/make_show_sounds.py): a player joins (join), a hole is dealt
+    /// (roundstart), every move (lock), a card is taken (pick), the hole's cards all turn over (reveal), the winner
+    /// (fanfare). The music under the play loops while a hole is played. Follows public/games/cardgolf/tv.js, onChange.
+    static func cardGolfPlan(from before: CardGolfState, to after: CardGolfState, into plan: inout SoundPlan) {
+        if after.phase == "lobby", before.phase == "lobby", after.players.count > before.players.count { plan.cues.append(.join) }
+        plan.playMusic = after.phase == "playing"
+        if before.phase == "lobby" || before.phase == "holeover", after.phase == "playing" { plan.cues.append(.roundstart) }
+        if after.phase == "playing", before.phase == "playing", after.moves != before.moves { plan.cues.append(.lock) }
+        if after.phase == "playing", after.held != nil, before.held == nil { plan.cues.append(.pick) }
+        if before.phase == "playing", after.phase == "holeover" { plan.cues.append(.reveal) }
+        if before.phase != "over", after.phase == "over" { plan.cues.append(.fanfare) }
+    }
+}

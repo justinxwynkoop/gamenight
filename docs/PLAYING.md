@@ -299,7 +299,7 @@ before the game starts, or "All question sets (mixed)" to play them together. No
 cards. Write your own in the **Questions** tab: six categories, as many questions as you like in each, or paste a list of
 `question | answer` lines. A TV does not ask the same question twice until a category runs out.
 
-**Sounds.** Pie Chase borrows Jeopardy's built-in recordings: a roll of the die, a question coming up, right and wrong,
+**Sounds.** Pie Chase has its own lobby theme, music under the questions and a real roll of the die, and borrows Jeopardy's built-in recordings for the rest: a question coming up, right and wrong,
 a wedge won, the winning question, and applause at the end. Your own Jeopardy sound files are used here too, and files
 uploaded for Pie Chase itself take their place.
 
@@ -515,7 +515,7 @@ game with an original name, look and questions.)
   and **Brain Busters** (bigger numbers, weirder facts). A TV does not ask the same question twice until a set runs out.
   Write your own in the Questions tab: each question needs a line and an answer, plus an optional unit, category and fun
   fact.
-- Sounds borrow the Guys vs Gals game-show set unless the family adds its own.
+- Over Under has its own lobby theme and a beat under the guessing; the other sounds borrow the Guys vs Gals game-show set unless the family adds its own.
 ## No-Brainer
 
 Trivia about things everybody **ought to know**, scored backwards, for **1 to 12 players**, each answering on their own
@@ -590,5 +590,17 @@ saved and survives a restart (inside the app on the Apple TV, or in `data/state.
 
 The TV plays short sound effects: buzzers open, a buzz-in, correct, wrong, a Daily Double, Final
 Jeopardy, time's up, and a tick for the last five seconds. Jeopardy uses recorded sounds that came over from the Buzzworthy game, with a theme song ("Happy Dance") looping on the main menu and in every game's lobby and thinking music during Final Jeopardy; they are free to use (CC0, credits in `public/builtin-sounds/jeopardy/CREDITS.txt`). Family Feud has its own original theme tune, right-answer ding and face-off buzzer (made for this project, CC0, credits in `public/builtin-sounds/feud/CREDITS.txt`), and its other sounds are synthesized. Spy Night has its own original sounds and a noir-style lobby tune (made for this project, CC0, credits in `public/builtin-sounds/spynight/CREDITS.txt`): the roles being dealt, a vote starting, a team approved or rejected, a mission succeeding or failing, and a win for each side. Your own files replace any of them. They are built in, so nothing needs installing.
+Every game except Jeopardy, Family Feud and Singo Night also has its own lobby theme and music under the play (Connect Four
+and Reversi share a gentle loop), and Last Card and Card Golf have real card sounds.
+
+**The show.** In those nine games the TV calls out the big moments with a headline across the screen, the crowd and an
+announcer: a new leader, the final question (or hole, or mission), the winner and a tie, and each game's own moments: a lone
+wolf, a streak, a bold bet gone wrong and Everybody or Nobody in Over Under; Flawless, Duh, a lightning answer and the danger
+zone in No-Brainer; a wedge and the winning question in Pie Chase; match point in Guys vs Gals; a block and a double threat in
+Connect Four; a corner, a big flip and a skipped turn in Reversi; Draw Four, Skip, Reverse, Last card and Caught in Last Card;
+a hole under par and the last turn in Card Golf; a mission's result and the last chance in Spy Night. The rules decide what is a
+moment (`games/show.js`), so the website's TV and the Apple TV call out the same ones. All its sounds are CC0 (credits in
+`public/builtin-sounds/show/CREDITS.txt`).
+
 The host can turn sound off, change the volume, or press **Test on TV** at the bottom of the host page.
 To use your own sound files, see the Apple TV app's [CUSTOM-FILES.md](../tv-app/docs/CUSTOM-FILES.md) (online mode) or [SERVER-MODE.md](SERVER-MODE.md).

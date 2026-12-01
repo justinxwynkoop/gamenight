@@ -16,6 +16,7 @@
 //
 // No sockets, files or real timers: the clock runs from tick(), and every time comes from room.now().
 import { GameError, fail, int } from '../../lib.js';
+import { crown, finalRound, names } from '../show.js';
 
 const GAME = 'nobrainer';
 export const NAME = 'No-Brainer';
@@ -163,6 +164,7 @@ export class NoBrainerGame {
     this.seats = players.slice(0, MAX_PLAYERS).map((p) => p.id);
     this.brains = {}; this.misses = {}; this.time = {};
     for (const pid of this.seats) { this.brains[pid] = START_BRAINS; this.misses[pid] = 0; this.time[pid] = 0; }
+    this.room.show?.resetLead();
     this.winners = [];
     this.index = -1;
     this.#intro();
@@ -172,6 +174,7 @@ export class NoBrainerGame {
     this.picks = {}; this.lost = {};
     this.phase = 'intro';
     this.#setTimer('intro', T.intro, () => this.#open());
+    if (this.index === this.deck.length - 1 && this.deck.length > 1) finalRound(this.room.show, 'Final question!', { at: 200 });
     this.#changed();
   }
   #open() {
@@ -209,9 +212,35 @@ export class NoBrainerGame {
       this.brains[pid] -= take;
       this.lost[pid] = take;
     }
+    this.#callOut();
     this.phase = 'reveal';
     this.#setTimer('reveal', T.reveal, () => this.next());
     this.#changed();
+  }
+  /** The big moments of an answer: everyone got it, nobody did, only one did, or someone is nearly out of brain cells. */
+  #callOut() {
+    const show = this.room.show;
+    if (!show) return;
+    const q = this.question;
+    const asked = this.seats.filter((pid) => this.picks[pid] || pid in this.lost);
+    const right = asked.filter((pid) => this.picks[pid]?.choice === q.correct);
+    const p = (pid) => this.#player(pid);
+    const at = 600;
+    if (asked.length >= 2 && right.length === asked.length) {
+      show.say('Flawless!', { sub: 'Everybody got it', tone: 'good', at, sounds: ['vo-flawless', { n: 'clap', at: 300 }] });
+    } else if (asked.length >= 2 && !right.length) {
+      show.say('Duh!', { sub: LEVELS[q.level]?.key === 'gimme' ? 'Nobody got the easy one' : 'Nobody got it', tone: 'bad', at, sounds: ['fail', { n: 'laugh', at: 500 }] });
+    } else if (asked.length >= 3 && right.length === 1) {
+      show.say('Big brain!', { sub: `Only **${p(right[0])?.name ?? 'Someone'}** knew it`, color: p(right[0])?.color, tone: 'cool', at, sounds: ['lonewolf'] });
+    }
+    // The quickest right answer, when it was really quick.
+    const fastest = right.slice().sort((a, b) => this.picks[a].ms - this.picks[b].ms)[0];
+    if (fastest && asked.length >= 2 && right.length < asked.length && this.picks[fastest].ms < 3000) {
+      show.say('Lightning!', { sub: `**${p(fastest)?.name ?? 'Someone'}** in ${(this.picks[fastest].ms / 1000).toFixed(1)} seconds`, color: p(fastest)?.color, tone: 'fun', at: at + 200, sounds: ['zoom'] });
+    }
+    const low = this.seats.filter((pid) => this.lost[pid] && this.brains[pid] > 0 && this.brains[pid] <= 3);
+    if (low.length) show.say('Danger zone!', { sub: `**${names(low.map((pid) => p(pid)?.name ?? 'Someone'))}** nearly out of brain cells`, color: p(low[0])?.color, tone: 'hot', at: at + 400, sounds: ['heartbeat'] });
+    show.lead(this.seats.map((pid) => ({ id: pid, name: p(pid)?.name ?? 'Someone', color: p(pid)?.color, score: this.brains[pid] })), { at: at + 600 });
   }
   /** On from the answer: the next question, or the end of the game. Anyone may hurry it along. */
   next() {
@@ -234,6 +263,7 @@ export class NoBrainerGame {
     this.games += 1;
     this.phase = 'over';
     this.timer = null;
+    crown(this.room.show, this.winners.map((pid) => this.#player(pid)).filter(Boolean), { at: 1800 });
     this.#changed();
   }
   endGame() {
