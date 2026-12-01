@@ -79,6 +79,7 @@
 .nb-srow.duh { background: rgba(255, 90, 95, .2); animation: nb-shake .5s; }
 .nb-srow .lk { font-weight: 900; color: var(--nb-lime); font-size: 3vmin; }
 .nb-srow .stamp { position: absolute; left: .2vmin; top: .1vmin; transform: rotate(-14deg); font-family: 'Unbounded', sans-serif; font-weight: 900; font-size: 1.5vmin; line-height: 1.2; color: #fff; background: var(--nb-red); border: .3vmin solid #fff; border-radius: .8vmin; padding: 0 .6vmin; box-shadow: 0 .6vmin 1.4vmin rgba(0, 0, 0, .4); animation: nb-stamp .45s cubic-bezier(.2, 1.4, .4, 1) both; }
+.nb-srow .stamp.boost { background: #2ee66b; color: #062; left: auto; right: .2vmin; transform: rotate(10deg); }
 @keyframes nb-stamp { from { transform: rotate(-12deg) scale(2.4); opacity: 0; } }
 @keyframes nb-shake { 25% { transform: translateX(-.8vmin); } 50% { transform: translateX(.8vmin); } 75% { transform: translateX(-.4vmin); } }
 

@@ -28,6 +28,7 @@ export function lobby(v, ctx) {
         h('div', { class: 'ou-how' },
           h('div', {}, art('more'), h('b', {}, 'More'), h('span', {}, 'or'), h('b', { class: 'less' }, 'Less'), h('small', {}, 'Is the real number over or under the line? Pick on your phone.')),
           h('div', {}, h('em', {}, '×2'), h('small', {}, 'Two Sure Things each: double points if you are right, minus 10 if not.')),
+          h('div', {}, h('em', {}, '+10'), h('small', {}, 'Lone Wolf: the only one right gets a bonus. Three in a row: +5 a question. The last one before the Bullseye counts double.')),
           g.settings.bullseye ? h('div', {}, art('bullseye'), h('small', {}, 'The last one is the Bullseye: type your guess, closest wins 30.')) : null),
         h('div', { class: 'ou-set' }, `${g.settings.length} questions${g.settings.bullseye ? ' + the Bullseye' : ''} · ${g.setTitle || 'Family Mix'}`),
         ctx.info?.code ? h('div', { class: 'ou-say' }, h('small', {}, 'or open ', h('b', {}, ctx.info.site), ' and type ', h('b', { class: 'roomcode' }, ctx.info.code))) : null),
@@ -37,7 +38,7 @@ export function lobby(v, ctx) {
 function header(g) {
   const q = g.question;
   return h('div', { class: 'ou-bar' }, logo(),
-    q ? h('div', { class: 'ou-where' }, q.c ? h('span', { class: 'cat' }, q.c) : null, h('span', { class: 'num' }, q.bull ? 'The Bullseye' : `Question ${q.n} of ${q.regular}`)) : null);
+    q ? h('div', { class: 'ou-where' }, q.c ? h('span', { class: 'cat' }, q.c) : null, h('span', { class: 'num' }, q.bull ? 'The Bullseye' : `Question ${q.n} of ${q.regular}`), q.double ? h('span', { class: 'cat ou-double' }, '×2 Double points') : null) : null);
 }
 
 /** Everyone along the bottom: locked in or not (never what they picked) and their score. */

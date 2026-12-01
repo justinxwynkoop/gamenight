@@ -24,6 +24,8 @@ struct OUQuestion: Decodable, Equatable {
     var regular: Int
     /// The Bullseye: no line, everyone types a guess.
     var bull: Bool
+    /// Double Down: the last More-or-Less question, worth twice the points.
+    var double: Bool?
     var c: String?
     var q: String
     var unit: String?
@@ -46,6 +48,10 @@ struct OURow: Decodable, Equatable {
     var points: Int
     var exact: Bool?
     var streak: Int?
+    /// The bonus inside `points`: the Lone Wolf (the only one right) and a streak of three or more.
+    var bonus: Int?
+    var wolf: Bool?
+    var double: Bool?
 }
 
 /// A player and what they answered.

@@ -205,3 +205,30 @@ test('a saved game picks up where it was', () => {
   assert.equal(g2.picks[ps[0].id].choice, right());
   assert.ok(g2.timer, 'the clock runs again');
 });
+
+test('the quickest right answer wins a brain cell back, and the final question costs double', () => {
+  const { g, ps, msg, begin, right, wrong, wait, view } = setup({ count: 8 });
+  begin();
+  // Everyone misses the first one, so there are brain cells to win back.
+  for (const p of ps) msg(p, { t: 'answer', choice: wrong() });
+  const after1 = ps.map((p) => g.brains[p.id]);
+  g.next(); wait(T.intro);
+  wait(1000); msg(ps[2], { t: 'answer', choice: right() });     // quickest
+  wait(1000); msg(ps[0], { t: 'answer', choice: right() });
+  msg(ps[1], { t: 'answer', choice: wrong() });
+  assert.equal(g.brains[ps[2].id], after1[2] + 1, 'the quickest gets one back');
+  assert.equal(g.brains[ps[0].id], after1[0], 'the slower right answer keeps what it had');
+  assert.equal(view(ps[0]).reveal.picks.find((x) => x.id === ps[2].id).gained, 1);
+  // On to the last question: it costs twice as much to miss.
+  while (g.index < g.deck.length - 1) { g.next(); if (g.phase === 'intro') wait(T.intro); else break; if (g.phase === 'question') { for (const p of ps) msg(p, { t: 'answer', choice: right() }); } }
+  assert.equal(g.phase, 'reveal');
+  assert.equal(g.index, g.deck.length - 1);
+  // Replay the last question from the top to check its cost.
+  g.phase = 'question'; g.picks = {};
+  const before = g.brains[ps[1].id];
+  const v = view(ps[0]);
+  assert.equal(v.question.final, true);
+  assert.equal(v.question.cost, LEVELS[g.question.level].cost * 2);
+  for (const p of ps) msg(p, { t: 'answer', choice: p === ps[1] ? wrong() : right() });
+  assert.equal(before - g.brains[ps[1].id], Math.min(before, LEVELS[g.question.level].cost * 2));
+});

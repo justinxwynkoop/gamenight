@@ -16,7 +16,7 @@
 //
 // No sockets, files or real timers: the clocks run from tick(), and every time comes from room.now().
 import { GameError, fail, int } from '../../lib.js';
-import { crown, finalRound, names } from '../show.js';
+import { crown, finalRound, names, DRUMROLL_HIT_MS } from '../show.js';
 
 const GAME = 'overunder';
 export const NAME = 'Over Under';
@@ -27,7 +27,9 @@ export const DEFAULT_SET = 'family-mix';
 export const LENGTHS = [6, 10, 15];
 export const SURE_THINGS = 2;
 
-export const POINTS = { right: 10, sureRight: 20, sureWrong: -10, bullseye: 30, exact: 50 };
+export const POINTS = { right: 10, sureRight: 20, sureWrong: -10, bullseye: 30, exact: 50, wolf: 10, streak: 5 };
+/** On a streak of this many right answers in a row (or more), each right answer earns POINTS.streak on top. */
+export const HOT = 3;
 
 export const T = {
   intro: 3500,       // "Question 3 of 10" before the clock starts
@@ -106,6 +108,13 @@ export class OverUnderGame {
   #setTimer(ms, kind) { this.timer = { at: this.#now() + ms, totalMs: ms, kind }; }
   get #q() { return this.questions[this.index] ?? null; }
   get #isBull() { return !!this.#q?.bull; }
+  /** Double Down: the last More-or-Less question (before the Bullseye) counts twice, in a game of four or more. */
+  get #isDouble() {
+    const q = this.#q;
+    if (!q || q.bull) return false;
+    const regular = this.questions.filter((x) => !x.bull);
+    return regular.length >= 4 && regular.at(-1) === q;
+  }
 
   // ---------- the room's side of the contract ----------
   inProgress() { return this.phase !== 'lobby'; }
@@ -223,7 +232,9 @@ export class OverUnderGame {
     this.phase = 'intro';
     this.#setTimer(T.intro, 'intro');
     if (this.index === this.questions.length - 1 && this.questions.length > 1) {
-      finalRound(this.room.show, this.#isBull ? 'Bullseye!' : 'Final question!', { sub: this.#isBull ? 'Closest guess takes it' : undefined, at: 300 });
+      finalRound(this.room.show, this.#isBull ? 'Bullseye!' : 'Final question!', { sub: this.#isBull ? 'Closest guess takes it' : this.#isDouble ? 'Double points!' : undefined, at: 300 });
+    } else if (this.#isDouble) {
+      this.room.show?.say('Double down!', { sub: 'Every point on this one counts twice', tone: 'hot', at: 300, hold: 1900, sounds: ['riser', { n: 'jackpot', at: 700 }] });
     }
     this.#changed();
   }
@@ -246,13 +257,26 @@ export class OverUnderGame {
         rows.push({ id, guess: g ? g.guess : null, off: g ? g.off : null, right: won, points, exact: won && g.off === 0 });
       }
     } else {
+      const voted = this.seats.filter((id) => this.votes[id]);
+      const rightIds = voted.filter((id) => this.votes[id].pick === right);
+      const wolf = voted.length >= 3 && rightIds.length === 1 ? rightIds[0] : null;   // the only one who got it
+      const times = this.#isDouble ? 2 : 1;
+      // A room split down the middle (or a question worth double) waits for the answer with a drumroll: its hit lands as
+      // the TV's count does.
+      const more = voted.filter((id) => this.votes[id].pick === 'more').length;
+      if (this.room.show && voted.length >= 2 && (more * 2 === voted.length || times > 1)) this.room.show.sound([{ n: 'drumroll', at: 0 }], COUNT_AT - DRUMROLL_HIT_MS);
       for (const id of this.seats) {
         const v = this.votes[id];
         if (!v) { rows.push({ id, pick: null, sure: false, right: false, points: 0 }); this.streak[id] = 0; continue; }
         const ok = v.pick === right;
-        const points = v.sure ? (ok ? POINTS.sureRight : POINTS.sureWrong) : (ok ? POINTS.right : 0);
         this.streak[id] = ok ? (this.streak[id] ?? 0) + 1 : 0;
-        rows.push({ id, pick: v.pick, sure: !!v.sure, right: ok, points, streak: this.streak[id] });
+        const base = v.sure ? (ok ? POINTS.sureRight : POINTS.sureWrong) : (ok ? POINTS.right : 0);
+        const bonus = (id === wolf ? POINTS.wolf : 0) + (ok && this.streak[id] >= HOT ? POINTS.streak : 0);
+        const row = { id, pick: v.pick, sure: !!v.sure, right: ok, points: (base + bonus) * times, streak: this.streak[id] };
+        if (bonus) row.bonus = bonus * times;
+        if (id === wolf) row.wolf = true;
+        if (times > 1) row.double = true;
+        rows.push(row);
       }
     }
     for (const r of rows) {
@@ -278,17 +302,17 @@ export class OverUnderGame {
       show.say('Bullseye!', { sub: `**${who(exact)?.name ?? 'Someone'}** nailed it exactly`, color: who(exact)?.color, tone: 'hot', at, sounds: ['jackpot', { n: 'cheer', at: 300 }] });
     } else if (!bull && voted.length >= 3 && right.length === 1) {
       const p = who(right[0]);
-      show.say('Lone wolf!', { sub: `Only **${p?.name ?? 'Someone'}** got it right`, color: p?.color, tone: 'cool', at, sounds: ['lonewolf'] });
+      show.say('Lone wolf!', { sub: `Only **${p?.name ?? 'Someone'}** got it right: +${POINTS.wolf * (right[0].double ? 2 : 1)} bonus`, color: p?.color, tone: 'cool', at, sounds: ['lonewolf'] });
     } else if (!bull && voted.length >= 2 && right.length === 0) {
       show.say('Nobody!', { sub: 'Everyone got that one wrong', tone: 'bad', at, sounds: ['flop', { n: 'laugh', at: 400 }] });
     } else if (!bull && voted.length >= 3 && right.length === voted.length) {
       show.say('Everybody knew it!', { tone: 'good', at, sounds: ['clap'] });
     }
-    const hot = rows.filter((r) => r.streak >= 3 && r.streak % 2 === 1);
+    const hot = rows.filter((r) => r.streak >= HOT && (r.streak - HOT) % 2 === 0);
     if (hot.length) {
       const list = hot.map(who).filter(Boolean);
       const top = Math.max(...hot.map((r) => r.streak));
-      show.say(top >= 5 ? 'Unstoppable!' : 'On fire!', { sub: `**${names(list.map((p) => p.name))}**: ${top} in a row`, color: list[0]?.color, tone: 'hot', at: at + 200, sounds: ['streak', { n: 'vo-combo', at: 150 }] });
+      show.say(top >= 5 ? 'Unstoppable!' : 'On fire!', { sub: `**${names(list.map((p) => p.name))}**: ${top} in a row, +${POINTS.streak} a question`, color: list[0]?.color, tone: 'hot', at: at + 200, sounds: ['streak', { n: 'vo-combo', at: 150 }] });
     }
     const sureMiss = rows.filter((r) => r.sure && !r.right);
     if (!hot.length && sureMiss.length && voted.length >= 2) {
@@ -402,7 +426,7 @@ export class OverUnderGame {
     if (!q) return null;
     const shown = this.phase === 'reveal';
     return {
-      n: this.index + 1, of: this.questions.length, regular: this.questions.filter((x) => !x.bull).length, bull: !!q.bull, c: q.c, q: q.q, unit: q.unit,
+      n: this.index + 1, of: this.questions.length, regular: this.questions.filter((x) => !x.bull).length, bull: !!q.bull, double: this.#isDouble, c: q.c, q: q.q, unit: q.unit,
       line: q.bull ? null : q.line, lineText: q.bull ? null : (q.lineText || `${say(q.line)}${q.unit ? ` ${q.unit}` : ''}`),
       // The answer only once it is revealed: phones see this view too.
       a: shown ? q.a : null, aText: shown ? `${say(q.a)}${q.unit ? ` ${q.unit}` : ''}` : null, fact: shown ? q.fact : null,

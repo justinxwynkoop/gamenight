@@ -21,6 +21,7 @@ export function mount(container, { send }) {
       h('div', { class: 'ou-box' },
         h('p', {}, 'Every question has a number for an answer and a line. Is the real number ', h('b', { style: { color: 'var(--ou-more)' } }, 'more'), ' or ', h('b', { style: { color: 'var(--ou-less)' } }, 'less'), '? Right answers score 10.'),
         h('p', {}, 'You get two Sure Things: double points if you are right, minus 10 if you are wrong.'),
+        h('p', {}, 'Bonuses: the only one right is a Lone Wolf (+10), and three or more in a row earns +5 a question. The last More-or-Less question counts double.'),
         s.bullseye ? h('p', {}, 'The last question is the Bullseye: type your best guess, and the closest wins 30.') : null),
       h('div', { class: 'ou-box' }, h('h2', {}, 'How long?'),
         h('div', { class: 'ou-seg' }, g.lengths.map((len) => h('button', { type: 'button', class: s.length === len ? 'on' : '', onclick: () => send({ t: 'rules', length: len }) }, `${len} questions`))),
@@ -35,7 +36,7 @@ export function mount(container, { send }) {
   function qcard(g) {
     const q = g.question;
     return h('div', { class: 'ou-qcard' },
-      h('div', { class: 'top' }, h('span', {}, q.c || ''), h('span', {}, q.bull ? 'Bullseye' : `${q.n} of ${q.regular}`)),
+      h('div', { class: 'top' }, h('span', {}, q.c || ''), h('span', {}, q.bull ? 'Bullseye' : q.double ? `${q.n} of ${q.regular} · ×2 points` : `${q.n} of ${q.regular}`)),
       h('div', { class: 'q' }, q.q),
       q.bull ? null : h('div', { class: 'line' }, 'More or less than', h('b', {}, q.lineText)));
   }
@@ -78,7 +79,10 @@ export function mount(container, { send }) {
     if (!r || (r.pick == null && r.guess == null)) verdict = h('div', { class: 'ou-verdict none' }, h('b', {}, 'No answer'), h('span', {}, `It was ${q.aText}`));
     else if (q.bull) verdict = h('div', { class: `ou-verdict ${r.right ? 'yes' : 'no'}` }, h('b', {}, r.exact ? 'Dead on!' : r.right ? 'Closest!' : 'Not the closest'), h('span', {}, `It was ${q.aText}. You said ${say(r.guess)}.`), r.points ? h('div', { class: 'pts' }, `+${r.points}`) : null);
     else verdict = h('div', { class: `ou-verdict ${r.right ? 'yes' : 'no'}` }, h('b', {}, r.right ? 'Right!' : 'Wrong'), h('span', {}, `It was ${q.aText}: ${g.result.right === 'more' ? 'more' : 'less'}.`),
-      h('div', { class: 'pts' }, r.points > 0 ? `+${r.points}` : String(r.points)), r.streak >= 3 ? h('span', {}, `🔥 ${r.streak} in a row`) : null);
+      h('div', { class: 'pts' }, r.points > 0 ? `+${r.points}` : String(r.points)),
+      r.wolf ? h('span', {}, '🐺 Lone Wolf bonus') : null,
+      r.streak >= 3 ? h('span', {}, `🔥 ${r.streak} in a row${r.right ? ': streak bonus' : ''}`) : null,
+      r.double ? h('span', {}, '×2 Double points') : null);
     return [verdict, standing(g, me), q.fact ? h('div', { class: 'ou-box' }, h('p', {}, q.fact)) : null,
       h('button', { type: 'button', class: 'ou-btn go', onclick: () => send({ t: 'next' }) }, q.n >= q.of ? 'See the final scores' : 'Next question')];
   }

@@ -37,7 +37,8 @@ function sidebar(g) {
       return h('div', { class: `nb-srow ${p.answered && g.phase === 'question' ? 'in' : ''} ${missed ? 'duh' : ''} ${g.phase === 'reveal' && !missed && picks[p.id]?.choice === g.question.correct ? 'yes' : ''}` },
         brainLine(p, g.startBrains, { lost: picks[p.id]?.lost ?? 0, size: '4.6vmin' }),
         g.phase === 'question' ? h('span', { class: 'lk' }, p.answered ? '✓' : '…') : null,
-        missed ? h('span', { class: 'stamp' }, 'DUH!') : null);
+        missed ? h('span', { class: 'stamp' }, 'DUH!') : null,
+        g.phase === 'reveal' && picks[p.id]?.gained ? h('span', { class: 'stamp boost' }, '+1 🧠') : null);
     }));
 }
 
@@ -73,7 +74,7 @@ function introScreen(g) {
         h('div', { class: 'num' }, h('small', {}, 'Question'), String(g.number)),
         h('div', { class: 'nbc' }, q.cat),
         levelBadge(q, { big: true }),
-        h('div', { class: 'warn' }, q.level === 1 ? 'Everybody knows this one…' : q.level === 3 ? 'A tough one: it only costs 1 to miss' : 'You really should know this')),
+        h('div', { class: 'warn' }, q.final ? `Final question: a miss costs ${q.cost}!` : q.level === 1 ? 'Everybody knows this one…' : q.level === 3 ? 'A tough one: it only costs 1 to miss' : 'You really should know this')),
       sidebar(g)));
 }
 
@@ -107,7 +108,7 @@ export function lobby(v, ctx) {
       h('div', { class: 'left' },
         h('div', { class: 'pitch' }, 'Trivia about things you ', h('em', {}, 'really'), ' ought to know. Everyone starts with ', h('b', {}, `${g.startBrains} brain cells`), '. Get it right and keep them. Miss, and you lose some.'),
         h('div', { class: 'nb-costs' }, g.levels.map((l) => h('div', { class: `cost lv${l.level}` }, h('b', {}, `−${l.cost}`), h('span', {}, l.name), h('small', {}, l.level === 1 ? 'everybody knows it' : l.level === 2 ? 'you should know it' : 'honestly, tough')))),
-        h('div', { class: 'hint' }, 'The easier the question, the more it costs to miss it.'),
+        h('div', { class: 'hint' }, 'The easier the question, the more it costs to miss it. The quickest right answer wins a brain cell back, and the final question costs double.'),
         h('div', { class: 'nb-roster' }, n ? g.players.map((p) => h('div', { class: 'pl', style: { '--pc': p.color } }, brain(1, { size: '3.4vmin' }), h('span', {}, p.name))) : h('div', { class: 'none' }, 'Nobody yet: scan the code to join')),
         h('div', { class: 'say' }, n ? 'Anyone presses Start on their phone' : '', ctx.info?.code ? h('small', {}, 'Join at ', h('b', {}, ctx.info.site), ' with code ', h('b', { class: 'roomcode' }, ctx.info.code)) : null)),
       h('div', { class: 'qr-big' }, ctx.qr())));
