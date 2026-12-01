@@ -33,6 +33,7 @@
   var __accessCheck = (obj, member, msg) => member.has(obj) || __typeError("Cannot " + msg);
   var __privateGet = (obj, member, getter) => (__accessCheck(obj, member, "read from private field"), getter ? getter.call(obj) : member.get(obj));
   var __privateAdd = (obj, member, value) => member.has(obj) ? __typeError("Cannot add the same private member more than once") : member instanceof WeakSet ? member.add(obj) : member.set(obj, value);
+  var __privateSet = (obj, member, value, setter) => (__accessCheck(obj, member, "write to private field"), setter ? setter.call(obj, value) : member.set(obj, value), value);
   var __privateMethod = (obj, member, method) => (__accessCheck(obj, member, "access private method"), method);
 
   // lib.js
@@ -7247,6 +7248,7 @@
   var GAME8 = "reversi";
   var NAME4 = "Reversi";
   var SIZE = 8;
+  var ENDGAME = 44;
   var PLAYERS2 = 2;
   var DISCS2 = ["black", "white"];
   function startBoard() {
@@ -7488,6 +7490,7 @@
   };
   begin_fn2 = function() {
     this.board = startBoard();
+    this.room.show?.resetLead();
     this.turn = this.firstMover;
     this.hover = null;
     this.last = null;
@@ -7524,6 +7527,8 @@
     } else if (flipped >= 6) {
       show.say(flipped >= 9 ? "Mega flip!" : "Big flip!", { sub: `**${p?.name ?? "Someone"}** flips ${flipped} discs`, color: p?.color, tone: "fun", at, sounds: ["whoosh", { n: "boom", at: 200 }] });
     }
+    const n = counts(this.board);
+    show.lead(this.seats.map((id, x) => ({ id, name: who(x)?.name ?? "Someone", color: who(x)?.color, score: n[x] })), { quiet: this.moves < ENDGAME, at: at + 300 });
     if (this.pass) {
       const q = who(this.pass.seat);
       show.say("Skipped!", { sub: `**${q?.name ?? "Someone"}** has no move`, color: q?.color, tone: "bad", at: at + 200, sounds: ["boing"] });
@@ -8048,6 +8053,12 @@
         if (this.seats.length === 2) show.say("Skipped!", { sub: `Sorry, **${v?.name ?? "Someone"}**`, color: v?.color, tone: "bad", at, hold: quick, sounds: ["boing"] });
         else show.say("Reverse!", { sub: "The other way round", tone: "cool", at, hold: quick, sounds: ["whoosh"] });
         break;
+      case "wild": {
+        const hex = { red: "#ff4d4d", yellow: "#ffd23f", green: "#2ee66b", blue: "#38d6ff" }[this.color];
+        const name = this.color ? `${this.color[0].toUpperCase()}${this.color.slice(1)}` : "";
+        show.say("Wild!", { sub: `**${name}** it is`, color: hex, tone: "fun", at, hold: quick, sounds: ["whoosh"] });
+        break;
+      }
       default:
         break;
     }
@@ -8132,10 +8143,12 @@
   }
   var holeScore = (slots) => scoreSlots(slots).total;
   var visibleScore = (slots) => scoreSlots(slots, { onlyUp: true }).total;
-  var _CardGolfGame_instances, reset_fn7, changed_fn10, seatOf_fn4, player_fn6, name_fn4, shuffle_fn4, deal_fn3, opened_fn, finishGame_fn, seat_fn, slot_fn, endTurn_fn, endHole_fn, holeMoments_fn, line_fn7, pubSlot_fn;
+  var _CardGolfGame_instances, reset_fn7, changed_fn10, seatOf_fn4, player_fn6, name_fn4, shuffle_fn4, deal_fn3, opened_fn, finishGame_fn, seat_fn, slot_fn, endTurn_fn, _pairs, endHole_fn, holeMoments_fn, line_fn7, pubSlot_fn;
   var CardGolfGame = class {
     constructor(room) {
       __privateAdd(this, _CardGolfGame_instances);
+      /** Matched columns each player had face up after their last turn (runtime only), to call out a new one. */
+      __privateAdd(this, _pairs, {});
       this.room = room;
       __privateMethod(this, _CardGolfGame_instances, reset_fn7).call(this);
     }
@@ -8513,6 +8526,7 @@
     this.held = null;
     this.finisher = null;
     this.moves = 0;
+    __privateSet(this, _pairs, {});
     this.last = { n: 0, text: `Hole ${this.hole}: everyone turns over two cards` };
     if (this.hole === HOLES && HOLES > 1) finalRound(this.room.show, "Final hole!", { at: 300 });
     this.phase = "playing";
@@ -8546,6 +8560,11 @@
     this.moves += 1;
     this.last = { n: this.moves, text: text2 };
     const pid = this.seats[seat];
+    const pairs = scoreSlots(this.grids[pid], { onlyUp: true }).columns.filter((c) => c.match).length;
+    if (pairs > (__privateGet(this, _pairs)[pid] ?? 0)) {
+      this.room.show?.say(pairs >= 2 ? "Another pair!" : "Pair!", { sub: `**${__privateMethod(this, _CardGolfGame_instances, name_fn4).call(this, pid)}** cancels a column out`, color: __privateMethod(this, _CardGolfGame_instances, player_fn6).call(this, pid)?.color, tone: "good", at: 500, hold: 1300, sounds: ["coins"] });
+    }
+    __privateGet(this, _pairs)[pid] = pairs;
     if (this.finisher === null && this.grids[pid].every((s) => s.up)) {
       this.finisher = seat;
       this.last.text += `. That was the last card: everyone else gets one more turn`;
@@ -8559,6 +8578,7 @@
     this.turn = next;
     __privateMethod(this, _CardGolfGame_instances, changed_fn10).call(this);
   };
+  _pairs = new WeakMap();
   endHole_fn = function() {
     const text2 = this.last.text;
     for (const pid of this.seats) {

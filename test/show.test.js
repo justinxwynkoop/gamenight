@@ -122,3 +122,38 @@ test('the show sounds on the website, in the Apple TV app and in its list of nam
   for (const n of ['vo-winner', 'cheer', 'popper', 'clap', 'vo-tie', 'riser', 'vo-final-round', 'slam', 'leader']) assert.ok(web.includes(n), n);
   assert.match(audio, /show/);
 });
+
+test('Last Card calls out the colour a Wild picks', () => {
+  const room = new Room({ games: GAMES, now: () => 1000, random: () => 0.37 });
+  room.chooseGame('lastcard');
+  const ps = [room.join({ name: 'A' }), room.join({ name: 'B' })];
+  for (const p of ps) room.setConnected(p.id, true);
+  room.playerMessage(ps[0].id, { t: 'start' });
+  const g = room.game;
+  const mover = g.seats[g.turn];
+  g.hands[mover] = [{ id: 9001, color: 'wild', kind: 'wild' }, { id: 9002, color: 'blue', kind: '3' }, { id: 9003, color: 'red', kind: '4' }];
+  room.playerMessage(mover, { t: 'play', card: 9001, color: 'blue' });
+  const m = room.show.view().moments.at(-1);
+  assert.equal(m.text, 'Wild!');
+  assert.equal(m.sub, '**Blue** it is');
+});
+
+test('Card Golf calls out a new pair on the table', () => {
+  const room = new Room({ games: GAMES, now: () => 1000, random: () => 0.37 });
+  room.chooseGame('cardgolf');
+  const ps = [room.join({ name: 'A' }), room.join({ name: 'B' })];
+  for (const p of ps) room.setConnected(p.id, true);
+  room.playerMessage(ps[0].id, { t: 'start' });
+  const g = room.game;
+  // Everyone turns two cards over; then rig the mover's first column so turning its bottom card makes a pair.
+  for (const p of ps) for (const slot of [2, 3]) room.playerMessage(p.id, { t: 'flip', slot });
+  const pid = g.seats[g.turn];
+  const grid = g.grids[pid];
+  grid[0] = { card: { value: 7 }, up: true };
+  grid[4] = { card: { value: 7 }, up: false };
+  g.discard.push({ value: 7 });
+  room.playerMessage(pid, { t: 'take', from: 'discard' });
+  room.playerMessage(pid, { t: 'swap', slot: 4 });
+  const texts = room.show.view().moments.map((m) => m.text);
+  assert.ok(texts.includes('Pair!'), JSON.stringify(texts));
+});

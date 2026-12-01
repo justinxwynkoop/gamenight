@@ -219,6 +219,12 @@ export class LastCardGame {
         if (this.seats.length === 2) show.say('Skipped!', { sub: `Sorry, **${v?.name ?? 'Someone'}**`, color: v?.color, tone: 'bad', at, hold: quick, sounds: ['boing'] });
         else show.say('Reverse!', { sub: 'The other way round', tone: 'cool', at, hold: quick, sounds: ['whoosh'] });
         break;
+      case 'wild': {
+        const hex = { red: '#ff4d4d', yellow: '#ffd23f', green: '#2ee66b', blue: '#38d6ff' }[this.color];
+        const name = this.color ? `${this.color[0].toUpperCase()}${this.color.slice(1)}` : '';
+        show.say('Wild!', { sub: `**${name}** it is`, color: hex, tone: 'fun', at, hold: quick, sounds: ['whoosh'] });
+        break;
+      }
       default: break;
     }
   }
