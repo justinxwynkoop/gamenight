@@ -128,7 +128,7 @@ export class CardGolfGame {
     for (const pid of this.seats) this.grids[pid] = Array.from({ length: SLOTS }, () => ({ card: this.draw.pop(), up: false }));
     this.discard = [this.draw.pop()];
     this.turn = this.starter % this.seats.length;
-    this.held = null; this.finisher = null; this.moves = 0;
+    this.held = null; this.finisher = null; this.moves = 0; this.#pairs = {};
     this.last = { n: 0, text: `Hole ${this.hole}: everyone turns over two cards` };
     if (this.hole === HOLES && HOLES > 1) finalRound(this.room.show, 'Final hole!', { at: 300 });
     this.phase = 'playing';
@@ -256,6 +256,12 @@ export class CardGolfGame {
     this.moves += 1;
     this.last = { n: this.moves, text };
     const pid = this.seats[seat];
+    // A new matched column on the table (two of a kind cancel out): called out on the TV.
+    const pairs = scoreSlots(this.grids[pid], { onlyUp: true }).columns.filter((c) => c.match).length;
+    if (pairs > (this.#pairs[pid] ?? 0)) {
+      this.room.show?.say(pairs >= 2 ? 'Another pair!' : 'Pair!', { sub: `**${this.#name(pid)}** cancels a column out`, color: this.#player(pid)?.color, tone: 'good', at: 500, hold: 1300, sounds: ['coins'] });
+    }
+    this.#pairs[pid] = pairs;
     if (this.finisher === null && this.grids[pid].every((s) => s.up)) {
       this.finisher = seat;
       this.last.text += `. That was the last card: everyone else gets one more turn`;
@@ -266,6 +272,8 @@ export class CardGolfGame {
     this.turn = next;
     this.#changed();
   }
+  /** Matched columns each player had face up after their last turn (runtime only), to call out a new one. */
+  #pairs = {};
   #endHole() {
     const text = this.last.text;
     for (const pid of this.seats) { for (const s of this.grids[pid]) s.up = true; const sc = holeScore(this.grids[pid]); this.scores[pid].push(sc); this.totals[pid] += sc; }

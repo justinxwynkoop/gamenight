@@ -13,6 +13,8 @@ import { crown } from '../show.js';
 const GAME = 'reversi';
 export const NAME = 'Reversi';
 export const SIZE = 8;
+/** Moves into the game after which a change of leader is called out (the last 16 squares). */
+export const ENDGAME = 44;
 export const PLAYERS = 2;
 /** The two colours: the first player to join is Black, the second White, for as long as the room lasts. */
 export const DISCS = ['black', 'white'];
@@ -100,6 +102,7 @@ export class ReversiGame {
   }
   #begin() {
     this.board = startBoard();
+    this.room.show?.resetLead();
     this.turn = this.firstMover;
     this.hover = null; this.last = null; this.pass = null; this.moves = 0;
     this.winner = null; this.draw = false;
@@ -177,6 +180,9 @@ export class ReversiGame {
     } else if (flipped >= 6) {
       show.say(flipped >= 9 ? 'Mega flip!' : 'Big flip!', { sub: `**${p?.name ?? 'Someone'}** flips ${flipped} discs`, color: p?.color, tone: 'fun', at, sounds: ['whoosh', { n: 'boom', at: 200 }] });
     }
+    // Who leads on discs, watched all game and called out only in the endgame, when a swing really matters.
+    const n = counts(this.board);
+    show.lead(this.seats.map((id, x) => ({ id, name: who(x)?.name ?? 'Someone', color: who(x)?.color, score: n[x] })), { quiet: this.moves < ENDGAME, at: at + 300 });
     if (this.pass) {
       const q = who(this.pass.seat);
       show.say('Skipped!', { sub: `**${q?.name ?? 'Someone'}** has no move`, color: q?.color, tone: 'bad', at: at + 200, sounds: ['boing'] });

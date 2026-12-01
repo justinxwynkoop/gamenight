@@ -604,8 +604,8 @@ and Reversi share a gentle loop), and Last Card and Card Golf have real card sou
 announcer: a new leader, the final question (or hole, or mission), the winner and a tie, and each game's own moments: a lone
 wolf, a streak, a bold bet gone wrong and Everybody or Nobody in Over Under; Flawless, Duh, a lightning answer and the danger
 zone in No-Brainer; a wedge and the winning question in Pie Chase; match point in Guys vs Gals; a block and a double threat in
-Connect Four; a corner, a big flip and a skipped turn in Reversi; Draw Four, Skip, Reverse, Last card and Caught in Last Card;
-a hole under par and the last turn in Card Golf; a mission's result and the last chance in Spy Night. The rules decide what is a
+Connect Four; a corner, a big flip, a skipped turn and a change of leader in the endgame in Reversi; Draw Four, Skip, Reverse, a Wild's colour, Last card and Caught in Last Card;
+a new pair, a hole under par and the last turn in Card Golf; a mission's result and the last chance in Spy Night. The rules decide what is a
 moment (`games/show.js`), so the website's TV and the Apple TV call out the same ones. All its sounds are CC0 (credits in
 `public/builtin-sounds/show/CREDITS.txt`).
 
