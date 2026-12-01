@@ -1,0 +1,19 @@
+Every file here is CC0 (public domain dedication), free for any use, and none is a recording of a TV show or a board game.
+They were cut, levelled and looped by tv-app/Tools/make_show_sounds.py (run it again to remake them) from:
+  - Alvana Audio, https://github.com/seyedpouramir/alvana-audio (HoliznaCC0's music; Kenney's Casino Audio and Music Jingles)
+  - Free SFX Library, https://github.com/Robj1925/free-sfx-library (SFX Kit by Wyzowl, Soundkit by Soundza, PlinkFX,
+    sound-cc0 by Code for FUKUI, Ben Burnes' Slide Whistle pack, Kenney's two Voiceover packs)
+
+Card Golf's own music and real card sounds: roundstart = the deal, lock = a card swapped in, pick = a card drawn,
+reveal = a card turned over, fanfare = the win, join = a player joins.
+
+roundstart.mp3: Kenney, Casino Audio (card-shuffle.wav)
+lock.mp3: Kenney, Casino Audio (card-place-3.wav)
+pick.mp3: Kenney, Casino Audio (card-slide-3.wav)
+reveal.mp3: Kenney, Casino Audio (card-fan-1.wav)
+fanfare.mp3: Kenney, Music Jingles (steel-drum-07.wav)
+join.mp3: Kenney, Casino Audio (card-shove-2.wav)
+lobby.mp3: "Earth" by HoliznaCC0 (upbeat), trimmed on its bars to loop
+think.mp3: "Creature Comforts" by HoliznaCC0 (lofi), trimmed on its bars to loop
+
+The Apple TV app has the same files as cardgolf__<name>.m4a in GameNight/Sounds/.

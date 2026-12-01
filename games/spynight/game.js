@@ -7,6 +7,7 @@
 //
 // No sockets, files or real timers: reveals advance from tick(), and every time comes from room.now().
 import { GameError, fail } from '../../lib.js';
+import { crown, finalRound } from '../show.js';
 
 const GAME = 'spynight';
 export const MIN_PLAYERS = 5;
@@ -211,6 +212,7 @@ export class SpyNightGame {
     }
     this.rejects += 1;
     if (this.rejects >= MAX_REJECTS) { this.#end('spies', `${MAX_REJECTS} teams in a row were rejected`); return; }
+    if (this.rejects === MAX_REJECTS - 1) this.room.show?.say('Last chance!', { sub: 'Reject one more team and the Spies win', tone: 'hot', at: 300, sounds: ['heartbeat', { n: 'vo-hurry-up', at: 200 }] });
     this.#nextLeader();
     this.#startTeam();
   }
@@ -235,6 +237,10 @@ export class SpyNightGame {
     const entry = { mission: this.mission + 1, size: this.team.length, team: this.team.slice(), leaderId: this.leaderId, success, fails, needed, cards };
     this.track.push(entry);
     this.lastMission = { success, fails, needed };
+    this.room.show?.say(success ? 'Mission success!' : 'Sabotage!', {
+      sub: success ? (fails ? `${fails} Fail card, but it held` : 'Every card was a Success') : `${fails} Fail card${fails === 1 ? '' : 's'} in the pile`,
+      tone: success ? 'good' : 'bad', at: 600, sounds: success ? ['swell', { n: 'clap', at: 300 }] : ['boom', { n: 'fail', at: 300 }],
+    });
     this.#to('mission-result');
     this.#setTimer(T.missionResult, () => this.#afterMission());
     this.#changed();
@@ -246,6 +252,7 @@ export class SpyNightGame {
     if (good >= WINS) { this.#end('resistance', `${WINS} missions succeeded`); return; }
     if (bad >= WINS) { this.#end('spies', `${WINS} missions failed`); return; }
     this.mission += 1; this.rejects = 0;
+    if (good === WINS - 1 && bad === WINS - 1) finalRound(this.room.show, 'Final mission!', { sub: 'This one decides it' });
     this.#nextLeader();
     this.#startTeam();
   }
@@ -253,6 +260,7 @@ export class SpyNightGame {
     this.winner = winner; this.why = why;
     this.#to('gameover');
     this.timer = null;
+    crown(this.room.show, [{ name: winner === 'spies' ? 'The Spies' : 'The Resistance', color: winner === 'spies' ? '#ff4d4d' : '#38d6ff' }], { at: 1500, sub: why, plural: winner === 'spies' });
     this.#changed();
   }
 

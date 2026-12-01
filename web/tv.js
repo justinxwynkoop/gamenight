@@ -7,6 +7,7 @@ import { h, ink, connect, unitById, qrImg, setQrKey, setQrSvg, setHostQrSvg, hos
 import { audio } from './audio.js';
 import { menuScreen } from './menu.js';
 import { celebrate } from './fireworks.js';
+import { showMoments, clearShow } from './show.js';
 
 keepAwake();
 
@@ -137,16 +138,21 @@ function lobbyMusic(v) {
   if (audio.musicOwner !== owner || audio.upgrade('lobby')) audio.music('lobby', { owner, loop: true, fallback: 'think' });
 }
 audio.ready.then(() => { if (last) lobbyMusic(last); });
+// A game's own recordings arrive the first time it comes up: start its theme (and the music under its play) then.
+audio.onLoaded(() => { if (last) { lobbyMusic(last); render(last); } });
 
 /** Sound cues: the settings, the host's test button, then whatever the active game wants to play. */
 function effects(prev, v) {
   audio.configure(v.room.settings);
   audio.setGame(v.game?.game ?? null);
   lobbyMusic(v);
-  if (!prev) return;
+  if (!prev) { if (v.game) showMoments(null, v, sound); return; }
   if (prev.room.settings?.ping !== v.room.settings?.ping) audio.play('correct');
   const mod = v.game && loaded[v.game.game];
   if (mod?.onChange && prev.game?.game === v.game.game) mod.onChange(prev, v, sound);
+  // The big moments the rules call out (a lead change, the final round, a streak...): their sounds and headlines.
+  // In the lobby they are only noted (and anything still showing is cleared).
+  showMoments(prev, v, sound, { quiet: !v.room.inProgress });
 }
 
 function lobby(v) {

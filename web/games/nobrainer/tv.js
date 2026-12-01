@@ -117,6 +117,8 @@ export function render(v, ctx) {
   loadStyles();
   const g = v.game;
   celebrate(g.phase === 'over' ? `nb-${g.games}-${g.winners.join('')}` : null, FIREWORKS);
+  // The music under the play: its quiz music loops while a question is up.
+  if (g.phase === 'question') { if (!ctx?.sound?.musicPlaying?.()) ctx?.sound?.music?.('think', { owner: 'game', loop: true }); } else ctx?.sound?.stopMusic?.('game');
   if (g.phase === 'over') return overScreen(g);
   if (g.phase === 'intro') return introScreen(g);
   if (g.phase === 'question' || g.phase === 'reveal') return questionScreen(g);

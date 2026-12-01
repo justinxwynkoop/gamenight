@@ -76,3 +76,17 @@ extension DisplayScreen {
         (!inProgress || game.phase == "lobby") ? .lobby : .lastCard
     }
 }
+
+extension SoundPlanner {
+    /// Last Card (real card recordings, tv-app/Tools/make_show_sounds.py): a player joins (join), the cards are dealt
+    /// (roundstart), every move (lock), someone can be caught on their last card (strike), the winner (fanfare). The music
+    /// under the play loops from the deal to the end. Follows the web TV (public/games/lastcard/tv.js, onChange).
+    static func lastCardPlan(from before: LastCardState, to after: LastCardState, into plan: inout SoundPlan) {
+        if after.phase == "lobby", before.phase == "lobby", after.players.count > before.players.count { plan.cues.append(.join) }
+        plan.playMusic = after.phase == "playing"
+        if before.phase != "playing", after.phase == "playing" { plan.cues.append(.roundstart) }
+        if after.phase == "playing", before.phase == "playing", after.moves != before.moves { plan.cues.append(.lock) }
+        if after.phase == "playing", let caught = after.catchable, caught != before.catchable { plan.cues.append(.strike) }
+        if before.phase == "playing", after.phase == "over" { plan.cues.append(.fanfare) }
+    }
+}

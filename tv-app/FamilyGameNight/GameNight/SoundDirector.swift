@@ -267,8 +267,21 @@ final class SoundDirector {
             if let data = custom[name] { return data }
             // Pie Chase has no recordings of its own and uses Jeopardy's (public/audio.js does the same).
             if let borrowed, let data = custom["\(borrowed)/\(name)"] { return data }
+            // Last of all the show layer's own (a drumroll, the crowd, the announcer).
+            if let data = custom["show/\(name)"] { return data }
         }
         return nil
+    }
+
+    /// Plays one of the show layer's sounds, or a game's own file, by name (a moment's sounds). Nothing if there is no file.
+    func playNamed(_ name: String) {
+        guard enabled, volume > 0 else { return }
+        if let cue = SoundCue(rawValue: name) { play(cue); return }
+        guard let data = customSound([name]), let player = try? AVAudioPlayer(data: data) else { return }
+        player.volume = Float(volume)
+        player.prepareToPlay()
+        player.play()
+        keepAlive(player)
     }
 
     private func stopMusic(owner: MusicOwner? = nil) {

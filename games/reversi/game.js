@@ -8,6 +8,7 @@
 //
 // No sockets, files or real timers: everything happens when a message arrives.
 import { GameError, fail, int } from '../../lib.js';
+import { crown } from '../show.js';
 
 const GAME = 'reversi';
 export const NAME = 'Reversi';
@@ -154,7 +155,32 @@ export class ReversiGame {
     } else {
       this.#finish();
     }
+    this.#callOut(seat, r, c, flips.length);
     this.#changed();
+  }
+  /** The big moments of a move: a corner, a big flip, a skipped turn, the end. */
+  #callOut(seat, r, c, flipped) {
+    const show = this.room.show;
+    if (!show) return;
+    const who = (x) => this.#player(this.seats[x]);
+    const p = who(seat);
+    const at = 500;   // the discs turn over on the TV
+    if (this.phase === 'over') {
+      const [black, white] = counts(this.board);
+      if (this.draw) show.say("It's a draw!", { sub: `${black} discs each`, tone: 'cool', at: 1200, sounds: ['gong', { n: 'vo-tie', at: 300 }] });
+      else crown(show, [who(this.winner)].filter(Boolean), { at: 1400, sub: `${Math.max(black, white)} discs to ${Math.min(black, white)}` });
+      return;
+    }
+    const edge = SIZE - 1;
+    if ((r === 0 || r === edge) && (c === 0 || c === edge)) {
+      show.say('Corner!', { sub: `**${p?.name ?? 'Someone'}** takes a corner`, color: p?.color, tone: 'gold', at, sounds: ['slam', { n: 'coins', at: 150 }] });
+    } else if (flipped >= 6) {
+      show.say(flipped >= 9 ? 'Mega flip!' : 'Big flip!', { sub: `**${p?.name ?? 'Someone'}** flips ${flipped} discs`, color: p?.color, tone: 'fun', at, sounds: ['whoosh', { n: 'boom', at: 200 }] });
+    }
+    if (this.pass) {
+      const q = who(this.pass.seat);
+      show.say('Skipped!', { sub: `**${q?.name ?? 'Someone'}** has no move`, color: q?.color, tone: 'bad', at: at + 200, sounds: ['boing'] });
+    }
   }
   #finish() {
     const [black, white] = counts(this.board);

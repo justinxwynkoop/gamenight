@@ -8,12 +8,15 @@ import Foundation
 struct ServerState: Decodable, Equatable {
     var room: RoomState
     var game: ActiveGame
+    /// The game's big moments to call out (`game.show`, every game but Jeopardy, Feud and Singo; see ShowMoments.swift).
+    var show: ShowView?
 
     private enum CodingKeys: String, CodingKey { case room, game }
 
-    init(room: RoomState, game: ActiveGame) {
+    init(room: RoomState, game: ActiveGame, show: ShowView? = nil) {
         self.room = room
         self.game = game
+        self.show = show
     }
 
     init(from decoder: Decoder) throws {
@@ -24,6 +27,7 @@ struct ServerState: Decodable, Equatable {
             return
         }
         let header = try container.decode(GameHeader.self, forKey: .game)
+        show = header.show
         switch header.game {
         case "jeopardy":
             game = .jeopardy(try container.decode(JeopardyState.self, forKey: .game))
@@ -156,6 +160,16 @@ struct ServerState: Decodable, Equatable {
 
 private struct GameHeader: Decodable {
     let game: String
+    let show: ShowView?
+
+    private enum CodingKeys: String, CodingKey { case game, show }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        game = try c.decode(String.self, forKey: .game)
+        // A show that can't be read never blanks the screen.
+        show = try? c.decodeIfPresent(ShowView.self, forKey: .show)
+    }
 }
 
 /// Which game the server is running, as far as this app understands it.

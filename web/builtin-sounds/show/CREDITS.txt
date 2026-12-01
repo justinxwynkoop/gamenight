@@ -1,0 +1,46 @@
+Every file here is CC0 (public domain dedication), free for any use, and none is a recording of a TV show or a board game.
+They were cut, levelled and looped by tv-app/Tools/make_show_sounds.py (run it again to remake them) from:
+  - Alvana Audio, https://github.com/seyedpouramir/alvana-audio (HoliznaCC0's music; Kenney's Casino Audio and Music Jingles)
+  - Free SFX Library, https://github.com/Robj1925/free-sfx-library (SFX Kit by Wyzowl, Soundkit by Soundza, PlinkFX,
+    sound-cc0 by Code for FUKUI, Ben Burnes' Slide Whistle pack, Kenney's two Voiceover packs)
+
+The show layer every game shares (games/show.js picks them, public/show.js and the Apple TV's ShowStage.swift play them):
+the drumroll, the crowd, the stingers and the announcer (vo-...).
+
+drumroll.mp3: a snare roll and a crash cymbal from Soundkit by Soundza, with a boom from SFX Kit by Wyzowl
+riser.mp3: SFX Kit by Wyzowl (riser-2s-strong.wav)
+boom.mp3: SFX Kit by Wyzowl (boom-hit-strong.wav)
+slam.mp3: SFX Kit by Wyzowl (cinematic-drum-big.wav)
+whoosh.mp3: SFX Kit by Wyzowl (whoosh-fast-hard.wav)
+swell.mp3: SFX Kit by Wyzowl (reverse-whoosh-medium-strong.wav)
+cheer.mp3: Soundkit by Soundza (stadium-crowd-applause.wav)
+clap.mp3: SFX Kit by Wyzowl (celebration-applause-small.wav)
+laugh.mp3: sound-cc0 by Code for FUKUI (wahaha.wav)
+fail.mp3: Ben Burnes, Slide Whistle pack (Fast Drop.wav)
+flop.mp3: Ben Burnes, Slide Whistle pack (Wobble Fall.wav)
+zoom.mp3: Ben Burnes, Slide Whistle pack (Quick Rise.wav)
+heartbeat.mp3: a heartbeat from PlinkFX, repeated and speeding up
+hurry.mp3: SFX Kit by Wyzowl (time-clock-fast.wav)
+popper.mp3: SFX Kit by Wyzowl (celebration-popper.wav)
+streak.mp3: Kenney, Music Jingles (hit-11.wav)
+leader.mp3: Kenney, Music Jingles (sax-03.wav)
+lonewolf.mp3: Kenney, Music Jingles (pizzicato-07.wav)
+jackpot.mp3: Kenney, Music Jingles (steel-drum-07.wav)
+boing.mp3: Kenney, via Alvana Audio (misc/spring-03.wav)
+gong.mp3: Kenney, via Alvana Audio (impact/gong-01.wav)
+coins.mp3: Kenney, Casino Audio (chips-handle-5.wav)
+vo-final-round.mp3: Kenney, Voiceover Pack: Fighter (final_round.ogg)
+vo-winner.mp3: Kenney, Voiceover Pack: Fighter (winner.ogg)
+vo-sudden-death.mp3: Kenney, Voiceover Pack: Fighter (sudden_death.ogg)
+vo-tie-breaker.mp3: Kenney, Voiceover Pack: Fighter (tie_breaker.ogg)
+vo-combo.mp3: Kenney, Voiceover Pack: Fighter (combo.ogg)
+vo-flawless.mp3: Kenney, Voiceover Pack: Fighter (flawless_victory.ogg)
+vo-ready.mp3: Kenney, Voiceover Pack: Fighter (ready.ogg)
+vo-begin.mp3: Kenney, Voiceover Pack: Fighter (begin.ogg)
+vo-tie.mp3: Kenney, Voiceover Pack (its_a_tie.ogg)
+vo-hurry-up.mp3: Kenney, Voiceover Pack (hurry_up.ogg)
+vo-time-over.mp3: Kenney, Voiceover Pack (time_over.ogg)
+vo-congratulations.mp3: Kenney, Voiceover Pack (congratulations.ogg)
+vo-new-record.mp3: Kenney, Voiceover Pack (new_highscore.ogg)
+
+The Apple TV app has the same files as show__<name>.m4a in GameNight/Sounds/.

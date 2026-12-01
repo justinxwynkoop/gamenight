@@ -6,6 +6,7 @@
 //
 // No sockets, files or real timers: everything happens when a message arrives.
 import { GameError, fail, int } from '../../lib.js';
+import { crown } from '../show.js';
 
 const GAME = 'connectfour';
 export const NAME = 'Connect Four';
@@ -45,6 +46,19 @@ export function winningLine(board, row, col) {
     if (line.length >= CONNECT) return line.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   }
   return null;
+}
+
+/** The columns where `seat` would win with its next disc. */
+export function winningColumns(board, seat) {
+  const cols = [];
+  for (let c = 0; c < COLS; c++) {
+    const r = landingRow(board, c);
+    if (r < 0) continue;
+    board[r][c] = seat;
+    if (winningLine(board, r, c)) cols.push(c);
+    board[r][c] = null;
+  }
+  return cols;
 }
 
 export class ConnectFourGame {
@@ -131,6 +145,7 @@ export class ConnectFourGame {
     if (!(c >= 0 && c < COLS)) fail('Pick one of the seven columns');
     const row = landingRow(this.board, c);
     if (row < 0) fail('That column is full: pick another');
+    const threats = winningColumns(this.board, 1 - seat);   // where the other player could have won next
     this.board[row][c] = seat;
     this.moves += 1;
     this.last = { seat, col: c, row, n: this.moves };
@@ -146,7 +161,28 @@ export class ConnectFourGame {
     } else {
       this.turn = 1 - seat;
     }
+    this.#callOut(seat, c, threats);
     this.#changed();
+  }
+
+  /** The big moments of a drop: four in a row, a draw, a block just in time, two ways to win at once. */
+  #callOut(seat, col, threats) {
+    const show = this.room.show;
+    if (!show) return;
+    const who = (x) => this.#player(this.seats[x]);
+    const p = who(seat);
+    const at = 550;   // the disc lands on the TV
+    if (this.phase === 'over') {
+      if (this.draw) show.say("It's a draw!", { sub: 'The board is full', tone: 'cool', at: 900, sounds: ['gong', { n: 'vo-tie', at: 300 }] });
+      else crown(show, [p].filter(Boolean), { at: 1400, sub: 'Four in a row!' });
+      return;
+    }
+    const next = winningColumns(this.board, seat);
+    if (next.length >= 2) {
+      show.say('Double threat!', { sub: `**${p?.name ?? 'Someone'}** has two ways to win`, color: p?.color, tone: 'hot', at, sounds: ['heartbeat', { n: 'slam', at: 100 }] });
+    } else if (threats.includes(col)) {
+      show.say('Blocked!', { sub: `**${p?.name ?? 'Someone'}** stops four in a row`, color: p?.color, tone: 'cool', at, sounds: ['slam', { n: 'clap', at: 250 }] });
+    }
   }
 
   // ---------- who may do what ----------

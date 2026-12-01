@@ -168,7 +168,7 @@ export function render(v, ctx) {
   const g = v.game;
   celebrate(g.phase === 'over' ? `ou-${g.games}-${g.winners.join(',')}` : null, ['#ff7a1a', '#ffd23f', '#22d3ee', '#a78bfa', '#ffffff']);
   // The thinking music runs while everyone is answering.
-  if (g.phase === 'vote') { if (!ctx?.sound?.musicPlaying?.()) ctx?.sound?.music?.('think', { owner: 'game', loop: false }); } else ctx?.sound?.stopMusic?.('game');
+  if (g.phase === 'vote') { if (!ctx?.sound?.musicPlaying?.()) ctx?.sound?.music?.('think', { owner: 'game', loop: true }); } else ctx?.sound?.stopMusic?.('game');
   if (g.phase === 'over') return over(g);
   if (!g.question) return h('div', { class: 'ou-tv' }, header(g));
   if (g.phase === 'intro') return intro(g);

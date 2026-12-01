@@ -4045,6 +4045,86 @@
     create: (room) => new SingoGame(room)
   };
 
+  // games/show.js
+  var KEEP = 6;
+  var Show = class {
+    constructor() {
+      this.seq = 0;
+      this.moments = [];
+      this.leader = void 0;
+    }
+    /** A new moment (see the top of this file). Returns it. */
+    say(text2, opts = {}) {
+      const m = { id: ++this.seq };
+      if (text2) m.text = String(text2);
+      for (const k of ["sub", "tone", "color", "at", "textAt", "hold", "big"]) if (opts[k] !== void 0 && opts[k] !== null) m[k] = opts[k];
+      const sounds = [].concat(opts.sounds ?? []).filter(Boolean);
+      if (sounds.length) m.sounds = sounds;
+      this.moments.push(m);
+      if (this.moments.length > KEEP) this.moments.splice(0, this.moments.length - KEEP);
+      return m;
+    }
+    /** Sounds alone, no headline. */
+    sound(sounds, at) {
+      return this.say(null, { sounds, at });
+    }
+    /**
+     * Looks at the scores and calls out a new leader: someone alone at the top who was not there last time. Higher is better
+     * unless `low` (golf). Nothing on the first look (the start of a game), and nothing while everyone is on 0.
+     * players: [{ id, name, color, score }]. Returns the moment, if there was one.
+     */
+    lead(players, { low = false, at = 0, sounds = ["leader"], quiet = false } = {}) {
+      const list = players.filter((p) => Number.isFinite(p.score));
+      if (list.length < 2) return null;
+      const best = low ? Math.min(...list.map((p) => p.score)) : Math.max(...list.map((p) => p.score));
+      const top = list.filter((p) => p.score === best);
+      const alone = top.length === 1 && !(best === 0 && list.every((p) => p.score === 0)) ? top[0] : null;
+      const before = this.leader;
+      this.leader = alone ? alone.id : null;
+      if (!alone || alone.id === before || before === void 0 || quiet) return null;
+      return this.say("New leader!", { sub: `**${alone.name}** takes the lead`, color: alone.color, tone: "gold", at, sounds });
+    }
+    /** Forget who led (a new game): the first look at the new scores calls nobody out. */
+    resetLead() {
+      this.leader = void 0;
+    }
+    view() {
+      return { seq: this.seq, moments: this.moments.map((m) => ({ ...m })) };
+    }
+  };
+  function names(list) {
+    const n = list.filter(Boolean);
+    if (n.length <= 1) return n[0] ?? "";
+    return `${n.slice(0, -1).join(", ")} & ${n.at(-1)}`;
+  }
+  function crown(show, list, { at = 700, sub, plural = false } = {}) {
+    const w = list.filter((x) => x && x.name);
+    if (!show || !w.length) return null;
+    if (w.length === 1) {
+      return show.say(`${w[0].name} ${plural ? "win" : "wins"}!`, {
+        sub,
+        big: true,
+        tone: "gold",
+        color: w[0].color,
+        at,
+        hold: 2800,
+        sounds: ["vo-winner", { n: "popper", at: 150 }, { n: "cheer", at: 500 }, { n: "clap", at: 1400 }]
+      });
+    }
+    return show.say("It's a tie!", {
+      sub: sub ?? `**${names(w.map((x) => x.name))}** share the win`,
+      color: w[0].color,
+      tone: "cool",
+      at,
+      hold: 2600,
+      sounds: ["vo-tie", { n: "popper", at: 150 }, { n: "clap", at: 500 }]
+    });
+  }
+  function finalRound(show, text2 = "Final round!", { sub, at = 0 } = {}) {
+    if (!show) return null;
+    return show.say(text2, { sub, tone: "hot", at, hold: 1900, sounds: ["riser", { n: "vo-final-round", at: 250 }, { n: "slam", at: 900 }] });
+  }
+
   // games/spynight/game.js
   var GAME4 = "spynight";
   var MIN_PLAYERS = 5;
@@ -4518,6 +4598,7 @@
       __privateMethod(this, _SpyNightGame_instances, end_fn).call(this, "spies", `${MAX_REJECTS} teams in a row were rejected`);
       return;
     }
+    if (this.rejects === MAX_REJECTS - 1) this.room.show?.say("Last chance!", { sub: "Reject one more team and the Spies win", tone: "hot", at: 300, sounds: ["heartbeat", { n: "vo-hurry-up", at: 200 }] });
     __privateMethod(this, _SpyNightGame_instances, nextLeader_fn).call(this);
     __privateMethod(this, _SpyNightGame_instances, startTeam_fn).call(this);
   };
@@ -4530,6 +4611,12 @@
     const entry = { mission: this.mission + 1, size: this.team.length, team: this.team.slice(), leaderId: this.leaderId, success, fails, needed, cards };
     this.track.push(entry);
     this.lastMission = { success, fails, needed };
+    this.room.show?.say(success ? "Mission success!" : "Sabotage!", {
+      sub: success ? fails ? `${fails} Fail card, but it held` : "Every card was a Success" : `${fails} Fail card${fails === 1 ? "" : "s"} in the pile`,
+      tone: success ? "good" : "bad",
+      at: 600,
+      sounds: success ? ["swell", { n: "clap", at: 300 }] : ["boom", { n: "fail", at: 300 }]
+    });
     __privateMethod(this, _SpyNightGame_instances, to_fn).call(this, "mission-result");
     __privateMethod(this, _SpyNightGame_instances, setTimer_fn2).call(this, T2.missionResult, () => __privateMethod(this, _SpyNightGame_instances, afterMission_fn).call(this));
     __privateMethod(this, _SpyNightGame_instances, changed_fn4).call(this);
@@ -4548,6 +4635,7 @@
     }
     this.mission += 1;
     this.rejects = 0;
+    if (good === WINS - 1 && bad === WINS - 1) finalRound(this.room.show, "Final mission!", { sub: "This one decides it" });
     __privateMethod(this, _SpyNightGame_instances, nextLeader_fn).call(this);
     __privateMethod(this, _SpyNightGame_instances, startTeam_fn).call(this);
   };
@@ -4556,6 +4644,7 @@
     this.why = why;
     __privateMethod(this, _SpyNightGame_instances, to_fn).call(this, "gameover");
     this.timer = null;
+    crown(this.room.show, [{ name: winner === "spies" ? "The Spies" : "The Resistance", color: winner === "spies" ? "#ff4d4d" : "#38d6ff" }], { at: 1500, sub: why, plural: winner === "spies" });
     __privateMethod(this, _SpyNightGame_instances, changed_fn4).call(this);
   };
   /** With a host on the host page, the host starts and moves things along; without one, the first player to join does. */
@@ -4713,7 +4802,7 @@
     return true;
   }
   var keyOf = (q) => String(q.q).trim().toLowerCase().slice(0, 120);
-  var _PieChaseGame_instances, reset_fn2, changed_fn5, now_fn3, setTimer_fn3, unit_fn2, name_fn, note_fn, members_fn2, connectedUnit_fn, unitOf_fn, awayHolds_fn, sets_fn, categoryNames_fn, buildDeck_fn, draw_fn, units_fn, rolloffRoll_fn, settleRolloff_fn, beginPlay_fn, startTurn_fn, hasAll_fn, land_fn, ask_fn, afterResult_fn, won_fn, nextTurn_fn, end_fn2, catName_fn, starter_fn2, reader_fn, line_fn2, peekNext_fn, unitsView_fn;
+  var _PieChaseGame_instances, reset_fn2, changed_fn5, now_fn3, setTimer_fn3, unit_fn2, name_fn, note_fn, members_fn2, connectedUnit_fn, unitOf_fn, awayHolds_fn, sets_fn, categoryNames_fn, buildDeck_fn, draw_fn, units_fn, rolloffRoll_fn, settleRolloff_fn, beginPlay_fn, startTurn_fn, hasAll_fn, land_fn, ask_fn, callOut_fn, afterResult_fn, won_fn, leftThisRound_fn, nextTurn_fn, end_fn2, catName_fn, starter_fn2, reader_fn, line_fn2, peekNext_fn, unitsView_fn;
   var PieChaseGame = class {
     constructor(room) {
       __privateAdd(this, _PieChaseGame_instances);
@@ -4835,6 +4924,7 @@
       if (result.win) __privateMethod(this, _PieChaseGame_instances, note_fn).call(this, `${name} answered the winning question`);
       else if (result.wedge !== null) __privateMethod(this, _PieChaseGame_instances, note_fn).call(this, `${name} won the ${cat} wedge`);
       else __privateMethod(this, _PieChaseGame_instances, note_fn).call(this, correct ? `${name} got a ${cat} question right` : `${name} missed a ${cat} question`);
+      __privateMethod(this, _PieChaseGame_instances, callOut_fn).call(this, u, q, result);
       __privateMethod(this, _PieChaseGame_instances, setTimer_fn3).call(this, result.wedge !== null || result.win ? T3.wedge : T3.result, () => __privateMethod(this, _PieChaseGame_instances, afterResult_fn).call(this));
       __privateMethod(this, _PieChaseGame_instances, changed_fn5).call(this);
     }
@@ -4965,7 +5055,7 @@
       }
     }
     publicView() {
-      const names = this.phase === "lobby" ? __privateMethod(this, _PieChaseGame_instances, categoryNames_fn).call(this) : this.deck?.names ?? __privateMethod(this, _PieChaseGame_instances, categoryNames_fn).call(this);
+      const names2 = this.phase === "lobby" ? __privateMethod(this, _PieChaseGame_instances, categoryNames_fn).call(this) : this.deck?.names ?? __privateMethod(this, _PieChaseGame_instances, categoryNames_fn).call(this);
       const v = {
         game: GAME5,
         scoreFormat: "none",
@@ -4975,7 +5065,7 @@
         hosted: this.room.hosts > 0,
         minUnits: MIN_UNITS,
         maxUnits: MAX_UNITS,
-        categories: CATEGORIES.map((c, i) => ({ key: c.key, name: names[i] ?? c.name, color: c.color })),
+        categories: CATEGORIES.map((c, i) => ({ key: c.key, name: names2[i] ?? c.name, color: c.color })),
         board: SPACES,
         units: __privateMethod(this, _PieChaseGame_instances, unitsView_fn).call(this),
         turn: this.turn,
@@ -5267,9 +5357,29 @@
   ask_fn = function(cat, { hq, final, where }) {
     const q = __privateMethod(this, _PieChaseGame_instances, draw_fn).call(this, cat);
     this.question = { cat, q: q.q, a: q.a, hq, final, where };
+    if (final) finalRound(this.room.show, "For the win!", { sub: `**${__privateMethod(this, _PieChaseGame_instances, name_fn).call(this, this.turn)}** answers for the game` });
     this.phase = "question";
     this.chooser = null;
     __privateMethod(this, _PieChaseGame_instances, changed_fn5).call(this);
+  };
+  /** The big moments of an answer: a wedge won, every wedge in, a winning question missed. */
+  callOut_fn = function(u, q, result) {
+    const show = this.room.show;
+    if (!show) return;
+    const name = __privateMethod(this, _PieChaseGame_instances, name_fn).call(this, u);
+    const color = __privateMethod(this, _PieChaseGame_instances, unit_fn2).call(this, u)?.color;
+    if (result.wedge !== null) {
+      const all = __privateMethod(this, _PieChaseGame_instances, hasAll_fn).call(this, u);
+      show.say(all ? "Pie complete!" : "Wedge!", {
+        sub: all ? `**${name}** heads for the middle to win` : `**${name}** wins the ${__privateMethod(this, _PieChaseGame_instances, catName_fn).call(this, q.cat)} wedge`,
+        color,
+        tone: all ? "hot" : "gold",
+        at: 500,
+        sounds: all ? ["jackpot", { n: "cheer", at: 300 }] : ["coins", { n: "clap", at: 250 }]
+      });
+    } else if (q.final && !result.correct) {
+      show.say("So close!", { sub: `**${name}** missed the winning question`, color, tone: "bad", at: 400, sounds: ["flop", { n: "vo-time-over", at: 600 }] });
+    }
   };
   afterResult_fn = function() {
     if (this.phase !== "result") return;
@@ -5292,7 +5402,19 @@
       return;
     }
     this.lastRound = true;
+    if (__privateMethod(this, _PieChaseGame_instances, leftThisRound_fn).call(this)) this.room.show?.say("Last chance!", { sub: "Everyone else gets one more turn to tie it", tone: "hot", at: 300, sounds: ["heartbeat", { n: "vo-hurry-up", at: 200 }] });
     __privateMethod(this, _PieChaseGame_instances, nextTurn_fn).call(this);
+  };
+  /** Whether anyone still has a turn in this round, after the one playing now. */
+  leftThisRound_fn = function() {
+    const n = this.order.length;
+    let i = this.order.indexOf(this.turn);
+    for (let step = 1; step < n; step++) {
+      const id = this.order[(i + step) % n];
+      if (id === this.firstOfRound) return false;
+      if (!this.finished[id]) return true;
+    }
+    return false;
   };
   nextTurn_fn = function() {
     const n = this.order.length;
@@ -5314,6 +5436,7 @@
   end_fn2 = function() {
     this.phase = "gameover";
     this.timer = null;
+    crown(this.room.show, this.winners.map((id) => ({ name: __privateMethod(this, _PieChaseGame_instances, name_fn).call(this, id), color: __privateMethod(this, _PieChaseGame_instances, unit_fn2).call(this, id)?.color })), { at: 1200 });
     this.options = [];
     this.paths = {};
     __privateMethod(this, _PieChaseGame_instances, changed_fn5).call(this);
@@ -5504,7 +5627,7 @@
   }
   var keyOf2 = (s) => String(s).trim().toLowerCase().slice(0, 120);
   var cardKey = (deck, x) => `${deck}:${keyOf2(x.q ?? x.m ?? "")}`;
-  var _GuysVsGalsGame_instances, reset_fn3, isRace_fn, changed_fn6, now_fn4, setTimer_fn4, note_fn2, team_fn, sideOfTeam_fn, sideOf_fn, members_fn3, here_fn, name_fn2, pname_fn, dress_fn, stuck_fn, sets_fn2, buildDeck_fn2, draw_fn2, hasLives_fn, path_fn, deckFor_fn, unseen_fn, score_fn, nextReader_fn, deal_fn, act_fn, actors_fn, startMoves_fn, guessers_fn, judges_fn, judgeSide_fn, mayJudge_fn, lockGuess_fn, movesDone_fn, answered_fn, rightChoice_fn, outcome_fn, next_fn, winTrophy_fn, newTrophy_fn, end_fn3, newRace_fn, pawn_fn, steps_fn, defaultStep_fn, dealRace_fn, raceQuestion_fn, movePawn_fn, raceWon_fn, wild_fn, capture_fn, raceAnswered_fn, raceResolve_fn, raceAfter_fn, raceView_fn, lobby_fn, starter_fn3, timerView_fn3, line_fn3, teamsView_fn, cardView_fn;
+  var _GuysVsGalsGame_instances, reset_fn3, isRace_fn, changed_fn6, now_fn4, setTimer_fn4, note_fn2, team_fn, sideOfTeam_fn, sideOf_fn, members_fn3, here_fn, name_fn2, pname_fn, dress_fn, stuck_fn, sets_fn2, buildDeck_fn2, draw_fn2, hasLives_fn, path_fn, deckFor_fn, unseen_fn, score_fn, nextReader_fn, deal_fn, act_fn, actors_fn, startMoves_fn, guessers_fn, judges_fn, judgeSide_fn, mayJudge_fn, lockGuess_fn, movesDone_fn, answered_fn, rightChoice_fn, outcome_fn, next_fn, winTrophy_fn, newTrophy_fn, crowd_fn, end_fn3, newRace_fn, pawn_fn, steps_fn, defaultStep_fn, dealRace_fn, raceQuestion_fn, movePawn_fn, raceWon_fn, wild_fn, capture_fn, raceAnswered_fn, raceResolve_fn, raceAfter_fn, raceView_fn, lobby_fn, starter_fn3, timerView_fn3, line_fn3, teamsView_fn, cardView_fn;
   var GuysVsGalsGame = class {
     constructor(room) {
       __privateAdd(this, _GuysVsGalsGame_instances);
@@ -6432,9 +6555,14 @@
     this.card = null;
     this.result = null;
     __privateMethod(this, _GuysVsGalsGame_instances, note_fn2).call(this, `The ${__privateMethod(this, _GuysVsGalsGame_instances, name_fn2).call(this, side)} win trophy ${this.trophyN}!`);
+    const show = this.room.show;
+    const team = __privateMethod(this, _GuysVsGalsGame_instances, crowd_fn).call(this, side);
     if (this.trophies[side] >= this.settings.target) {
       this.winners = [side];
       __privateMethod(this, _GuysVsGalsGame_instances, setTimer_fn4).call(this, T4.trophy, () => __privateMethod(this, _GuysVsGalsGame_instances, end_fn3).call(this));
+    } else if (show && this.trophies[side] === this.settings.target - 1) {
+      show.say("Match point!", { sub: `**${team.name}** need one more trophy`, color: team.color, tone: "hot", at: 900, sounds: ["riser", { n: "boom", at: 700 }] });
+      __privateMethod(this, _GuysVsGalsGame_instances, setTimer_fn4).call(this, T4.trophy, () => __privateMethod(this, _GuysVsGalsGame_instances, newTrophy_fn).call(this, side));
     } else {
       __privateMethod(this, _GuysVsGalsGame_instances, setTimer_fn4).call(this, T4.trophy, () => __privateMethod(this, _GuysVsGalsGame_instances, newTrophy_fn).call(this, side));
     }
@@ -6447,10 +6575,16 @@
     this.lastMove = null;
     __privateMethod(this, _GuysVsGalsGame_instances, next_fn).call(this, SIDES[lastWinner]?.other ?? FIRST);
   };
+  /** A side as the show calls it: "The Guys". */
+  crowd_fn = function(side) {
+    const n = __privateMethod(this, _GuysVsGalsGame_instances, name_fn2).call(this, side);
+    return { name: /^the /i.test(n) ? n : `The ${n}`, color: __privateMethod(this, _GuysVsGalsGame_instances, team_fn).call(this, side)?.color };
+  };
   end_fn3 = function() {
     this.phase = "gameover";
     this.timer = null;
     this.card = null;
+    crown(this.room.show, this.winners.map((side) => __privateMethod(this, _GuysVsGalsGame_instances, crowd_fn).call(this, side)), { at: 1200, plural: true });
     __privateMethod(this, _GuysVsGalsGame_instances, changed_fn6).call(this);
   };
   // ---------- the pawn race ----------
@@ -6819,7 +6953,18 @@
     }
     return null;
   }
-  var _ConnectFourGame_instances, reset_fn4, changed_fn7, seatOf_fn, player_fn3, begin_fn, line_fn4;
+  function winningColumns(board, seat) {
+    const cols = [];
+    for (let c = 0; c < COLS2; c++) {
+      const r = landingRow(board, c);
+      if (r < 0) continue;
+      board[r][c] = seat;
+      if (winningLine(board, r, c)) cols.push(c);
+      board[r][c] = null;
+    }
+    return cols;
+  }
+  var _ConnectFourGame_instances, reset_fn4, changed_fn7, seatOf_fn, player_fn3, begin_fn, callOut_fn2, line_fn4;
   var ConnectFourGame = class {
     constructor(room) {
       __privateAdd(this, _ConnectFourGame_instances);
@@ -6880,6 +7025,7 @@
       if (!(c >= 0 && c < COLS2)) fail("Pick one of the seven columns");
       const row = landingRow(this.board, c);
       if (row < 0) fail("That column is full: pick another");
+      const threats = winningColumns(this.board, 1 - seat);
       this.board[row][c] = seat;
       this.moves += 1;
       this.last = { seat, col: c, row, n: this.moves };
@@ -6898,6 +7044,7 @@
       } else {
         this.turn = 1 - seat;
       }
+      __privateMethod(this, _ConnectFourGame_instances, callOut_fn2).call(this, seat, c, threats);
       __privateMethod(this, _ConnectFourGame_instances, changed_fn7).call(this);
     }
     // ---------- who may do what ----------
@@ -7036,6 +7183,25 @@
     this.phase = "playing";
     __privateMethod(this, _ConnectFourGame_instances, changed_fn7).call(this);
   };
+  /** The big moments of a drop: four in a row, a draw, a block just in time, two ways to win at once. */
+  callOut_fn2 = function(seat, col, threats) {
+    const show = this.room.show;
+    if (!show) return;
+    const who = (x) => __privateMethod(this, _ConnectFourGame_instances, player_fn3).call(this, this.seats[x]);
+    const p = who(seat);
+    const at = 550;
+    if (this.phase === "over") {
+      if (this.draw) show.say("It's a draw!", { sub: "The board is full", tone: "cool", at: 900, sounds: ["gong", { n: "vo-tie", at: 300 }] });
+      else crown(show, [p].filter(Boolean), { at: 1400, sub: "Four in a row!" });
+      return;
+    }
+    const next = winningColumns(this.board, seat);
+    if (next.length >= 2) {
+      show.say("Double threat!", { sub: `**${p?.name ?? "Someone"}** has two ways to win`, color: p?.color, tone: "hot", at, sounds: ["heartbeat", { n: "slam", at: 100 }] });
+    } else if (threats.includes(col)) {
+      show.say("Blocked!", { sub: `**${p?.name ?? "Someone"}** stops four in a row`, color: p?.color, tone: "cool", at, sounds: ["slam", { n: "clap", at: 250 }] });
+    }
+  };
   // ---------- views ----------
   line_fn4 = function() {
     const name = (seat) => __privateMethod(this, _ConnectFourGame_instances, player_fn3).call(this, this.seats[seat])?.name ?? "Someone";
@@ -7106,7 +7272,7 @@
     for (const row of board) for (const x of row) if (x === 0 || x === 1) n[x] += 1;
     return n;
   }
-  var _ReversiGame_instances, reset_fn5, changed_fn8, seatOf_fn2, player_fn4, begin_fn2, square_fn, finish_fn, line_fn5;
+  var _ReversiGame_instances, reset_fn5, changed_fn8, seatOf_fn2, player_fn4, begin_fn2, square_fn, callOut_fn3, finish_fn, line_fn5;
   var ReversiGame = class {
     constructor(room) {
       __privateAdd(this, _ReversiGame_instances);
@@ -7177,6 +7343,7 @@
       } else {
         __privateMethod(this, _ReversiGame_instances, finish_fn).call(this);
       }
+      __privateMethod(this, _ReversiGame_instances, callOut_fn3).call(this, seat, r, c, flips.length);
       __privateMethod(this, _ReversiGame_instances, changed_fn8).call(this);
     }
     // ---------- who may do what ----------
@@ -7324,6 +7491,30 @@
     if (!(r >= 0 && r < SIZE && c >= 0 && c < SIZE)) fail("Pick a square on the board");
     return [r, c];
   };
+  /** The big moments of a move: a corner, a big flip, a skipped turn, the end. */
+  callOut_fn3 = function(seat, r, c, flipped) {
+    const show = this.room.show;
+    if (!show) return;
+    const who = (x) => __privateMethod(this, _ReversiGame_instances, player_fn4).call(this, this.seats[x]);
+    const p = who(seat);
+    const at = 500;
+    if (this.phase === "over") {
+      const [black, white] = counts(this.board);
+      if (this.draw) show.say("It's a draw!", { sub: `${black} discs each`, tone: "cool", at: 1200, sounds: ["gong", { n: "vo-tie", at: 300 }] });
+      else crown(show, [who(this.winner)].filter(Boolean), { at: 1400, sub: `${Math.max(black, white)} discs to ${Math.min(black, white)}` });
+      return;
+    }
+    const edge = SIZE - 1;
+    if ((r === 0 || r === edge) && (c === 0 || c === edge)) {
+      show.say("Corner!", { sub: `**${p?.name ?? "Someone"}** takes a corner`, color: p?.color, tone: "gold", at, sounds: ["slam", { n: "coins", at: 150 }] });
+    } else if (flipped >= 6) {
+      show.say(flipped >= 9 ? "Mega flip!" : "Big flip!", { sub: `**${p?.name ?? "Someone"}** flips ${flipped} discs`, color: p?.color, tone: "fun", at, sounds: ["whoosh", { n: "boom", at: 200 }] });
+    }
+    if (this.pass) {
+      const q = who(this.pass.seat);
+      show.say("Skipped!", { sub: `**${q?.name ?? "Someone"}** has no move`, color: q?.color, tone: "bad", at: at + 200, sounds: ["boing"] });
+    }
+  };
   finish_fn = function() {
     const [black, white] = counts(this.board);
     this.games += 1;
@@ -7399,7 +7590,7 @@
     return card.color === color || top && card.kind === top.kind;
   }
   var cardText = (c) => c.color === "wild" ? c.kind === "wild4" ? "Wild Draw Four" : "Wild" : `${c.color[0].toUpperCase()}${c.color.slice(1)} ${{ skip: "Skip", reverse: "Reverse", draw2: "Draw Two" }[c.kind] ?? c.kind}`;
-  var _LastCardGame_instances, reset_fn6, changed_fn9, seatOf_fn3, player_fn5, name_fn3, shuffle_fn3, top_get, deal_fn2, drawCard_fn, give_fn, step_fn, mover_fn, line_fn6, pub_fn;
+  var _LastCardGame_instances, reset_fn6, changed_fn9, seatOf_fn3, player_fn5, name_fn3, shuffle_fn3, top_get, deal_fn2, drawCard_fn, give_fn, step_fn, mover_fn, cardMoment_fn, line_fn6, pub_fn;
   var LastCardGame = class {
     constructor(room) {
       __privateAdd(this, _LastCardGame_instances);
@@ -7464,6 +7655,7 @@
         this.wins[pid] = (this.wins[pid] ?? 0) + 1;
         this.phase = "over";
         this.last = { n: this.moves, text: `${me} is out of cards` };
+        crown(this.room.show, [__privateMethod(this, _LastCardGame_instances, player_fn5).call(this, pid)].filter(Boolean), { at: 900, sub: "Out of cards!" });
         __privateMethod(this, _LastCardGame_instances, changed_fn9).call(this);
         return;
       }
@@ -7500,6 +7692,7 @@
         default:
           break;
       }
+      __privateMethod(this, _LastCardGame_instances, cardMoment_fn).call(this, card, pid, victim());
       this.turn = next;
       this.last = { n: this.moves, text: text2 };
       __privateMethod(this, _LastCardGame_instances, changed_fn9).call(this);
@@ -7558,6 +7751,7 @@
       this.called[pid] = true;
       if (this.catchable === pid) this.catchable = null;
       this.last = { n: this.moves, text: `${__privateMethod(this, _LastCardGame_instances, name_fn3).call(this, pid)} called Last card!` };
+      this.room.show?.say("Last card!", { sub: `**${__privateMethod(this, _LastCardGame_instances, name_fn3).call(this, pid)}** has one card left`, color: __privateMethod(this, _LastCardGame_instances, player_fn5).call(this, pid)?.color, tone: "hot", sounds: ["heartbeat", { n: "riser", at: 100 }] });
       __privateMethod(this, _LastCardGame_instances, changed_fn9).call(this);
     }
     /** Catch the player who has one card left and did not call: they draw two. */
@@ -7570,6 +7764,7 @@
       this.catchable = null;
       __privateMethod(this, _LastCardGame_instances, give_fn).call(this, target, 2);
       this.last = { n: this.moves, text: `${__privateMethod(this, _LastCardGame_instances, name_fn3).call(this, pid)} caught ${__privateMethod(this, _LastCardGame_instances, name_fn3).call(this, target)}, who draws 2` };
+      this.room.show?.say("Caught!", { sub: `**${__privateMethod(this, _LastCardGame_instances, name_fn3).call(this, target)}** forgot to call Last card and draws 2`, color: __privateMethod(this, _LastCardGame_instances, player_fn5).call(this, target)?.color, tone: "bad", sounds: ["fail", { n: "laugh", at: 400 }] });
       __privateMethod(this, _LastCardGame_instances, changed_fn9).call(this);
     }
     /** Anyone else may move on when the player to move has dropped off: they draw a card and lose their turn. */
@@ -7818,6 +8013,31 @@
     if (seat !== this.turn) fail("It is not your move");
     return seat;
   };
+  /** The action cards, called out on the TV: who got hit. */
+  cardMoment_fn = function(card, pid, victim) {
+    const show = this.room.show;
+    if (!show) return;
+    const v = __privateMethod(this, _LastCardGame_instances, player_fn5).call(this, victim);
+    const at = 350;
+    const quick = 1200;
+    switch (card.kind) {
+      case "wild4":
+        show.say("Draw four!", { sub: `**${v?.name ?? "Someone"}** picks up 4`, color: v?.color, tone: "hot", at, sounds: ["slam", { n: "laugh", at: 350 }] });
+        break;
+      case "draw2":
+        show.say("Draw two!", { sub: `**${v?.name ?? "Someone"}** picks up 2`, color: v?.color, tone: "fun", at, hold: quick, sounds: ["slam"] });
+        break;
+      case "skip":
+        show.say("Skipped!", { sub: `Sorry, **${v?.name ?? "Someone"}**`, color: v?.color, tone: "bad", at, hold: quick, sounds: ["boing"] });
+        break;
+      case "reverse":
+        if (this.seats.length === 2) show.say("Skipped!", { sub: `Sorry, **${v?.name ?? "Someone"}**`, color: v?.color, tone: "bad", at, hold: quick, sounds: ["boing"] });
+        else show.say("Reverse!", { sub: "The other way round", tone: "cool", at, hold: quick, sounds: ["whoosh"] });
+        break;
+      default:
+        break;
+    }
+  };
   // ---------- views ----------
   line_fn6 = function() {
     switch (this.phase) {
@@ -7898,7 +8118,7 @@
   }
   var holeScore = (slots) => scoreSlots(slots).total;
   var visibleScore = (slots) => scoreSlots(slots, { onlyUp: true }).total;
-  var _CardGolfGame_instances, reset_fn7, changed_fn10, seatOf_fn4, player_fn6, name_fn4, shuffle_fn4, deal_fn3, opened_fn, finishGame_fn, seat_fn, slot_fn, endTurn_fn, endHole_fn, line_fn7, pubSlot_fn;
+  var _CardGolfGame_instances, reset_fn7, changed_fn10, seatOf_fn4, player_fn6, name_fn4, shuffle_fn4, deal_fn3, opened_fn, finishGame_fn, seat_fn, slot_fn, endTurn_fn, endHole_fn, holeMoments_fn, line_fn7, pubSlot_fn;
   var CardGolfGame = class {
     constructor(room) {
       __privateAdd(this, _CardGolfGame_instances);
@@ -7926,6 +8146,7 @@
         this.scores[pid] = [];
         this.totals[pid] = 0;
       }
+      this.room.show?.resetLead();
       this.hole = 0;
       this.starter = 0;
       this.winners = [];
@@ -7954,6 +8175,7 @@
         this.scores[pid] = [];
         this.totals[pid] = 0;
       }
+      this.room.show?.resetLead();
       this.hole = 0;
       this.winners = [];
       this.starter = (this.starter + 1) % this.seats.length;
@@ -8278,6 +8500,7 @@
     this.finisher = null;
     this.moves = 0;
     this.last = { n: 0, text: `Hole ${this.hole}: everyone turns over two cards` };
+    if (this.hole === HOLES && HOLES > 1) finalRound(this.room.show, "Final hole!", { at: 300 });
     this.phase = "playing";
     __privateMethod(this, _CardGolfGame_instances, changed_fn10).call(this);
   };
@@ -8291,6 +8514,7 @@
     for (const pid of this.winners) this.wins[pid] = (this.wins[pid] ?? 0) + 1;
     this.games += 1;
     this.phase = "over";
+    crown(this.room.show, this.winners.map((pid) => __privateMethod(this, _CardGolfGame_instances, player_fn6).call(this, pid)).filter(Boolean), { at: 1200, sub: this.winners.length === 1 ? `${best} over ${HOLES} holes` : void 0 });
   };
   // ---------- moves ----------
   seat_fn = function(pid) {
@@ -8311,6 +8535,7 @@
     if (this.finisher === null && this.grids[pid].every((s) => s.up)) {
       this.finisher = seat;
       this.last.text += `. That was the last card: everyone else gets one more turn`;
+      if (this.seats.length > 1) this.room.show?.say("Last turn!", { sub: `**${__privateMethod(this, _CardGolfGame_instances, name_fn4).call(this, pid)}** is all face up: one more turn each`, color: __privateMethod(this, _CardGolfGame_instances, player_fn6).call(this, pid)?.color, tone: "hot", at: 400, sounds: ["heartbeat", { n: "vo-hurry-up", at: 200 }] });
     }
     const next = (seat + 1) % this.seats.length;
     if (this.finisher !== null && next === this.finisher) {
@@ -8331,7 +8556,22 @@
     this.last = { n: this.moves, text: text2 };
     this.phase = "holeover";
     if (this.hole >= HOLES) this.last.text += ". That was the last hole";
+    __privateMethod(this, _CardGolfGame_instances, holeMoments_fn).call(this);
     __privateMethod(this, _CardGolfGame_instances, changed_fn10).call(this);
+  };
+  /** The end of a hole on the TV: a hole under par, and who leads now (lowest total). */
+  holeMoments_fn = function() {
+    const show = this.room.show;
+    if (!show) return;
+    const at = 900;
+    const scored = this.seats.map((pid) => ({ pid, sc: this.scores[pid].at(-1) ?? 0 }));
+    const best = Math.min(...scored.map((x) => x.sc));
+    const top = scored.filter((x) => x.sc === best);
+    if (best <= 0 && top.length === 1) {
+      const p = __privateMethod(this, _CardGolfGame_instances, player_fn6).call(this, top[0].pid);
+      show.say(best < 0 ? "Under par!" : "Zero!", { sub: `**${p?.name ?? "Someone"}** scores ${best} on this hole`, color: p?.color, tone: "good", at, sounds: ["jackpot", { n: "clap", at: 300 }] });
+    }
+    if (this.hole < HOLES) show.lead(this.seats.map((pid) => ({ id: pid, name: __privateMethod(this, _CardGolfGame_instances, name_fn4).call(this, pid), color: __privateMethod(this, _CardGolfGame_instances, player_fn6).call(this, pid)?.color, score: this.totals[pid] })), { low: true, at: at + 300 });
   };
   // ---------- views ----------
   line_fn7 = function() {
@@ -8388,6 +8628,7 @@
     // the answer, before the next question by itself
     bullReveal: 11e3
   };
+  var COUNT_AT = 2600;
   var MAX_SEEN4 = 3e3;
   var keyOf3 = (q) => String(q.q).trim().toLowerCase().slice(0, 120);
   var num = (v) => typeof v === "number" ? v : Number(String(v ?? "").replace(/[, ]/g, ""));
@@ -8417,7 +8658,7 @@
     }
     return Number.isInteger(v) ? v.toLocaleString("en-US") : String(Number(v.toFixed(2)));
   }
-  var _OverUnderGame_instances, reset_fn8, changed_fn11, now_fn5, player_fn7, name_fn5, shuffle_fn5, setTimer_fn5, q_get, isBull_get, sets_fn3, pool_fn, pick_fn, begin_fn3, next_fn2, open_fn, score_fn2, finish_fn2, voter_fn, timerView_fn4, questionView_fn, line_fn8, pub_fn2;
+  var _OverUnderGame_instances, reset_fn8, changed_fn11, now_fn5, player_fn7, name_fn5, shuffle_fn5, setTimer_fn5, q_get, isBull_get, sets_fn3, pool_fn, pick_fn, begin_fn3, next_fn2, open_fn, score_fn2, callOut_fn4, finish_fn2, voter_fn, timerView_fn4, questionView_fn, line_fn8, pub_fn2;
   var OverUnderGame = class {
     constructor(room) {
       __privateAdd(this, _OverUnderGame_instances);
@@ -8738,6 +8979,7 @@
     return picked;
   };
   begin_fn3 = function() {
+    this.room.show?.resetLead();
     this.questions = __privateMethod(this, _OverUnderGame_instances, pick_fn).call(this, this.settings.length, this.settings.bullseye);
     this.room.resetScores?.();
     this.sure = Object.fromEntries(this.seats.map((id) => [id, SURE_THINGS]));
@@ -8757,6 +8999,9 @@
     this.index += 1;
     this.phase = "intro";
     __privateMethod(this, _OverUnderGame_instances, setTimer_fn5).call(this, T5.intro, "intro");
+    if (this.index === this.questions.length - 1 && this.questions.length > 1) {
+      finalRound(this.room.show, __privateGet(this, _OverUnderGame_instances, isBull_get) ? "Bullseye!" : "Final question!", { sub: __privateGet(this, _OverUnderGame_instances, isBull_get) ? "Closest guess takes it" : void 0, at: 300 });
+    }
     __privateMethod(this, _OverUnderGame_instances, changed_fn11).call(this);
   };
   open_fn = function() {
@@ -8796,9 +9041,42 @@
       if (u) u.score = (u.score ?? 0) + r.points;
     }
     this.result = { n: this.index, right: q.bull ? null : right, rows };
+    __privateMethod(this, _OverUnderGame_instances, callOut_fn4).call(this, rows, !!q.bull);
     this.phase = "reveal";
     __privateMethod(this, _OverUnderGame_instances, setTimer_fn5).call(this, q.bull ? T5.bullReveal : T5.reveal, "reveal");
     __privateMethod(this, _OverUnderGame_instances, changed_fn11).call(this);
+  };
+  /** The big moments of an answer, after the TV's count lands: a lone wolf, a streak, a bold bet that paid, a new leader. */
+  callOut_fn4 = function(rows, bull) {
+    const show = this.room.show;
+    if (!show) return;
+    const at = COUNT_AT;
+    const who = (r) => __privateMethod(this, _OverUnderGame_instances, player_fn7).call(this, r.id);
+    const voted = rows.filter((r) => r.pick || r.guess !== null && r.guess !== void 0);
+    const right = rows.filter((r) => r.right);
+    const exact = rows.find((r) => r.exact);
+    if (bull && exact) {
+      show.say("Bullseye!", { sub: `**${who(exact)?.name ?? "Someone"}** nailed it exactly`, color: who(exact)?.color, tone: "hot", at, sounds: ["jackpot", { n: "cheer", at: 300 }] });
+    } else if (!bull && voted.length >= 3 && right.length === 1) {
+      const p = who(right[0]);
+      show.say("Lone wolf!", { sub: `Only **${p?.name ?? "Someone"}** got it right`, color: p?.color, tone: "cool", at, sounds: ["lonewolf"] });
+    } else if (!bull && voted.length >= 2 && right.length === 0) {
+      show.say("Nobody!", { sub: "Everyone got that one wrong", tone: "bad", at, sounds: ["flop", { n: "laugh", at: 400 }] });
+    } else if (!bull && voted.length >= 3 && right.length === voted.length) {
+      show.say("Everybody knew it!", { tone: "good", at, sounds: ["clap"] });
+    }
+    const hot = rows.filter((r) => r.streak >= 3 && r.streak % 2 === 1);
+    if (hot.length) {
+      const list = hot.map(who).filter(Boolean);
+      const top = Math.max(...hot.map((r) => r.streak));
+      show.say(top >= 5 ? "Unstoppable!" : "On fire!", { sub: `**${names(list.map((p) => p.name))}**: ${top} in a row`, color: list[0]?.color, tone: "hot", at: at + 200, sounds: ["streak", { n: "vo-combo", at: 150 }] });
+    }
+    const sureMiss = rows.filter((r) => r.sure && !r.right);
+    if (!hot.length && sureMiss.length && voted.length >= 2) {
+      const p = who(sureMiss[0]);
+      show.say("Not so sure!", { sub: `**${p?.name ?? "Someone"}** bet a Sure Thing and lost`, color: p?.color, tone: "bad", at: at + 200, sounds: ["boing"] });
+    }
+    show.lead(this.seats.map((id) => ({ id, name: __privateMethod(this, _OverUnderGame_instances, name_fn5).call(this, id), color: __privateMethod(this, _OverUnderGame_instances, player_fn7).call(this, id)?.color, score: __privateMethod(this, _OverUnderGame_instances, player_fn7).call(this, id)?.score ?? 0 })), { at: at + 400 });
   };
   finish_fn2 = function() {
     const scores = this.seats.map((id) => ({ id, score: __privateMethod(this, _OverUnderGame_instances, player_fn7).call(this, id)?.score ?? 0 }));
@@ -8808,6 +9086,7 @@
     this.games += 1;
     this.phase = "over";
     this.timer = null;
+    crown(this.room.show, this.winners.map((id) => __privateMethod(this, _OverUnderGame_instances, player_fn7).call(this, id)).filter(Boolean), { at: 2400 });
     __privateMethod(this, _OverUnderGame_instances, changed_fn11).call(this);
   };
   // ---------- moves ----------
@@ -8915,7 +9194,7 @@
     return true;
   }
   var keyOf4 = (q) => clean2(q.q).toLowerCase().slice(0, 120);
-  var _NoBrainerGame_instances, reset_fn9, changed_fn12, now_fn6, setTimer_fn6, player_fn8, name_fn6, shuffle_fn6, sets_fn4, deal_fn4, intro_fn, open_fn2, waitingOn_fn, reveal_fn2, finish_fn3, timerView_fn5, line_fn9;
+  var _NoBrainerGame_instances, reset_fn9, changed_fn12, now_fn6, setTimer_fn6, player_fn8, name_fn6, shuffle_fn6, sets_fn4, deal_fn4, intro_fn, open_fn2, waitingOn_fn, reveal_fn2, callOut_fn5, finish_fn3, timerView_fn5, line_fn9;
   var NoBrainerGame = class {
     constructor(room) {
       __privateAdd(this, _NoBrainerGame_instances);
@@ -8965,6 +9244,7 @@
         this.misses[pid] = 0;
         this.time[pid] = 0;
       }
+      this.room.show?.resetLead();
       this.winners = [];
       this.index = -1;
       __privateMethod(this, _NoBrainerGame_instances, intro_fn).call(this);
@@ -9299,6 +9579,7 @@
     this.lost = {};
     this.phase = "intro";
     __privateMethod(this, _NoBrainerGame_instances, setTimer_fn6).call(this, "intro", T6.intro, () => __privateMethod(this, _NoBrainerGame_instances, open_fn2).call(this));
+    if (this.index === this.deck.length - 1 && this.deck.length > 1) finalRound(this.room.show, "Final question!", { at: 200 });
     __privateMethod(this, _NoBrainerGame_instances, changed_fn12).call(this);
   };
   open_fn2 = function() {
@@ -9328,9 +9609,34 @@
       this.brains[pid] -= take;
       this.lost[pid] = take;
     }
+    __privateMethod(this, _NoBrainerGame_instances, callOut_fn5).call(this);
     this.phase = "reveal";
     __privateMethod(this, _NoBrainerGame_instances, setTimer_fn6).call(this, "reveal", T6.reveal, () => this.next());
     __privateMethod(this, _NoBrainerGame_instances, changed_fn12).call(this);
+  };
+  /** The big moments of an answer: everyone got it, nobody did, only one did, or someone is nearly out of brain cells. */
+  callOut_fn5 = function() {
+    const show = this.room.show;
+    if (!show) return;
+    const q = this.question;
+    const asked = this.seats.filter((pid) => this.picks[pid] || pid in this.lost);
+    const right = asked.filter((pid) => this.picks[pid]?.choice === q.correct);
+    const p = (pid) => __privateMethod(this, _NoBrainerGame_instances, player_fn8).call(this, pid);
+    const at = 600;
+    if (asked.length >= 2 && right.length === asked.length) {
+      show.say("Flawless!", { sub: "Everybody got it", tone: "good", at, sounds: ["vo-flawless", { n: "clap", at: 300 }] });
+    } else if (asked.length >= 2 && !right.length) {
+      show.say("Duh!", { sub: LEVELS[q.level]?.key === "gimme" ? "Nobody got the easy one" : "Nobody got it", tone: "bad", at, sounds: ["fail", { n: "laugh", at: 500 }] });
+    } else if (asked.length >= 3 && right.length === 1) {
+      show.say("Big brain!", { sub: `Only **${p(right[0])?.name ?? "Someone"}** knew it`, color: p(right[0])?.color, tone: "cool", at, sounds: ["lonewolf"] });
+    }
+    const fastest = right.slice().sort((a, b) => this.picks[a].ms - this.picks[b].ms)[0];
+    if (fastest && asked.length >= 2 && right.length < asked.length && this.picks[fastest].ms < 3e3) {
+      show.say("Lightning!", { sub: `**${p(fastest)?.name ?? "Someone"}** in ${(this.picks[fastest].ms / 1e3).toFixed(1)} seconds`, color: p(fastest)?.color, tone: "fun", at: at + 200, sounds: ["zoom"] });
+    }
+    const low = this.seats.filter((pid) => this.lost[pid] && this.brains[pid] > 0 && this.brains[pid] <= 3);
+    if (low.length) show.say("Danger zone!", { sub: `**${names(low.map((pid) => p(pid)?.name ?? "Someone"))}** nearly out of brain cells`, color: p(low[0])?.color, tone: "hot", at: at + 400, sounds: ["heartbeat"] });
+    show.lead(this.seats.map((pid) => ({ id: pid, name: p(pid)?.name ?? "Someone", color: p(pid)?.color, score: this.brains[pid] })), { at: at + 600 });
   };
   finish_fn3 = function() {
     const order = this.standings();
@@ -9340,6 +9646,7 @@
     this.games += 1;
     this.phase = "over";
     this.timer = null;
+    crown(this.room.show, this.winners.map((pid) => __privateMethod(this, _NoBrainerGame_instances, player_fn8).call(this, pid)).filter(Boolean), { at: 1800 });
     __privateMethod(this, _NoBrainerGame_instances, changed_fn12).call(this);
   };
   // ---------- views ----------
@@ -9365,8 +9672,8 @@
         return { text: `The answer: ${q.choices[q.correct]}`, next: !missed.length ? "Everyone knew that one!" : missed.length === this.seats.length ? "Nobody knew that!" : `${who.length > 1 ? `${who.slice(0, -1).join(", ")} and ${who[who.length - 1]}` : who[0]} should have known that!` };
       }
       default: {
-        const names = this.winners.map((pid) => __privateMethod(this, _NoBrainerGame_instances, name_fn6).call(this, pid));
-        return { text: names.length > 1 ? `${names.join(" and ")} tie!` : `${names[0] ?? "Someone"} wins!`, next: "Most brain cells left" };
+        const names2 = this.winners.map((pid) => __privateMethod(this, _NoBrainerGame_instances, name_fn6).call(this, pid));
+        return { text: names2.length > 1 ? `${names2.join(" and ")} tie!` : `${names2[0] ?? "Someone"} wins!`, next: "Most brain cells left" };
       }
     }
   };
@@ -9420,6 +9727,7 @@
       this.connected = /* @__PURE__ */ new Set();
       this.hosts = 0;
       this.lags = /* @__PURE__ */ new Map();
+      this.show = new Show();
     }
     now() {
       return this.clock();
@@ -9564,6 +9872,7 @@
       if (this.gameId === id && this.game) return;
       this.game?.leave?.();
       this.gameId = id;
+      this.show.resetLead();
       this.game = mod.create(this);
       this.game.init?.();
       __privateMethod(this, _Room_instances, reconcile_fn).call(this);
@@ -9710,7 +10019,9 @@
     }
     /** What the TV and phones may see. */
     publicView() {
-      return { room: __privateMethod(this, _Room_instances, roomView_fn).call(this), game: this.game?.publicView() ?? null };
+      const game = this.game?.publicView() ?? null;
+      if (game) game.show = this.show.view();
+      return { room: __privateMethod(this, _Room_instances, roomView_fn).call(this), game };
     }
     /** The host also sees answers, the roster and the list of games. */
     hostView() {

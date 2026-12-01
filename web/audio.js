@@ -51,37 +51,64 @@ function tone(freq, at, dur, { type = 'sine', gain = 0.6, to = null } = {}) {
 const BUILTIN = {
   jeopardy: ['open', 'buzz', 'correct', 'wrong', 'timeup', 'reveal', 'dd', 'final', 'fanfare', 'roundstart', 'think',
     'pick', 'board', 'lock', 'bet', 'join', 'applause'],
-  // The tabletop games' (Connect Four, Reversi) own effects and music loop are original too (tv-app/Tools/make_tabletop_sounds.py).
+  // The tabletop games' (Connect Four, Reversi) chips (Kenney's casino pack) and the lo-fi loop under them (HoliznaCC0).
   shared: ['lobby', 'chip', 'drop', 'flip', 'tabletop'],
+  // The show layer every game shares (public/show.js): drumroll, crowd, announcer... (CC0: see builtin-sounds/show/CREDITS.txt).
+  show: ['drumroll', 'riser', 'boom', 'slam', 'whoosh', 'swell', 'cheer', 'clap', 'laugh', 'fail', 'flop', 'zoom', 'heartbeat',
+    'hurry', 'popper', 'streak', 'leader', 'lonewolf', 'jackpot', 'boing', 'gong', 'coins',
+    'vo-final-round', 'vo-winner', 'vo-sudden-death', 'vo-tie-breaker', 'vo-combo', 'vo-flawless', 'vo-ready', 'vo-begin',
+    'vo-tie', 'vo-hurry-up', 'vo-time-over', 'vo-congratulations', 'vo-new-record'],
   // Family Feud's own: its theme, the right-answer ding and the face-off buzzer (original, CC0: see builtin-sounds/feud/CREDITS.txt).
   feud: ['lobby', 'ding', 'faceoff'],
-  // Spy Night's own: original, made by tv-app/Tools/make_spynight_sounds.py (CC0, see builtin-sounds/spynight/CREDITS.txt).
+  // Spy Night's own: effects made by tv-app/Tools/make_spynight_sounds.py, music by HoliznaCC0 (CC0, see builtin-sounds/spynight/CREDITS.txt).
   spynight: ['lobby', 'think', 'roundstart', 'pick', 'open', 'correct', 'wrong', 'lock', 'ding', 'strike', 'fanfare', 'winner', 'join'],
   // Guys vs Gals' own, from other people (CC0: SFX Kit effects and HoliznaCC0 music, see builtin-sounds/guysvsgals/CREDITS.txt).
   guysvsgals: ['lobby', 'think', 'open', 'lock', 'correct', 'wrong', 'timeup', 'pick', 'dd', 'ding', 'strike', 'roundstart', 'fanfare', 'applause', 'join'],
+  // Each of these has its own theme and the music under its play; the card games have real card sounds (tv-app/Tools/make_show_sounds.py).
+  overunder: ['lobby', 'think'],
+  nobrainer: ['lobby', 'think'],
+  piechase: ['lobby', 'think', 'pick'],   // pick = the die is rolled
+  lastcard: ['lobby', 'think', 'roundstart', 'lock', 'pick', 'strike', 'fanfare', 'join'],
+  cardgolf: ['lobby', 'think', 'roundstart', 'lock', 'pick', 'reveal', 'fanfare', 'join'],
 };
 
-/** Fetch and decode the family's files in data/sounds/ (server mode), then the built-in recordings for any name still missing. */
-async function loadCustom() {
-  const c = ensure();
-  if (!c) return;
+// Folders are fetched and decoded when they are first needed: the shared and show ones at once, a game's own (and the one
+// it borrows from) when that game comes up. Decoded music is large, so a TV never holds every game's at once.
+const fetched = new Set();
+let theirFiles = null;   // server mode: the family's own files in data/sounds/
+let loadedListener = () => {};
+async function family() {
+  if (theirFiles) return theirFiles;
   let list = [];
   // Online there is no server with the family's own files.
   if (!globalThis.GN_RELAY) { try { list = await (await fetch('/api/sounds')).json(); } catch { list = []; } }
-  const theirs = new Set(list.map(({ name, game: owner }) => (owner ? `${owner}/${name}` : name)));
-  for (const [owner, names] of Object.entries(BUILTIN)) {
-    for (const name of names) {
-      const shared = owner === 'shared';
-      if (theirs.has(name) || (!shared && theirs.has(`${owner}/${name}`))) continue;
-      list.push({ name, url: `/builtin-sounds/${owner}/${name}.mp3`, game: shared ? null : owner });
-    }
-  }
-  await Promise.all(list.map(async ({ name, url, game: owner }) => {
+  theirFiles = list;
+  return list;
+}
+/** Fetch and decode one folder: the family's own files for it (server mode), then the built-in recordings for any name still missing. */
+async function loadFolder(owner) {
+  if (!owner || fetched.has(owner)) return;
+  fetched.add(owner);
+  const c = ensure();
+  if (!c) return;
+  const list = await family();
+  const shared = owner === 'shared';
+  const mine = list.filter(({ game: g }) => (shared ? !g : g === owner));
+  // A family file shared by every game also stands in for a game's built-in recording of the same name.
+  const theirs = new Set(list.filter(({ game: g }) => !g || g === owner).map(({ name }) => name));
+  const todo = [...mine];
+  for (const name of BUILTIN[owner] ?? []) if (!theirs.has(name)) todo.push({ name, url: `/builtin-sounds/${owner}/${name}.mp3`, game: shared ? null : owner });
+  await Promise.all(todo.map(async ({ name, url, game: g }) => {
     try {
       const data = await (await fetch(url)).arrayBuffer();
-      custom[owner ? `${owner}/${name}` : name] = await new Promise((ok, no) => c.decodeAudioData(data, ok, no));
+      custom[g ? `${g}/${name}` : name] = await new Promise((ok, no) => c.decodeAudioData(data, ok, no));
     } catch { /* a file the browser can't decode: keep the built-in sound */ }
   }));
+  loadedListener(owner);
+}
+async function loadCustom() {
+  await Promise.all([loadFolder('shared'), loadFolder('show')]);
+  if (game) await Promise.all([loadFolder(game), loadFolder(BORROW[game])]);
 }
 // Recordings play louder than the synthesized notes: the master gain (volume x 0.5) leaves the synth headroom for
 // notes that overlap, but a recording is already mixed, and at half volume the effects got lost under a room of talk.
@@ -115,6 +142,7 @@ function findCustom(...names) {
     if (game && custom[`${game}/${n}`]) return custom[`${game}/${n}`];
     if (custom[n]) return custom[n];
     if (borrowed && custom[`${borrowed}/${n}`]) return custom[`${borrowed}/${n}`];
+    if (custom[`show/${n}`]) return custom[`show/${n}`];
   }
   return null;
 }
@@ -159,7 +187,13 @@ export const audio = {
   /** Resolves once the files in data/sounds/ have been fetched and decoded (or there are none). */
   ready: new Promise((ok) => { resolveReady = ok; }),
   /** Which game is on screen, so its own folder of sounds is used. */
-  setGame(id) { game = id ?? null; },
+  setGame(id) {
+    game = id ?? null;
+    // This game's own recordings (and the ones it borrows) are fetched the first time it comes up.
+    if (game && audio.loaded) { loadFolder(game).catch(() => {}); loadFolder(BORROW[game]).catch(() => {}); }
+  },
+  /** Called with a folder's name each time one finishes loading (the TV starts that game's music then). */
+  onLoaded(fn) { loadedListener = fn; },
   /** Apply the host's room settings: { sound: boolean, volume: 0-100 }. */
   configure(s = {}) {
     if (typeof s.sound === 'boolean') { cfg.enabled = s.sound; if (!s.sound) audio.stopMusic(); }

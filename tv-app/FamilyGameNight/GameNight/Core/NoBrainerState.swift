@@ -112,6 +112,8 @@ extension SoundPlanner {
     /// coming (pick), it opens (open), someone locks in (lock), the answer (correct when everyone knew it, wrong when someone
     /// missed), the winner (fanfare, applause). Follows the web TV (public/games/nobrainer/tv.js, onChange).
     static func noBrainerPlan(from before: NoBrainerState, to after: NoBrainerState, into plan: inout SoundPlan) {
+        // Its own quiz music loops while a question is up.
+        plan.playMusic = after.phase == "question"
         if after.phase == "lobby", before.phase == "lobby", after.players.count > before.players.count {
             plan.cues.append(.join)
         }

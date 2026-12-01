@@ -1,4 +1,6 @@
-Spy Night's sounds were made for this project: they are synthesized from plain waves by tv-app/Tools/make_spynight_sounds.py
+Spy Night's music: lobby.mp3 is "Night Life" by HoliznaCC0 (synthwave) and think.mp3 is "Floor 1" by HoliznaCC0, both CC0,
+trimmed to loop by tv-app/Tools/make_show_sounds.py (from https://github.com/seyedpouramir/alvana-audio).
+The other sounds were made for this project: they are synthesized from plain waves by tv-app/Tools/make_spynight_sounds.py
 (run it again to remake them). They are original and dedicated to the public domain (CC0), free for any use.
 
 lobby = the music that loops while players join; think = the quieter, tenser music that loops under the game itself, from the deal to the end (the shared theme in ../shared/ is used in the other games' lobbies).

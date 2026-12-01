@@ -41,6 +41,8 @@ export function render(v, ctx) {
   loadStyles();
   const g = v.game;
   celebrate(g.phase === 'over' ? `cg-${g.games}-${g.winners.join('')}` : null, ['#f6c21b', '#3fa34d', '#ffffff', '#19b5a5']);
+  // The music under the play: while a hole is played.
+  if (g.phase === 'playing') { if (!ctx?.sound?.musicPlaying?.()) ctx?.sound?.music?.('think', { owner: 'game', loop: true }); } else ctx?.sound?.stopMusic?.('game');
   const title = h('h1', {}, 'Card ', h('span', {}, 'Golf'), h('small', {}, `Hole ${Math.max(1, g.hole)} of ${g.holes}`));
   if (g.phase === 'holeover' || g.phase === 'over') {
     const names = g.winners.map((id) => g.players.find((p) => p.id === id)?.name).filter(Boolean);
