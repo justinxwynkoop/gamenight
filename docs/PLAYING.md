@@ -223,7 +223,8 @@ Neither the TV nor the host page ever shows a role while the game is running, so
    half approving sends the team; a tie rejects. Five rejected teams in a row and the Spies win.
 3. The team members each play **Success** or **Fail** in secret. The Resistance can only play Success; a Spy may play
    either. One Fail card fails the mission (two are needed on the fourth mission with 7 or more players). Everyone
-   sees how many Fail cards there were, never who played them.
+   sees how many Fail cards there were, never who played them: the TV shuffles the cards and turns them over one at a time,
+   with a heartbeat under it and a thud for each Fail, before the result lands.
 
 **On the phones.** A Spy's phone shows their role card (tap to see it), and the **other Spies are behind a separate button**
 ("Show the other Spies"), so a glance at the screen gives nothing away. The mission screen says it plainly: the Resistance **have

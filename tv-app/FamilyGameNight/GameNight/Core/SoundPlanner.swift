@@ -96,7 +96,11 @@ enum SoundPlanner {
         case .vote: plan.cues.append(.open)
         case .voteResult: plan.cues.append(after.approved == true ? .correct : .wrong)
         case .mission: plan.cues.append(.lock)
-        case .missionResult: plan.cues.append(after.result?.success == true ? .ding : .strike)
+        case .missionResult:
+            // The cards turn over first (the show layer plays their sounds); the result's sound comes as it lands.
+            let cue: SoundCue = after.result?.success == true ? .ding : .strike
+            let wait = after.result?.revealSeconds ?? 0
+            if wait > 0 { plan.delayedCues.append(DelayedCue(cue: cue, after: wait)) } else { plan.cues.append(cue) }
         case .gameover: plan.cues.append(after.spiesWon ? .winner : .fanfare)
         case .lobby, .unknown: break
         }

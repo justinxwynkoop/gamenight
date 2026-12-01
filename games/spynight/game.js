@@ -27,7 +27,9 @@ export const failsNeeded = (players, mission) => (players >= 7 && mission === 3 
 
 export const T = {
   voteResult: 7000,      // everyone's vote, shown on the TV, before the game moves on
-  missionResult: 7000,   // the mission's result (how many Fail cards, never who), before the next team
+  missionResult: 7000,   // the mission's result (how many Fail cards, never who), once it is shown, before the next team
+  cardFirst: 1600,       // the mission's cards turn over one at a time on the TV: the first after this long (a heartbeat first)
+  cardGap: 1100,         // and the next ones this far apart, then the result
   leaderAway: 25000,     // a leader who has been away this long loses the pick: the next player leads
   awayGrace: 12000,      // someone whose phone blinks off is waited for this long before their vote counts as Reject (or their card as Success)
   moveOnGuard: 1200,     // a "Move on" this soon after the screen changed is a double tap: ignored
@@ -236,13 +238,24 @@ export class SpyNightGame {
     const cards = Object.fromEntries(this.team.map((id) => [id, this.cards[id] === 'fail' ? 'fail' : 'success']));
     const entry = { mission: this.mission + 1, size: this.team.length, team: this.team.slice(), leaderId: this.leaderId, success, fails, needed, cards };
     this.track.push(entry);
-    this.lastMission = { success, fails, needed };
+    // The cards are shuffled before the TV turns them over one by one, so their order says nothing about who played them.
+    const pile = this.#shuffle(this.team.map((id) => (this.cards[id] === 'fail' ? 'fail' : 'success')));
+    const revealAt = T.cardFirst + pile.length * T.cardGap;
+    this.lastMission = { success, fails, needed, cards: pile, first: T.cardFirst, gap: T.cardGap, revealAt };
+    // The sounds of the reveal: a heartbeat, each card turning over (a fail lands hard), then the result.
+    const sounds = [{ n: 'heartbeat', at: 0 }];
+    pile.forEach((c, i) => {
+      const at = T.cardFirst + i * T.cardGap;
+      sounds.push({ n: 'whoosh', at });
+      if (c === 'fail') sounds.push({ n: 'boom', at: at + 150 });
+    });
+    sounds.push(...(success ? [{ n: 'swell', at: revealAt - 300 }, { n: 'clap', at: revealAt + 200 }] : [{ n: 'fail', at: revealAt + 100 }]));
     this.room.show?.say(success ? 'Mission success!' : 'Sabotage!', {
       sub: success ? (fails ? `${fails} Fail card, but it held` : 'Every card was a Success') : `${fails} Fail card${fails === 1 ? '' : 's'} in the pile`,
-      tone: success ? 'good' : 'bad', at: 600, sounds: success ? ['swell', { n: 'clap', at: 300 }] : ['boom', { n: 'fail', at: 300 }],
+      tone: success ? 'good' : 'bad', textAt: revealAt + 100, sounds,
     });
     this.#to('mission-result');
-    this.#setTimer(T.missionResult, () => this.#afterMission());
+    this.#setTimer(revealAt + T.missionResult, () => this.#afterMission());
     this.#changed();
   }
   #afterMission() {

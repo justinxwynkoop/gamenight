@@ -114,10 +114,10 @@ struct SpyNightScreen: View {
                 (game.playedIds ?? []).contains(p.id) ? .done("✓") : .team("…")
             }
         case .missionResult:
-            let r = game.result
-            SpyBanner(text: (r?.success ?? false) ? "MISSION SUCCEEDED" : "MISSION FAILED", good: r?.success ?? false)
-            Text((r?.fails ?? 0) == 0 ? "No Fail cards" : "\(r?.fails ?? 0) Fail \((r?.fails ?? 0) == 1 ? "card" : "cards")")
-                .font(JP.display(80)).foregroundStyle(.white)
+            if let r = game.result {
+                SpyMissionReveal(result: r)
+                    .id("\(game.mission)-\(game.track.filter { $0.result != nil }.count)")
+            }
         case .gameover:
             SpyBanner(text: game.spiesWon ? "THE SPIES WIN" : "THE RESISTANCE WINS", good: !game.spiesWon)
             if let why = game.why { Text(why).font(JP.text(34, .medium)).foregroundStyle(Spy.dim) }
@@ -276,5 +276,76 @@ struct SpySeats: View {
                 }
             }
         }
+    }
+}
+
+
+/// The mission's cards turned over one at a time (shuffled: never who played which), then the result lands. The web TV
+/// does the same (public/games/spynight/tv.js); the show layer plays the sounds.
+private struct SpyMissionReveal: View {
+    let result: SpyResult
+    @State private var turned = 0
+    @State private var landed = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        VStack(spacing: 30) {
+            let cards = result.cards ?? []
+            if !cards.isEmpty {
+                HStack(spacing: 28) {
+                    ForEach(Array(cards.enumerated()), id: \.offset) { i, card in
+                        SpyMissionCard(fail: card == "fail", turned: i < turned)
+                    }
+                }
+            }
+            VStack(spacing: 18) {
+                SpyBanner(text: result.success ? "MISSION SUCCEEDED" : "MISSION FAILED", good: result.success)
+                Text(result.fails == 0 ? "No Fail cards" : "\(result.fails) Fail \(result.fails == 1 ? "card" : "cards")")
+                    .font(JP.display(80)).foregroundStyle(.white)
+            }
+            .opacity(landed ? 1 : 0)
+            .scaleEffect(landed || reduceMotion ? 1 : 1.5)
+        }
+        .task {
+            let cards = result.cards ?? []
+            guard !cards.isEmpty else { landed = true; return }
+            let first = Double(result.first ?? 0) / 1000
+            let gap = Double(result.gap ?? 0) / 1000
+            for i in cards.indices {
+                try? await Task.sleep(for: .seconds(i == 0 ? first : gap))
+                if Task.isCancelled { return }
+                withAnimation(.spring(response: 0.45, dampingFraction: 0.6)) { turned = i + 1 }
+            }
+            try? await Task.sleep(for: .seconds(max(0, result.revealSeconds - first - gap * Double(cards.count - 1))))
+            if Task.isCancelled { return }
+            withAnimation(.spring(response: 0.4, dampingFraction: 0.55)) { landed = true }
+        }
+    }
+}
+
+private struct SpyMissionCard: View {
+    let fail: Bool
+    let turned: Bool
+
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(turned ? (fail ? Color(hex: 0x5A1620) : Color(hex: 0x0F4B45)) : Spy.panel)
+                .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(Spy.line, lineWidth: 5))
+                .shadow(color: turned && fail ? Spy.spy.opacity(0.6) : .clear, radius: 30)
+            if turned {
+                VStack(spacing: 8) {
+                    Text(fail ? "\u{2717}" : "\u{2713}").font(JP.display(110))
+                    Text(fail ? "FAIL" : "SUCCESS").font(JP.text(24, .heavy)).tracking(3)
+                }
+                .foregroundStyle(fail ? Spy.spy : Spy.resistance)
+                .rotation3DEffect(.degrees(180), axis: (x: 0, y: 1, z: 0))
+            } else {
+                Text("?").font(JP.display(110)).foregroundStyle(Spy.dim)
+            }
+        }
+        .frame(width: 190, height: 260)
+        .rotation3DEffect(.degrees(turned ? 180 : 0), axis: (x: 0, y: 1, z: 0))
+        .scaleEffect(turned && fail ? 1.08 : 1)
     }
 }

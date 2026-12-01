@@ -4147,7 +4147,11 @@
     voteResult: 7e3,
     // everyone's vote, shown on the TV, before the game moves on
     missionResult: 7e3,
-    // the mission's result (how many Fail cards, never who), before the next team
+    // the mission's result (how many Fail cards, never who), once it is shown, before the next team
+    cardFirst: 1600,
+    // the mission's cards turn over one at a time on the TV: the first after this long (a heartbeat first)
+    cardGap: 1100,
+    // and the next ones this far apart, then the result
     leaderAway: 25e3,
     // a leader who has been away this long loses the pick: the next player leads
     awayGrace: 12e3,
@@ -4611,15 +4615,24 @@
     const cards = Object.fromEntries(this.team.map((id) => [id, this.cards[id] === "fail" ? "fail" : "success"]));
     const entry = { mission: this.mission + 1, size: this.team.length, team: this.team.slice(), leaderId: this.leaderId, success, fails, needed, cards };
     this.track.push(entry);
-    this.lastMission = { success, fails, needed };
+    const pile = __privateMethod(this, _SpyNightGame_instances, shuffle_fn2).call(this, this.team.map((id) => this.cards[id] === "fail" ? "fail" : "success"));
+    const revealAt = T2.cardFirst + pile.length * T2.cardGap;
+    this.lastMission = { success, fails, needed, cards: pile, first: T2.cardFirst, gap: T2.cardGap, revealAt };
+    const sounds = [{ n: "heartbeat", at: 0 }];
+    pile.forEach((c, i) => {
+      const at = T2.cardFirst + i * T2.cardGap;
+      sounds.push({ n: "whoosh", at });
+      if (c === "fail") sounds.push({ n: "boom", at: at + 150 });
+    });
+    sounds.push(...success ? [{ n: "swell", at: revealAt - 300 }, { n: "clap", at: revealAt + 200 }] : [{ n: "fail", at: revealAt + 100 }]);
     this.room.show?.say(success ? "Mission success!" : "Sabotage!", {
       sub: success ? fails ? `${fails} Fail card, but it held` : "Every card was a Success" : `${fails} Fail card${fails === 1 ? "" : "s"} in the pile`,
       tone: success ? "good" : "bad",
-      at: 600,
-      sounds: success ? ["swell", { n: "clap", at: 300 }] : ["boom", { n: "fail", at: 300 }]
+      textAt: revealAt + 100,
+      sounds
     });
     __privateMethod(this, _SpyNightGame_instances, to_fn).call(this, "mission-result");
-    __privateMethod(this, _SpyNightGame_instances, setTimer_fn2).call(this, T2.missionResult, () => __privateMethod(this, _SpyNightGame_instances, afterMission_fn).call(this));
+    __privateMethod(this, _SpyNightGame_instances, setTimer_fn2).call(this, revealAt + T2.missionResult, () => __privateMethod(this, _SpyNightGame_instances, afterMission_fn).call(this));
     __privateMethod(this, _SpyNightGame_instances, changed_fn4).call(this);
   };
   afterMission_fn = function() {
