@@ -82,6 +82,7 @@ export class NoBrainerGame {
     this.index = -1;          // the question being asked (0-based)
     this.picks = {};          // pid -> { choice, ms } for the current question
     this.lost = {};           // pid -> brain cells lost on the current question (at the reveal)
+    this.gained = {};         // pid -> the brain cell won back by the quickest right answer
     this.openedAt = 0;        // room time the question opened
     this.timer = null;        // { kind, at, totalMs, fire }
     this.winners = [];
@@ -171,10 +172,10 @@ export class NoBrainerGame {
   }
   #intro() {
     this.index += 1;
-    this.picks = {}; this.lost = {};
+    this.picks = {}; this.lost = {}; this.gained = {};
     this.phase = 'intro';
     this.#setTimer('intro', T.intro, () => this.#open());
-    if (this.index === this.deck.length - 1 && this.deck.length > 1) finalRound(this.room.show, 'Final question!', { at: 200 });
+    if (this.#isFinal) finalRound(this.room.show, 'Final question!', { sub: 'Misses cost double', at: 200 });
     this.#changed();
   }
   #open() {
@@ -198,9 +199,9 @@ export class NoBrainerGame {
   #reveal() {
     if (this.phase !== 'question') return;
     const q = this.question;
-    const cost = LEVELS[q.level].cost;
+    const cost = LEVELS[q.level].cost * (this.#isFinal ? 2 : 1);
     const full = this.settings.seconds * 1000;
-    this.lost = {};
+    this.lost = {}; this.gained = {};
     for (const pid of this.seats) {
       const pick = this.picks[pid];
       // Someone who has dropped off and gave no answer is not charged for it.
@@ -211,6 +212,13 @@ export class NoBrainerGame {
       const take = Math.min(cost, this.brains[pid]);
       this.brains[pid] -= take;
       this.lost[pid] = take;
+    }
+    // Brain boost: the quickest right answer wins a brain cell back (never above the start), when there is a race to win.
+    const right = this.seats.filter((pid) => this.picks[pid]?.choice === q.correct);
+    const quickest = right.sort((a, b) => this.picks[a].ms - this.picks[b].ms)[0];
+    if (quickest && this.seats.length >= 2 && this.brains[quickest] < START_BRAINS) {
+      this.brains[quickest] += 1;
+      this.gained[quickest] = 1;
     }
     this.#callOut();
     this.phase = 'reveal';
@@ -236,7 +244,7 @@ export class NoBrainerGame {
     // The quickest right answer, when it was really quick.
     const fastest = right.slice().sort((a, b) => this.picks[a].ms - this.picks[b].ms)[0];
     if (fastest && asked.length >= 2 && right.length < asked.length && this.picks[fastest].ms < 3000) {
-      show.say('Lightning!', { sub: `**${p(fastest)?.name ?? 'Someone'}** in ${(this.picks[fastest].ms / 1000).toFixed(1)} seconds`, color: p(fastest)?.color, tone: 'fun', at: at + 200, sounds: ['zoom'] });
+      show.say('Lightning!', { sub: `**${p(fastest)?.name ?? 'Someone'}** in ${(this.picks[fastest].ms / 1000).toFixed(1)} seconds${this.gained[fastest] ? ': +1 brain cell' : ''}`, color: p(fastest)?.color, tone: 'fun', at: at + 200, sounds: ['zoom'] });
     }
     const low = this.seats.filter((pid) => this.lost[pid] && this.brains[pid] > 0 && this.brains[pid] <= 3);
     if (low.length) show.say('Danger zone!', { sub: `**${names(low.map((pid) => p(pid)?.name ?? 'Someone'))}** nearly out of brain cells`, color: p(low[0])?.color, tone: 'hot', at: at + 400, sounds: ['heartbeat'] });
@@ -251,6 +259,8 @@ export class NoBrainerGame {
     if (this.index + 1 < this.deck.length) { this.#intro(); return; }
     this.#finish();
   }
+  /** The last question of the game: misses cost double. */
+  get #isFinal() { return this.deck.length > 1 && this.index === this.deck.length - 1; }
   /** Everyone playing, best first: most brain cells, then the quickest. */
   standings() {
     return this.seats.slice().sort((a, b) => (this.brains[b] - this.brains[a]) || (this.time[a] - this.time[b]));
@@ -387,13 +397,13 @@ export class NoBrainerGame {
     }
     if (q && this.phase !== 'lobby' && this.phase !== 'over') {
       const lv = LEVELS[q.level];
-      v.question = { cat: q.cat, level: q.level, levelName: lv.name, cost: lv.cost };
+      v.question = { cat: q.cat, level: q.level, levelName: lv.name, cost: lv.cost * (this.#isFinal ? 2 : 1), final: this.#isFinal };
       if (this.phase !== 'intro') { v.question.text = q.q; v.question.choices = q.choices.slice(); }
       if (this.phase === 'reveal') {
         v.question.correct = q.correct;
         v.question.fact = q.fact;
         v.reveal = {
-          picks: this.seats.map((pid) => ({ id: pid, choice: this.picks[pid]?.choice ?? null, missed: this.lost[pid] !== undefined, lost: this.lost[pid] ?? 0 })),
+          picks: this.seats.map((pid) => ({ id: pid, choice: this.picks[pid]?.choice ?? null, missed: this.lost[pid] !== undefined, lost: this.lost[pid] ?? 0, gained: this.gained?.[pid] ?? 0 })),
           missed: Object.keys(this.lost).length,
         };
       }

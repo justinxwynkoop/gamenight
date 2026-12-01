@@ -4047,6 +4047,7 @@
 
   // games/show.js
   var KEEP = 6;
+  var DRUMROLL_HIT_MS = 2200;
   var Show = class {
     constructor() {
       this.seq = 0;
@@ -8616,7 +8617,8 @@
   var DEFAULT_SET3 = "family-mix";
   var LENGTHS = [6, 10, 15];
   var SURE_THINGS = 2;
-  var POINTS = { right: 10, sureRight: 20, sureWrong: -10, bullseye: 30, exact: 50 };
+  var POINTS = { right: 10, sureRight: 20, sureWrong: -10, bullseye: 30, exact: 50, wolf: 10, streak: 5 };
+  var HOT = 3;
   var T5 = {
     intro: 3500,
     // "Question 3 of 10" before the clock starts
@@ -8658,7 +8660,7 @@
     }
     return Number.isInteger(v) ? v.toLocaleString("en-US") : String(Number(v.toFixed(2)));
   }
-  var _OverUnderGame_instances, reset_fn8, changed_fn11, now_fn5, player_fn7, name_fn5, shuffle_fn5, setTimer_fn5, q_get, isBull_get, sets_fn3, pool_fn, pick_fn, begin_fn3, next_fn2, open_fn, score_fn2, callOut_fn4, finish_fn2, voter_fn, timerView_fn4, questionView_fn, line_fn8, pub_fn2;
+  var _OverUnderGame_instances, reset_fn8, changed_fn11, now_fn5, player_fn7, name_fn5, shuffle_fn5, setTimer_fn5, q_get, isBull_get, isDouble_get, sets_fn3, pool_fn, pick_fn, begin_fn3, next_fn2, open_fn, score_fn2, callOut_fn4, finish_fn2, voter_fn, timerView_fn4, questionView_fn, line_fn8, pub_fn2;
   var OverUnderGame = class {
     constructor(room) {
       __privateAdd(this, _OverUnderGame_instances);
@@ -8934,6 +8936,12 @@
   isBull_get = function() {
     return !!__privateGet(this, _OverUnderGame_instances, q_get)?.bull;
   };
+  isDouble_get = function() {
+    const q = __privateGet(this, _OverUnderGame_instances, q_get);
+    if (!q || q.bull) return false;
+    const regular = this.questions.filter((x) => !x.bull);
+    return regular.length >= 4 && regular.at(-1) === q;
+  };
   // ---------- questions ----------
   sets_fn3 = function() {
     const all = () => this.room.listContent(GAME11).map((s) => this.room.loadContent(GAME11, s.id)).filter(Boolean);
@@ -9000,7 +9008,9 @@
     this.phase = "intro";
     __privateMethod(this, _OverUnderGame_instances, setTimer_fn5).call(this, T5.intro, "intro");
     if (this.index === this.questions.length - 1 && this.questions.length > 1) {
-      finalRound(this.room.show, __privateGet(this, _OverUnderGame_instances, isBull_get) ? "Bullseye!" : "Final question!", { sub: __privateGet(this, _OverUnderGame_instances, isBull_get) ? "Closest guess takes it" : void 0, at: 300 });
+      finalRound(this.room.show, __privateGet(this, _OverUnderGame_instances, isBull_get) ? "Bullseye!" : "Final question!", { sub: __privateGet(this, _OverUnderGame_instances, isBull_get) ? "Closest guess takes it" : __privateGet(this, _OverUnderGame_instances, isDouble_get) ? "Double points!" : void 0, at: 300 });
+    } else if (__privateGet(this, _OverUnderGame_instances, isDouble_get)) {
+      this.room.show?.say("Double down!", { sub: "Every point on this one counts twice", tone: "hot", at: 300, hold: 1900, sounds: ["riser", { n: "jackpot", at: 700 }] });
     }
     __privateMethod(this, _OverUnderGame_instances, changed_fn11).call(this);
   };
@@ -9023,6 +9033,12 @@
         rows.push({ id, guess: g ? g.guess : null, off: g ? g.off : null, right: won, points, exact: won && g.off === 0 });
       }
     } else {
+      const voted = this.seats.filter((id) => this.votes[id]);
+      const rightIds = voted.filter((id) => this.votes[id].pick === right);
+      const wolf = voted.length >= 3 && rightIds.length === 1 ? rightIds[0] : null;
+      const times = __privateGet(this, _OverUnderGame_instances, isDouble_get) ? 2 : 1;
+      const more = voted.filter((id) => this.votes[id].pick === "more").length;
+      if (this.room.show && voted.length >= 2 && (more * 2 === voted.length || times > 1)) this.room.show.sound([{ n: "drumroll", at: 0 }], COUNT_AT - DRUMROLL_HIT_MS);
       for (const id of this.seats) {
         const v = this.votes[id];
         if (!v) {
@@ -9031,9 +9047,14 @@
           continue;
         }
         const ok = v.pick === right;
-        const points = v.sure ? ok ? POINTS.sureRight : POINTS.sureWrong : ok ? POINTS.right : 0;
         this.streak[id] = ok ? (this.streak[id] ?? 0) + 1 : 0;
-        rows.push({ id, pick: v.pick, sure: !!v.sure, right: ok, points, streak: this.streak[id] });
+        const base = v.sure ? ok ? POINTS.sureRight : POINTS.sureWrong : ok ? POINTS.right : 0;
+        const bonus = (id === wolf ? POINTS.wolf : 0) + (ok && this.streak[id] >= HOT ? POINTS.streak : 0);
+        const row = { id, pick: v.pick, sure: !!v.sure, right: ok, points: (base + bonus) * times, streak: this.streak[id] };
+        if (bonus) row.bonus = bonus * times;
+        if (id === wolf) row.wolf = true;
+        if (times > 1) row.double = true;
+        rows.push(row);
       }
     }
     for (const r of rows) {
@@ -9059,17 +9080,17 @@
       show.say("Bullseye!", { sub: `**${who(exact)?.name ?? "Someone"}** nailed it exactly`, color: who(exact)?.color, tone: "hot", at, sounds: ["jackpot", { n: "cheer", at: 300 }] });
     } else if (!bull && voted.length >= 3 && right.length === 1) {
       const p = who(right[0]);
-      show.say("Lone wolf!", { sub: `Only **${p?.name ?? "Someone"}** got it right`, color: p?.color, tone: "cool", at, sounds: ["lonewolf"] });
+      show.say("Lone wolf!", { sub: `Only **${p?.name ?? "Someone"}** got it right: +${POINTS.wolf * (right[0].double ? 2 : 1)} bonus`, color: p?.color, tone: "cool", at, sounds: ["lonewolf"] });
     } else if (!bull && voted.length >= 2 && right.length === 0) {
       show.say("Nobody!", { sub: "Everyone got that one wrong", tone: "bad", at, sounds: ["flop", { n: "laugh", at: 400 }] });
     } else if (!bull && voted.length >= 3 && right.length === voted.length) {
       show.say("Everybody knew it!", { tone: "good", at, sounds: ["clap"] });
     }
-    const hot = rows.filter((r) => r.streak >= 3 && r.streak % 2 === 1);
+    const hot = rows.filter((r) => r.streak >= HOT && (r.streak - HOT) % 2 === 0);
     if (hot.length) {
       const list = hot.map(who).filter(Boolean);
       const top = Math.max(...hot.map((r) => r.streak));
-      show.say(top >= 5 ? "Unstoppable!" : "On fire!", { sub: `**${names(list.map((p) => p.name))}**: ${top} in a row`, color: list[0]?.color, tone: "hot", at: at + 200, sounds: ["streak", { n: "vo-combo", at: 150 }] });
+      show.say(top >= 5 ? "Unstoppable!" : "On fire!", { sub: `**${names(list.map((p) => p.name))}**: ${top} in a row, +${POINTS.streak} a question`, color: list[0]?.color, tone: "hot", at: at + 200, sounds: ["streak", { n: "vo-combo", at: 150 }] });
     }
     const sureMiss = rows.filter((r) => r.sure && !r.right);
     if (!hot.length && sureMiss.length && voted.length >= 2) {
@@ -9110,6 +9131,7 @@
       of: this.questions.length,
       regular: this.questions.filter((x) => !x.bull).length,
       bull: !!q.bull,
+      double: __privateGet(this, _OverUnderGame_instances, isDouble_get),
       c: q.c,
       q: q.q,
       unit: q.unit,
@@ -9194,7 +9216,7 @@
     return true;
   }
   var keyOf4 = (q) => clean2(q.q).toLowerCase().slice(0, 120);
-  var _NoBrainerGame_instances, reset_fn9, changed_fn12, now_fn6, setTimer_fn6, player_fn8, name_fn6, shuffle_fn6, sets_fn4, deal_fn4, intro_fn, open_fn2, waitingOn_fn, reveal_fn2, callOut_fn5, finish_fn3, timerView_fn5, line_fn9;
+  var _NoBrainerGame_instances, reset_fn9, changed_fn12, now_fn6, setTimer_fn6, player_fn8, name_fn6, shuffle_fn6, sets_fn4, deal_fn4, intro_fn, open_fn2, waitingOn_fn, reveal_fn2, callOut_fn5, isFinal_get, finish_fn3, timerView_fn5, line_fn9;
   var NoBrainerGame = class {
     constructor(room) {
       __privateAdd(this, _NoBrainerGame_instances);
@@ -9405,7 +9427,7 @@
       }
       if (q && this.phase !== "lobby" && this.phase !== "over") {
         const lv = LEVELS[q.level];
-        v.question = { cat: q.cat, level: q.level, levelName: lv.name, cost: lv.cost };
+        v.question = { cat: q.cat, level: q.level, levelName: lv.name, cost: lv.cost * (__privateGet(this, _NoBrainerGame_instances, isFinal_get) ? 2 : 1), final: __privateGet(this, _NoBrainerGame_instances, isFinal_get) };
         if (this.phase !== "intro") {
           v.question.text = q.q;
           v.question.choices = q.choices.slice();
@@ -9414,7 +9436,7 @@
           v.question.correct = q.correct;
           v.question.fact = q.fact;
           v.reveal = {
-            picks: this.seats.map((pid) => ({ id: pid, choice: this.picks[pid]?.choice ?? null, missed: this.lost[pid] !== void 0, lost: this.lost[pid] ?? 0 })),
+            picks: this.seats.map((pid) => ({ id: pid, choice: this.picks[pid]?.choice ?? null, missed: this.lost[pid] !== void 0, lost: this.lost[pid] ?? 0, gained: this.gained?.[pid] ?? 0 })),
             missed: Object.keys(this.lost).length
           };
         }
@@ -9498,6 +9520,7 @@
     this.index = -1;
     this.picks = {};
     this.lost = {};
+    this.gained = {};
     this.openedAt = 0;
     this.timer = null;
     this.winners = [];
@@ -9577,9 +9600,10 @@
     this.index += 1;
     this.picks = {};
     this.lost = {};
+    this.gained = {};
     this.phase = "intro";
     __privateMethod(this, _NoBrainerGame_instances, setTimer_fn6).call(this, "intro", T6.intro, () => __privateMethod(this, _NoBrainerGame_instances, open_fn2).call(this));
-    if (this.index === this.deck.length - 1 && this.deck.length > 1) finalRound(this.room.show, "Final question!", { at: 200 });
+    if (__privateGet(this, _NoBrainerGame_instances, isFinal_get)) finalRound(this.room.show, "Final question!", { sub: "Misses cost double", at: 200 });
     __privateMethod(this, _NoBrainerGame_instances, changed_fn12).call(this);
   };
   open_fn2 = function() {
@@ -9596,9 +9620,10 @@
   reveal_fn2 = function() {
     if (this.phase !== "question") return;
     const q = this.question;
-    const cost = LEVELS[q.level].cost;
+    const cost = LEVELS[q.level].cost * (__privateGet(this, _NoBrainerGame_instances, isFinal_get) ? 2 : 1);
     const full = this.settings.seconds * 1e3;
     this.lost = {};
+    this.gained = {};
     for (const pid of this.seats) {
       const pick = this.picks[pid];
       if (!pick && !this.room.connected.has(pid)) continue;
@@ -9608,6 +9633,12 @@
       const take = Math.min(cost, this.brains[pid]);
       this.brains[pid] -= take;
       this.lost[pid] = take;
+    }
+    const right = this.seats.filter((pid) => this.picks[pid]?.choice === q.correct);
+    const quickest = right.sort((a, b) => this.picks[a].ms - this.picks[b].ms)[0];
+    if (quickest && this.seats.length >= 2 && this.brains[quickest] < START_BRAINS) {
+      this.brains[quickest] += 1;
+      this.gained[quickest] = 1;
     }
     __privateMethod(this, _NoBrainerGame_instances, callOut_fn5).call(this);
     this.phase = "reveal";
@@ -9632,11 +9663,14 @@
     }
     const fastest = right.slice().sort((a, b) => this.picks[a].ms - this.picks[b].ms)[0];
     if (fastest && asked.length >= 2 && right.length < asked.length && this.picks[fastest].ms < 3e3) {
-      show.say("Lightning!", { sub: `**${p(fastest)?.name ?? "Someone"}** in ${(this.picks[fastest].ms / 1e3).toFixed(1)} seconds`, color: p(fastest)?.color, tone: "fun", at: at + 200, sounds: ["zoom"] });
+      show.say("Lightning!", { sub: `**${p(fastest)?.name ?? "Someone"}** in ${(this.picks[fastest].ms / 1e3).toFixed(1)} seconds${this.gained[fastest] ? ": +1 brain cell" : ""}`, color: p(fastest)?.color, tone: "fun", at: at + 200, sounds: ["zoom"] });
     }
     const low = this.seats.filter((pid) => this.lost[pid] && this.brains[pid] > 0 && this.brains[pid] <= 3);
     if (low.length) show.say("Danger zone!", { sub: `**${names(low.map((pid) => p(pid)?.name ?? "Someone"))}** nearly out of brain cells`, color: p(low[0])?.color, tone: "hot", at: at + 400, sounds: ["heartbeat"] });
     show.lead(this.seats.map((pid) => ({ id: pid, name: p(pid)?.name ?? "Someone", color: p(pid)?.color, score: this.brains[pid] })), { at: at + 600 });
+  };
+  isFinal_get = function() {
+    return this.deck.length > 1 && this.index === this.deck.length - 1;
   };
   finish_fn3 = function() {
     const order = this.standings();

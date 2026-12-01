@@ -32,7 +32,7 @@ export function mount(container, { send }) {
         h('h2', {}, 'No-Brainer'),
         h('p', {}, `Everyone starts with ${g.startBrains} brain cells. Every question has four answers: tap the right one on your phone before the clock runs out. Miss it, and you lose brain cells.`),
         h('div', { class: 'nb-costs sm' }, g.levels.map((l) => h('div', { class: `cost lv${l.level}` }, h('b', {}, `−${l.cost}`), h('span', {}, l.name)))),
-        h('p', { class: 'dim' }, `The easier the question, the more it costs to miss it. ${g.settings.count} questions, ${g.settings.seconds} seconds each.`)),
+        h('p', { class: 'dim' }, `The easier the question, the more it costs to miss it. Quickest right answer: +1 brain cell back. The final question costs double. ${g.settings.count} questions, ${g.settings.seconds} seconds each.`)),
       h('button', { type: 'button', class: 'nb-btn go', disabled: n < g.minPlayers, onclick: () => send({ t: 'start' }) }, 'Start game'),
       h('p', { class: 'dim center' }, `${n} ${n === 1 ? 'player' : 'players'} so far. Anyone can press Start.`)];
   }
@@ -64,7 +64,7 @@ export function mount(container, { send }) {
     const pick = g.reveal.picks.find((p) => p.id === me.id);
     const right = pick && pick.choice === q.correct;
     const verdict = !pick ? h('div', { class: 'nb-verdict' }, h('b', {}, 'The answer'), h('span', {}, q.choices[q.correct]))
-      : right ? h('div', { class: 'nb-verdict good' }, h('b', {}, 'You knew it!'), h('span', {}, 'No brain cells lost'))
+      : right ? h('div', { class: 'nb-verdict good' }, h('b', {}, pick.gained ? 'Quickest!' : 'You knew it!'), h('span', {}, pick.gained ? 'You win a brain cell back' : 'No brain cells lost'))
         : h('div', { class: 'nb-verdict bad' }, h('b', {}, 'DUH!'), h('span', {}, pick.missed ? (pick.lost ? `You lose ${pick.lost} brain cell${pick.lost === 1 ? '' : 's'}` : 'Nothing left to lose!') : 'You were away for that one'));
     return [head(g, me), verdict,
       h('div', { class: 'nb-box' }, h('div', { class: 'qtext sm' }, q.text),

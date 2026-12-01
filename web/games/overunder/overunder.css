@@ -23,6 +23,9 @@
 .ou-where { display: flex; gap: 1.4vmin; align-items: center; font-weight: 800; font-size: 2.6vmin; }
 .ou-where .cat { padding: .5vmin 1.8vmin; border-radius: 99px; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .25); color: #fff; }
 .ou-where .num { padding: .5vmin 1.8vmin; border-radius: 99px; background: var(--ou-gold); color: var(--ou-ink); }
+.ou-where .ou-double { background: linear-gradient(90deg, #ff5a1f, #ff2d55); border-color: transparent; animation: ou-pulse 1.2s ease-in-out infinite alternate; }
+@keyframes ou-pulse { to { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .ou-where .ou-double { animation: none; } }
 
 /* players along the bottom */
 .ou-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2vmin; }

@@ -149,3 +149,48 @@ test('rules only change in the lobby; the game needs two players; it saves and r
   assert.equal(r.game.votes[s.ps[0].id].pick, 'less');
   assert.ok(r.game.publicView().timer.leftMs > 0, 'the clock starts again');
 });
+
+test('bonuses: the Lone Wolf, a streak of three, and the last More-or-Less question counts double', async () => {
+  const { POINTS: P, HOT } = await import('../games/overunder/game.js');
+  const s = setup({ players: 3, length: 6 });
+  const id = (i) => s.ps[i].id;
+  const answer = (picks) => { s.wait(T.intro); picks.forEach((pick, i) => s.msg(s.ps[i], { t: 'vote', pick })); s.room.tick(); };
+  const flip = (x) => (x === 'more' ? 'less' : 'more');
+  // Question 1: only P1 is right, a Lone Wolf.
+  let r = rightOf(s.g);
+  answer([r, flip(r), flip(r)]);
+  let row = s.g.result.rows.find((x) => x.id === id(0));
+  assert.equal(row.wolf, true);
+  assert.equal(row.points, P.right + P.wolf);
+  assert.equal(s.room.show.view().moments.some((m) => m.text === 'Lone wolf!'), true, 'the TV calls it out');
+  // Questions 2 and 3: everyone right. P1 reaches three in a row on question 3 and earns the streak bonus.
+  s.wait(T.reveal); r = rightOf(s.g); answer([r, r, r]);
+  assert.equal(s.g.result.rows.find((x) => x.id === id(0)).points, P.right, 'two in a row: no bonus yet');
+  s.wait(T.reveal); r = rightOf(s.g); answer([r, r, r]);
+  row = s.g.result.rows.find((x) => x.id === id(0));
+  assert.equal(row.streak, HOT);
+  assert.equal(row.points, P.right + P.streak);
+  assert.equal(s.g.result.rows.find((x) => x.id === id(1)).points, P.right, 'P2 is on two');
+  // The ordinary questions, then the last before the Bullseye counts double, a wrong Sure Thing too.
+  s.wait(T.reveal); s.wait(T.intro);
+  while (!s.g.publicView().question.double) {
+    assert.ok(!s.g.publicView().question.bull);
+    for (const p of s.ps) s.msg(p, { t: 'vote', pick: rightOf(s.g) });
+    s.room.tick();
+    s.wait(T.reveal); s.wait(T.intro);
+  }
+  assert.equal(s.g.index, s.g.questions.length - 2, 'the one before the Bullseye');
+  assert.equal(s.g.publicView().question.double, true, 'the TV and phones see Double points');
+  r = rightOf(s.g);
+  s.msg(s.ps[0], { t: 'vote', pick: r });
+  s.msg(s.ps[1], { t: 'vote', pick: flip(r), sure: true });
+  s.msg(s.ps[2], { t: 'vote', pick: r });
+  s.room.tick();
+  const rows = Object.fromEntries(s.g.result.rows.map((x) => [x.id, x]));
+  assert.equal(rows[id(0)].points, (P.right + P.streak) * 2, 'still on a streak, doubled');
+  assert.equal(rows[id(1)].points, P.sureWrong * 2);
+  assert.equal(rows[id(0)].double, true);
+  s.wait(T.reveal); s.wait(T.intro);
+  assert.ok(s.g.publicView().question.bull);
+  assert.equal(s.g.publicView().question.double, false, 'the Bullseye is not doubled');
+});

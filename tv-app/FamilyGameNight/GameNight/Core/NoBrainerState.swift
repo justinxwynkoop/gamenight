@@ -36,8 +36,9 @@ struct NBQuestion: Decodable, Equatable {
     /// 1 Gimme, 2 Should-Know, 3 Brain-Bender.
     var level: Int
     var levelName: String
-    /// Brain cells a miss costs.
+    /// Brain cells a miss costs (double on the final question).
     var cost: Int
+    var final: Bool?
     /// The question and its answers (not during the intro).
     var text: String?
     var choices: [String]?
@@ -52,6 +53,8 @@ struct NBPick: Decodable, Equatable {
     /// Charged for this question (wrong, or no answer while here).
     var missed: Bool
     var lost: Int
+    /// The quickest right answer wins a brain cell back.
+    var gained: Int?
 }
 
 struct NBReveal: Decodable, Equatable {

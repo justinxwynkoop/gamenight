@@ -241,7 +241,7 @@ private struct NBIntro: View {
             if let q = game.question {
                 Text(q.cat).font(BW.body(52, .black)).foregroundStyle(.white)
                 NBLevelBadge(question: q, size: 44)
-                Text(q.level == 1 ? "Everybody knows this one\u{2026}" : (q.level == 3 ? "A tough one: it only costs 1 to miss" : "You really should know this"))
+                Text(q.final == true ? "Final question: a miss costs \(q.cost)!" : q.level == 1 ? "Everybody knows this one\u{2026}" : (q.level == 3 ? "A tough one: it only costs 1 to miss" : "You really should know this"))
                     .font(BW.body(34, .heavy)).foregroundStyle(NB.dim)
             }
         }
@@ -424,6 +424,9 @@ private struct NBSideRow: View {
                 if let lost = pick?.lost, lost > 0 {
                     Text("\u{2212}\(lost)").font(BW.display(30)).foregroundStyle(NB.red)
                 }
+            }
+            if (pick?.gained ?? 0) > 0 {
+                Text("+1").font(BW.display(30)).foregroundStyle(NB.lime)
             }
             Text("\(player.brains)").font(BW.display(40)).foregroundStyle(.white).monospacedDigit()
             if game.phase == "question" {

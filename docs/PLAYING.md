@@ -507,6 +507,11 @@ game with an original name, look and questions.)
   which side. A right answer scores **10**.
 - Everyone has two **Sure Things** a game: switched on for a question, a right answer scores **20** and a wrong one costs
   **10**.
+- **Bonuses.** The only one right (with at least three answering) is a **Lone Wolf** and scores **10** more. Three or more
+  right in a row puts you **on fire**: **5** more for every right answer while it lasts.
+- **Double down.** In a game of four or more, the last More-or-Less question (the one before the Bullseye) counts **double**,
+  bonuses and a wrong Sure Thing included. The TV and the phones mark it, and a room split down the middle, or a double
+  question, waits for the answer with a drumroll.
 - The last question is **the Bullseye** (the lobby can switch it off): no line, everyone types their best guess at the
   number. The closest guess scores **30**, a dead-on guess **50**, and a tie for closest scores for everyone in it.
 - The most points at the end wins; equal top scores share the win. Anyone can press **Next** to move on from an answer,
@@ -536,7 +541,8 @@ or the clock runs out, the answer is revealed.
 - a **Should-Know**: **2**
 - a **Brain-Bender** (honestly tough): **1**
 
-Brain cells never go below zero. Someone who has dropped off is not charged for a question they never saw. At the answer the
+The **quickest right answer** wins **1 brain cell back** (never above 20), when two or more are playing. The **final
+question** costs **double** to miss. Brain cells never go below zero. Someone who has dropped off is not charged for a question they never saw. At the answer the
 right one lights up, everyone's name sits under the answer they picked, and whoever missed gets a **DUH!**; some questions
 add a "Did you know?". The next question comes after a few seconds, or when anyone taps **Next question**.
 

@@ -131,6 +131,13 @@ private struct OUHeader: View {
                     .foregroundStyle(OU.ink)
                     .padding(.horizontal, 24).padding(.vertical, 8)
                     .background(Capsule().fill(OU.gold))
+                if q.double == true {
+                    Text("×2 DOUBLE POINTS")
+                        .font(BW.body(28, .heavy))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 24).padding(.vertical, 8)
+                        .background(Capsule().fill(LinearGradient(colors: [Color(hexText: "#FF5A1F"), Color(hexText: "#FF2D55")], startPoint: .leading, endPoint: .trailing)))
+                }
             }
         }
         .foregroundStyle(.white)
@@ -197,7 +204,7 @@ private struct OUIntro: View {
                 .foregroundStyle(OU.pill)
                 .shadow(color: .black.opacity(0.4), radius: 0, y: 6)
                 .lineLimit(1).minimumScaleFactor(0.5)
-            Text(question.bull ? "No line this time. Type your best guess: closest wins 30 points, dead on wins 50." : (question.c ?? "More or less?"))
+            Text(question.bull ? "No line this time. Type your best guess: closest wins 30 points, dead on wins 50." : question.double == true ? "Double down: every point counts twice" : (question.c ?? "More or less?"))
                 .font(BW.body(question.bull ? 36 : 48, .heavy))
                 .foregroundStyle(question.bull ? OU.dim : .white)
                 .multilineTextAlignment(.center)
