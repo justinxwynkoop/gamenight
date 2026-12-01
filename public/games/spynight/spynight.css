@@ -105,3 +105,20 @@
 .sn-tv .sn-who { font-size: 2.2vmin; gap: .4vmin; }
 .sn-tv .sn-col { gap: 1vmin; }
 .sn-talk { color: var(--sn-dim); font-size: .85rem; }
+
+/* The mission's cards, turned over one at a time on the TV (shuffled: never who played which), then the result. */
+.sn-pile { display: flex; gap: 2.4vmin; justify-content: center; perspective: 120vmin; margin-bottom: 2vmin; }
+.sn-mcard { position: relative; width: 13vmin; height: 18vmin; transform-style: preserve-3d; animation: sn-turn .6s cubic-bezier(.3, 1.4, .5, 1) both; }
+.sn-mcard .back, .sn-mcard .face { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; border-radius: 1.6vmin;
+  backface-visibility: hidden; font-weight: 900; border: .4vmin solid rgba(255, 255, 255, .25); }
+.sn-mcard .back { background: repeating-linear-gradient(45deg, #1b2547, #1b2547 1vmin, #222e58 1vmin, #222e58 2vmin); color: #8fa0d8; font-size: 8vmin; }
+.sn-mcard .face { transform: rotateY(180deg); font-size: 9vmin; line-height: 1; }
+.sn-mcard .face small { font-size: 1.8vmin; letter-spacing: .12em; margin-top: 1vmin; }
+.sn-mcard.success .face { background: #0f4b45; color: var(--sn-res); }
+.sn-mcard.fail .face { background: #5a1620; color: var(--sn-spy); box-shadow: 0 0 4vmin rgba(255, 60, 80, .55); }
+@keyframes sn-turn { from { transform: rotateY(0); } to { transform: rotateY(180deg); } }
+.sn-mcard.fail { animation-name: sn-turn-hard; }
+@keyframes sn-turn-hard { 0% { transform: rotateY(0); } 70% { transform: rotateY(180deg) scale(1.18); } 100% { transform: rotateY(180deg) scale(1); } }
+.sn-landed { display: grid; gap: 1.6vmin; justify-items: center; animation: sn-land .5s cubic-bezier(.2, 1.5, .4, 1) both; }
+@keyframes sn-land { from { opacity: 0; transform: scale(1.6); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sn-mcard, .sn-landed { animation-duration: .01s; } }

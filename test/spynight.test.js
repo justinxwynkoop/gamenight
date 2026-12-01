@@ -44,7 +44,7 @@ function runMission(s, fails = []) {
   everyoneVotes(s, true);
   s.wait(T.voteResult + 1);
   playCards(s, fails);
-  s.wait(T.missionResult + 1);
+  s.wait(s.g.lastMission.revealAt + T.missionResult + 1);   // the cards turn over one by one, then the result stays up
 }
 
 test('the tables match the rules', () => {
@@ -188,7 +188,9 @@ test('an approved team plays cards in secret; the Resistance cannot play Fail', 
   s.msg(good, { t: 'card', card: 'success' });
   assert.equal(s.g.phase, 'mission-result');
   const r = s.room.publicView().game;
-  assert.deepEqual(r.result, { success: false, fails: 1, needed: 1 });
+  const { cards, ...rest } = r.result;
+  assert.deepEqual(rest, { success: false, fails: 1, needed: 1, first: T.cardFirst, gap: T.cardGap, revealAt: T.cardFirst + 2 * T.cardGap });
+  assert.deepEqual(cards.slice().sort(), ['fail', 'success'], 'the cards, shuffled: never who played which');
   assert.equal(r.track[0].result, 'fail');
 });
 
@@ -424,4 +426,29 @@ test('P2: someone who joins after the roles are dealt watches: not a voter, not 
   everyoneVotes(s, true);
   assert.equal(s.g.phase, 'vote-result', 'the late joiner is not waited for');
   assert.ok(!(late.id in s.g.votes));
+});
+
+test('the mission cards are shown shuffled, one by one, before the result', () => {
+  const s = setup(5);
+  toTeam(s);
+  const size = s.g.teamSize();
+  const spy = s.ps.map((p) => p.id).find((id) => s.g.roles[id] === 'spy');
+  const team = [spy, ...s.ps.map((p) => p.id).filter((id) => id !== spy)].slice(0, size);
+  pickTeam(s, team);
+  everyoneVotes(s, true);
+  s.wait(T.voteResult + 1);
+  playCards(s, [spy]);
+  assert.equal(s.g.phase, 'mission-result');
+  const r = s.g.publicView().result;
+  assert.equal(r.cards.length, size);
+  assert.equal(r.cards.filter((c) => c === 'fail').length, 1);
+  assert.equal(r.revealAt, T.cardFirst + size * T.cardGap);
+  const m = s.room.show.view().moments.at(-1);
+  assert.equal(m.text, 'Sabotage!');
+  assert.equal(m.textAt, r.revealAt + 100, 'the headline waits for the last card');
+  assert.equal(m.sounds.filter((x) => x.n === 'whoosh').length, size, 'a sound for every card');
+  s.wait(T.missionResult + 1);
+  assert.equal(s.g.phase, 'mission-result', 'the result stays up after the reveal, not from the start');
+  s.wait(r.revealAt);
+  assert.notEqual(s.g.phase, 'mission-result');
 });

@@ -35,6 +35,7 @@ export function render(v, ctx) {
     g.winner === 'spies' ? ['#ff4d5e', '#ffd24a', '#ffffff'] : ['#38d6c4', '#ffd24a', '#ffffff']);
   const id = g.leaderId;
   let stage;
+  if (g.phase !== 'mission-result') shownAt.key = null;   // the next result times itself afresh
   switch (g.phase) {
     case 'roles':
       stage = [h('div', { class: 'sn-say' }, 'Look at your phone'), h('div', { class: 'sn-next' }, 'You have a secret role. Tap it, read it, then press “Got it”.'),
@@ -61,9 +62,20 @@ export function render(v, ctx) {
         h('div', { class: 'sn-next' }, 'Each member plays Success or Fail in secret.')];
       break;
     case 'mission-result': {
+      // The cards turn over one at a time (shuffled: never who played which), then the result lands.
       const r = g.result;
-      stage = [h('div', { class: `sn-banner ${r.success ? 'good' : 'bad'}` }, r.success ? 'MISSION SUCCEEDED' : 'MISSION FAILED'),
-        h('div', { class: 'sn-say' }, r.fails === 0 ? 'No Fail cards' : `${r.fails} Fail ${r.fails === 1 ? 'card' : 'cards'}`)];
+      const cards = r.cards ?? [];
+      // Timed from when this TV first showed the result: a redraw (a new view) carries on where it was, never starts over.
+      const key = `${g.mission}:${g.track.filter((m) => m.result).length}`;
+      if (shownAt.key !== key) { shownAt.key = key; shownAt.t = performance.now(); }
+      const gone = performance.now() - shownAt.t;
+      const sec = (ms) => `${((ms ?? 0) - gone) / 1000}s`;
+      stage = [
+        cards.length ? h('div', { class: 'sn-pile' }, cards.map((c, i) => h('div', { class: `sn-mcard ${c}`, style: { animationDelay: sec(r.first + i * r.gap) } },
+          h('div', { class: 'back' }, '?'), h('div', { class: 'face' }, c === 'fail' ? '✗' : '✓', h('small', {}, c === 'fail' ? 'FAIL' : 'SUCCESS'))))) : null,
+        h('div', { class: 'sn-landed', style: { animationDelay: sec(r.revealAt) } },
+          h('div', { class: `sn-banner ${r.success ? 'good' : 'bad'}` }, r.success ? 'MISSION SUCCEEDED' : 'MISSION FAILED'),
+          h('div', { class: 'sn-say' }, r.fails === 0 ? 'No Fail cards' : `${r.fails} Fail ${r.fails === 1 ? 'card' : 'cards'}`))];
       break;
     }
     case 'gameover':
@@ -83,6 +95,8 @@ export function render(v, ctx) {
 
 /** Sound cues, from what changed since the last view. The names are the shared ones (see engine/sounds.js for what each means here). */
 /** The music under the game itself ("think", a quieter, tenser loop): from the deal until the game is over. */
+/** When this TV first showed the current mission's result (see the mission-result screen). */
+const shownAt = { key: null, t: 0 };
 const inPlay = (phase) => phase !== 'lobby' && phase !== 'gameover';
 function playMusic(g, sound) {
   if (inPlay(g.phase)) { if (!sound.musicPlaying?.()) sound.music?.('think', { owner: 'game', loop: true }); } else sound.stopMusic?.('game');
@@ -100,7 +114,7 @@ export function onChange(prev, view, sound) {
     case 'vote': sound.play('open'); break;
     case 'vote-result': sound.play(g.approved ? 'correct' : 'wrong'); break;
     case 'mission': sound.play('lock'); break;
-    case 'mission-result': sound.play(g.result?.success ? 'ding' : 'strike'); break;
+    case 'mission-result': setTimeout(() => sound.play(g.result?.success ? 'ding' : 'strike'), g.result?.revealAt ?? 0); break;   // when the result lands
     case 'gameover': sound.play(g.winner === 'spies' ? 'winner' : 'fanfare'); break;
     default: break;
   }

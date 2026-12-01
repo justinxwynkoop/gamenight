@@ -145,9 +145,14 @@ try {
       }
     }
     await until(async () => /MISSION (SUCCEEDED|FAILED)/.test(await tvText()), 'the mission result', 15000);
+    // The cards turn over one by one (shuffled), then the result lands.
+    if (!(await tv.locator('.sn-pile .sn-mcard').count())) fail('the mission cards are not on the TV');
+    await new Promise((r) => setTimeout(r, 2200));
+    await shot(tv, 'mission-cards');
+    await new Promise((r) => setTimeout(r, 5200));
     await shot(tv, 'mission-result');
     missions.push((await tvText()).includes('MISSION FAILED') ? 'fail' : 'success');
-    await new Promise((r) => setTimeout(r, 7500));   // the result stays up for a few seconds
+    await new Promise((r) => setTimeout(r, 2500));   // the result stays up for a few seconds
   }
   await until(async () => /\bWINS?\b/.test(await tvText()), 'the game to end', 15000);
   await shot(tv, 'gameover');

@@ -53,6 +53,15 @@ struct SpyResult: Decodable, Equatable {
     var success: Bool
     var fails: Int
     var needed: Int
+    /// The mission's cards, shuffled ("success" or "fail"), turned over one at a time: the first after `first` ms, then
+    /// one every `gap` ms; the result lands at `revealAt` ms.
+    var cards: [String]?
+    var first: Int?
+    var gap: Int?
+    var revealAt: Int?
+
+    /// When the result lands, in seconds after the screen comes up (0 for a view without the cards).
+    var revealSeconds: Double { Double(revealAt ?? 0) / 1000 }
 }
 
 struct SpyNightState: Decodable, Equatable {
