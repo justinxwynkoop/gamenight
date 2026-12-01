@@ -8,22 +8,22 @@ final class ShowMomentsTests: XCTestCase {
     }
 
     func testAMomentDecodesWithItsSounds() throws {
-        let v = try view(#"{"seq":3,"moments":[{"id":3,"text":"New leader!","sub":"**Mia** takes the lead","tone":"gold","color":"#ff4fa3","at":400,"hold":2000,"big":true,"sounds":["leader",{"n":"cheer","at":500}]}]}"#)
+        let v = try view(##"{"seq":3,"moments":[{"id":3,"text":"New leader!","sub":"**Mia** takes the lead","tone":"gold","color":"#ff4fa3","at":400,"hold":2000,"big":true,"sounds":["leader",{"n":"cheer","at":500}]}]}"##)
         XCTAssertEqual(v.seq, 3)
         let m = try XCTUnwrap(v.moments.first)
         XCTAssertEqual(m.text, "New leader!")
         XCTAssertEqual(m.sounds, [ShowSound(name: "leader"), ShowSound(name: "cheer", at: 500)])
         XCTAssertEqual(m.holdSeconds, 2, accuracy: 0.001)
         XCTAssertEqual(m.big, true)
-        XCTAssertEqual(m.subParts.map(\.text), ["Mia", " takes the lead"])
-        XCTAssertEqual(m.subParts.map(\.bold), [true, false])
+        XCTAssertEqual(m.subParts.map { $0.text }, ["Mia", " takes the lead"])
+        XCTAssertEqual(m.subParts.map { $0.bold }, [true, false])
     }
 
     func testHoldIsKeptWithinReasonAndBadPartsAreIgnored() throws {
         XCTAssertEqual(ShowMoment(id: 1, hold: 50).holdSeconds, 0.9, accuracy: 0.001)
         XCTAssertEqual(ShowMoment(id: 1, hold: 99_000).holdSeconds, 4, accuracy: 0.001)
         XCTAssertEqual(ShowMoment(id: 1).holdSeconds, 1.7, accuracy: 0.001)
-        XCTAssertEqual(ShowMoment(id: 1, sub: "a **b").subParts.map(\.text), ["a ", "**b"])
+        XCTAssertEqual(ShowMoment(id: 1, sub: "a **b").subParts.map { $0.text }, ["a ", "**b"])
         let v = try view(#"{"seq":1,"moments":"nonsense"}"#)
         XCTAssertTrue(v.moments.isEmpty)
     }
