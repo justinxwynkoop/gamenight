@@ -11,6 +11,7 @@ JSON document with a **title** and a **file name** (the id, lowercase letters, n
 | **Sets that come with the app** | `data/<game>/*.json` in this repo (11 Jeopardy and 5 Family Feud). They are packed into the Apple TV app. |
 | **The editor** | `<site>/editor`. On the host page, the **Questions** tab opens it. |
 | **Import** | In the editor, the **Import sets** card (see below). |
+| **Online surveys (Family Feud)** | In the lobby on the host page or captain’s phone, choose **Build a survey board**. |
 | **Extra sets copied into the app on your Mac** | `tv-app/Tools/install-sets.sh` (for sets that must stay out of GitHub). |
 | **Write the JSON by hand** | Any text editor; see the formats below. |
 
@@ -181,10 +182,15 @@ its videos are WebM, which the Apple TV cannot play), [NASA's library](https://i
 [Internet Archive](https://archive.org). The **Sights & Sounds** pack (`games/jeopardy/packs/media.json`) is all built
 this way.
 
-## Boards built from public data (kept out of GitHub)
+## Family Feud online surveys
 
-`scripts/get-feud-sets.sh` and `scripts/make-feud-sets.mjs` build Family Feud sets from the public ProtoQA survey data,
-(Jeopardy's real-show clues are not built into sets at all: the Apple TV fetches one season of the public archive for each
-room and uses it from memory.) These data files and the sets built from them (`data/feud/protoqa-*.json`,
+**Build a survey board** works with the Apple TV app and the browser TV. The TV downloads the public survey responses the first time you use it in that game. It makes a **Survey Mix** with five survey rounds and five Fast Money questions, keeping the response counts as points. The same family filter used in server mode applies. The TV remembers questions it has dealt and prefers unused ones until there are too few for a full board. If the download fails, you can retry or choose a saved set.
+
+The source is the crowdsourced portion of [ProtoQA](https://github.com/iesl/protoqa-data), by Michael Boratko and colleagues, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Game Night adapts it by filtering questions and answers, tidying their wording, and selecting and ranking answers for each board. The downloaded dataset is held in memory on the TV. The selected board is saved with the room so a restart can resume play.
+
+## Boards built on a home server (kept out of GitHub)
+
+`scripts/get-feud-sets.sh` and `scripts/make-feud-sets.mjs` build Family Feud sets from the public ProtoQA survey data.
+These data files and the sets built from them (`data/feud/protoqa-*.json`,
 `data/feud/random-*.json`, `data/surveys/`) are listed in `.gitignore` and must never be committed. To use such sets on the Apple TV,
 copy them into the app on your Mac with `Tools/install-sets.sh` (see the app's [CUSTOM-FILES.md](../tv-app/docs/CUSTOM-FILES.md)).

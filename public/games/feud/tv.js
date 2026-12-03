@@ -173,7 +173,7 @@ export function lobby(v, ctx) {
   return stage('fd-lobby',
     h('div', { class: 'fd-lb-top' },
       h('div', { class: 'fd-lb-brand' }, logo(),
-        h('div', { class: 'fd-lb-set' }, g.title ?? 'Pick a question set on the host page'),
+        h('div', { class: 'fd-lb-set' }, g.survey === 'loading' ? 'Loading surveys…' : g.title ?? 'Pick a question set on the host page'),
         h('div', { class: 'fd-lb-rules' }, `${g.rounds || 5} survey rounds · first to ${g.settings?.targetScore ?? 300} wins${g.settings?.fastMoney && g.hasFastMoney ? ' · then Fast Money for the jackpot' : ''}`)),
       h('div', { class: 'fd-lb-join' },
         h('div', { class: 'qr' }, ctx?.qr ? ctx.qr() : qrImg()),

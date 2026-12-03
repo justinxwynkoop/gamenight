@@ -2532,12 +2532,161 @@
     create: (room) => new JeopardyGame(room)
   };
 
+  // games/feud/survey-data.js
+  var ADULT = /\b(sex|sexy|sexual|sexually|porn\w*|nude|nudity|naked|strippers?|strip club|erotic\w*|prostitut\w*|orgasm\w*|condoms?|genitals?|rape[sd]?|raping|cocaine|heroin|marijuana|weed|meth|suicide|lynch\w*|genocide|aroused|lust\w*|booze|drunk|hooker|virgin\w*|boobs?|breasts?|penis|vagina|butt|underwear|panties|bra|lingerie|kiss\w*|affair|cheat\w*|divorce\w*|toilet|pee|poop|fart\w*|pregnan\w*|dating|bedroom|honeymoon|hot tub|bikini|alcohol\w*|beer|wine|liquor|vodka|whiskey|cigarette\w*|smok\w*|gambl\w*|casino|stripper|fired|jail|prison|arrest\w*|police|date|dates|bachelor\w*|bride|groom|tattoo\w*|nightcap|bars?|drink\w*|drunk\w*|party|parties|ex|ex's|husband\w*|wife|wives|boyfriend\w*|girlfriend\w*|married|marry|spouse|lover\w*|romantic|romance|mistress|stripper\w*|burlesque|diet\w*|weight|fat|ugly|stupid|dumb|idiot|hate|kill\w*|die|dead|death|murder\w*|gun\w*|weapon\w*|war|drug\w*|pill\w*|medicine|doctor visit|hospital|surgery|cancer|sick|disease|jerry springer|oprah|trump|obama|politic\w*|president|church|religio\w*|men|man|women|woman|guys?|girls?|ladies|lady|gentlemen|sexist|blonde\w*|naughty|dirty|crime\w*|steal\w*|rob\w*|thief|lie|lies|lying|bribe|cheat\w*|bad words?|swear\w*|curse\w*|salary|rich|poor|broke|tax(es)?|loan\w*|debt|bills?|fired|quit)\b/i;
+  var PROPER = [
+    "Christmas",
+    "Halloween",
+    "Thanksgiving",
+    "Easter",
+    "Santa Claus",
+    "Santa",
+    "Disney",
+    "Disneyland",
+    "Disney World",
+    "America",
+    "American",
+    "God",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
+    "January",
+    "February",
+    "April",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+    "McDonald's",
+    "Walmart",
+    "Hawaii",
+    "Florida",
+    "California",
+    "Texas",
+    "New York",
+    "Las Vegas",
+    "Europe",
+    "Paris",
+    "London",
+    "Mexico",
+    "Canada",
+    "Facebook",
+    "Google",
+    "Netflix",
+    "Disney",
+    "Barbie",
+    "Batman",
+    "Superman",
+    "Mickey Mouse",
+    "Valentine's Day",
+    "Mother's Day",
+    "Father's Day",
+    "Fourth of July",
+    "New Year's Eve",
+    "New Year's"
+  ];
+  function tidyQuestion(raw) {
+    let s = String(raw ?? "").replace(/\s+/g, " ").trim();
+    if (!s) return "";
+    const words2 = s.split(" ");
+    const capped = words2.filter((w) => /^[A-Z]/.test(w)).length;
+    if (capped / words2.length > 0.5) s = s.toLowerCase();
+    s = s.replace(/\bi\b/g, "I").replace(/\bi'(m|ll|d|ve)\b/g, "I'$1");
+    for (const word of ["USA", "TV", "DVD", "CD", "ATM", "DMV", "NFL", "NBA", "MTV", "CEO", "FBI", "CIA", "NASA", "PTA", "DJ", "UFO"]) s = s.replace(new RegExp(`\\b${word}\\b`, "gi"), word);
+    s = s.replace(/\bu\.s\.?(?=\s|$|\W)/gi, "U.S.").replace(/\bus(?= (cities|city|states?|presidents?|capitals?|holidays?|teams?|citizens?|coins?|currency|presidential)\b)/gi, "US");
+    for (const name of PROPER) s = s.replace(new RegExp(`\\b${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "gi"), name);
+    s = s.charAt(0).toUpperCase() + s.slice(1);
+    return s;
+  }
+  var tidyAnswer = (a) => {
+    const s = String(a ?? "").replace(/\s+/g, " ").trim();
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  };
+  function toQuestion(line, { minAnswers = 3, maxQuestionLength = 120, family = true } = {}) {
+    const clusters = Object.values(line?.answers?.clusters ?? {}).filter((cluster) => cluster && Array.isArray(cluster.answers));
+    const question = tidyQuestion(line?.question?.original ?? line?.question?.normalized);
+    if (!question || question.length > maxQuestionLength || family && ADULT.test(question)) return null;
+    if (!/^(name|tell me|what|which|who|where|when|how|many|if|at|on|in|after|before|during)\b/i.test(question) || /_{2,}|finish this/i.test(question)) return null;
+    const seen = /* @__PURE__ */ new Set();
+    const answers = [];
+    for (const c of clusters.sort((a, b) => b.count - a.count)) {
+      const text2 = tidyAnswer(c.answers?.[0]);
+      const key = text2.toLowerCase();
+      const points = Math.min(100, Math.trunc(c.count));
+      if (!text2 || text2.length > 40 || !(points >= 1) || seen.has(key) || family && ADULT.test(text2)) continue;
+      seen.add(key);
+      answers.push({ text: text2, points });
+      if (answers.length === 8) break;
+    }
+    if (answers.length < minAnswers) return null;
+    return { question, answers };
+  }
+  var surveyQuestionKey = (question) => question.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  function parseSurveyLines(text2) {
+    return text2.split("\n").flatMap((line) => {
+      try {
+        return [JSON.parse(line)];
+      } catch {
+        return [];
+      }
+    });
+  }
+  function seededRandom(seed) {
+    let n = seed >>> 0;
+    return () => {
+      n = (n * 1664525 + 1013904223) % 4294967296;
+      return n / 4294967296;
+    };
+  }
+  function makeSets(lines2, { sets = 20, seed = 1, rounds = 5, family = true, prefix = "protoqa", titlePrefix = "Survey Mix", exclude = [] } = {}) {
+    const rng = seededRandom(seed);
+    const seenQuestions = new Set(exclude);
+    const rich = [];
+    const ok = [];
+    for (const line of lines2) {
+      const q = toQuestion(line, { minAnswers: 4, family });
+      if (!q) continue;
+      const key = surveyQuestionKey(q.question);
+      if (seenQuestions.has(key)) continue;
+      seenQuestions.add(key);
+      (q.answers.length >= 5 ? rich : ok).push(q);
+    }
+    const shuffle2 = (list) => {
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+      return list;
+    };
+    shuffle2(rich);
+    shuffle2(ok);
+    const need = rounds + 5;
+    const made = [];
+    for (let n = 0; n < sets && rich.length >= rounds && rich.length + ok.length >= need; n++) {
+      const roundQs = rich.splice(0, rounds);
+      const fmQs = shuffle2(ok.length >= 5 ? ok : rich).splice(0, 5);
+      fmQs.push(...ok.splice(0, 5 - fmQs.length));
+      const set = { title: `${titlePrefix} ${n + 1}`, rounds: roundQs, fastMoney: fmQs };
+      made.push({ id: `${prefix}-${String(n + 1).padStart(3, "0")}`, set });
+    }
+    return made;
+  }
+
   // games/feud/game.js
   var MAX_STRIKES = 3;
   var FAST_MONEY_QUESTIONS = 5;
   var AUTO = { faceoffReplay: 2500, fmGrace: 1500, fmReveal: 2200, fmHold: 4500, fmWin: 5e3 };
   var GAME2 = "feud";
   var SLOTS = ["p1", "p2"];
+  var SURVEY_ROUNDS = 5;
+  var SURVEY_URL = "https://raw.githubusercontent.com/iesl/protoqa-data/c6c5696cd0cc18d990499a431c2923cef8003104/data/dev/dev.crowdsourced.jsonl";
   var ERAS2 = { timeless: "Any time", throwback: "Throwback (80s to 2000s)", today: "Today" };
   var unique = (list) => new Set(list.map((x) => x.toLowerCase())).size === list.length;
   function validateSet2(set) {
@@ -2591,7 +2740,7 @@
     });
     return best;
   }
-  var _FeudGame_instances, blankRun_fn, blankFaceoff_fn, openFaceoff_fn, changed_fn2, teams_fn, members_fn, other_fn, unit_fn, remember_fn, question_fn, answers_fn, beginRound_fn, inRound_fn, allRevealed_fn, reveal_fn, faceoffPlayer_fn, faceoffAnswer_fn, faceoffMiss_fn, judgeFaceoff_fn, faceoffFollowup_fn, faceoffDecided_fn, endRound_fn, beginSuddenDeath_fn, suddenQuestion_fn, leader_fn, stakes_fn, fm_fn, fmOrDone_fn, defaultFmPlayers_fn, fmSlot_fn, zeroBlanks_fn, cleanAnswers_fn, noteDup_fn, repeatsOfPlayer1_fn, fmQuestion_fn, isBlank_fn, fmReveal_fn, afterReveal_fn2, goalReached_fn, partRevealed_fn, startTimer_fn, timerView_fn2, up_fn, playerName_fn, view_fn, roundView_fn, fmView_fn, doneView_fn;
+  var _FeudGame_instances, blankRun_fn, blankFaceoff_fn, openFaceoff_fn, changed_fn2, waitingForSurvey_fn, resetSurveyRequest_fn, dealSurvey_fn, teams_fn, members_fn, other_fn, unit_fn, remember_fn, question_fn, answers_fn, beginRound_fn, inRound_fn, allRevealed_fn, reveal_fn, faceoffPlayer_fn, faceoffAnswer_fn, faceoffMiss_fn, judgeFaceoff_fn, faceoffFollowup_fn, faceoffDecided_fn, endRound_fn, beginSuddenDeath_fn, suddenQuestion_fn, leader_fn, stakes_fn, fm_fn, fmOrDone_fn, defaultFmPlayers_fn, fmSlot_fn, zeroBlanks_fn, cleanAnswers_fn, noteDup_fn, repeatsOfPlayer1_fn, fmQuestion_fn, isBlank_fn, fmReveal_fn, afterReveal_fn2, goalReached_fn, partRevealed_fn, startTimer_fn, timerView_fn2, up_fn, playerName_fn, view_fn, roundView_fn, fmView_fn, doneView_fn;
   var _FeudGame = class _FeudGame {
     constructor(room) {
       __privateAdd(this, _FeudGame_instances);
@@ -2599,6 +2748,10 @@
       this.settings = { targetScore: 300, multipliers: true, fastMoney: true, fastMoneyGoal: 200, fastMoneySeconds1: 40, fastMoneySeconds2: 45, typed: false, answerSeconds: 10, suddenDeath: true };
       this.setId = null;
       this.set = null;
+      this.surveyLines = null;
+      this.surveyStatus = "ready";
+      this.surveyRequest = null;
+      this.surveyRequestId = 0;
       this.run = __privateMethod(this, _FeudGame_instances, blankRun_fn).call(this, "lobby");
       this.history = [];
     }
@@ -2619,12 +2772,19 @@
     }
     // ---------- persistence ----------
     toJSON() {
-      return { settings: this.settings, setId: this.setId, run: this.run };
+      return { settings: this.settings, setId: this.setId, run: this.run, ...!this.setId && this.set ? { surveySet: this.set } : {} };
     }
     restore(data) {
       this.settings = { ...this.settings, ...data.settings };
       this.setId = data.setId ?? null;
       this.set = this.setId ? this.room.loadContent(GAME2, this.setId) : null;
+      if (!this.setId && data.surveySet) {
+        try {
+          validateSet2(data.surveySet);
+          this.set = data.surveySet;
+        } catch {
+        }
+      }
       this.run = { ...__privateMethod(this, _FeudGame_instances, blankRun_fn).call(this, "lobby"), ...data.run };
       if (this.run.status !== "lobby" && !this.set) this.run = __privateMethod(this, _FeudGame_instances, blankRun_fn).call(this, "lobby");
       const fm0 = this.run.fm;
@@ -2645,6 +2805,8 @@
           return this.setSettings(a);
         case "chooseSet":
           return this.chooseSet(a.id);
+        case "buildSurvey":
+          return this.buildSurvey();
         case "startGame":
           return this.startGame();
         case "endGame":
@@ -2820,6 +2982,7 @@
       if (this.run.status !== "lobby") fail("Pick the question set before the game starts");
       const set = this.room.loadContent(GAME2, id) ?? fail("No such question set");
       validateSet2(set);
+      __privateMethod(this, _FeudGame_instances, resetSurveyRequest_fn).call(this);
       this.setId = id;
       this.set = set;
       __privateMethod(this, _FeudGame_instances, changed_fn2).call(this);
@@ -2831,11 +2994,39 @@
       }
       __privateMethod(this, _FeudGame_instances, changed_fn2).call(this);
     }
+    buildSurvey() {
+      if (!this.room.onlineSurveys) fail("Online surveys are unavailable in this room");
+      if (this.run.status !== "lobby") fail("Pick the question set before the game starts");
+      if (this.surveyStatus === "loading") return;
+      if (this.surveyLines) {
+        __privateMethod(this, _FeudGame_instances, dealSurvey_fn).call(this, this.surveyLines);
+        return;
+      }
+      this.surveyStatus = "loading";
+      this.surveyRequest = { id: ++this.surveyRequestId, url: SURVEY_URL };
+      __privateMethod(this, _FeudGame_instances, changed_fn2).call(this);
+    }
+    takeArchiveRequest() {
+      const request = this.surveyRequest;
+      this.surveyRequest = null;
+      return request;
+    }
+    archiveLoaded(text2, _season, id) {
+      if (!__privateMethod(this, _FeudGame_instances, waitingForSurvey_fn).call(this, id)) return;
+      const lines2 = parseSurveyLines(text2);
+      if (__privateMethod(this, _FeudGame_instances, dealSurvey_fn).call(this, lines2)) this.surveyLines = lines2;
+    }
+    archiveFailed(id) {
+      if (!__privateMethod(this, _FeudGame_instances, waitingForSurvey_fn).call(this, id)) return;
+      this.surveyStatus = "error";
+      __privateMethod(this, _FeudGame_instances, changed_fn2).call(this);
+    }
     startGame() {
       if (this.run.status !== "lobby") fail("Game already started");
       if (!this.set) fail("Choose a question set first");
       if (this.room.mode !== "teams" || __privateMethod(this, _FeudGame_instances, teams_fn).call(this).length !== 2) fail("Family Feud is played by two teams");
       if (__privateMethod(this, _FeudGame_instances, teams_fn).call(this).some((t) => __privateMethod(this, _FeudGame_instances, members_fn).call(this, t.id).length < 1)) fail("Each team needs at least one player");
+      __privateMethod(this, _FeudGame_instances, resetSurveyRequest_fn).call(this);
       this.room.resetScores();
       this.history = [];
       this.run = __privateMethod(this, _FeudGame_instances, blankRun_fn).call(this, "round");
@@ -3353,6 +3544,42 @@
   changed_fn2 = function() {
     this.room.changed();
   };
+  waitingForSurvey_fn = function(id) {
+    return this.run.status === "lobby" && this.surveyStatus === "loading" && this.surveyRequestId === id;
+  };
+  resetSurveyRequest_fn = function() {
+    this.surveyRequest = null;
+    this.surveyStatus = "ready";
+  };
+  dealSurvey_fn = function(lines2) {
+    const seen = this.room.memory.load(GAME2)?.surveySeen ?? [];
+    const options = { sets: 1, rounds: SURVEY_ROUNDS, seed: Math.floor(this.room.rng() * 4294967296) };
+    let [board] = makeSets(lines2, { ...options, exclude: seen });
+    let previous = seen;
+    if (!board && seen.length) {
+      previous = seen.slice(-(SURVEY_ROUNDS + FAST_MONEY_QUESTIONS));
+      [board] = makeSets(lines2, { ...options, exclude: previous });
+      if (!board) {
+        [board] = makeSets(lines2, options);
+        previous = [];
+      }
+    }
+    const set = board && { ...board.set, title: "Survey Mix" };
+    try {
+      validateSet2(set);
+    } catch {
+      this.surveyStatus = "error";
+      __privateMethod(this, _FeudGame_instances, changed_fn2).call(this);
+      return false;
+    }
+    __privateMethod(this, _FeudGame_instances, resetSurveyRequest_fn).call(this);
+    this.setId = null;
+    this.set = set;
+    const current = [...set.rounds, ...set.fastMoney].map((q) => surveyQuestionKey(q.question));
+    this.room.memory.save(GAME2, { surveySeen: [...previous, ...current] });
+    __privateMethod(this, _FeudGame_instances, changed_fn2).call(this);
+    return true;
+  };
   teams_fn = function() {
     return this.room.teams;
   };
@@ -3683,6 +3910,7 @@
     };
     if (run.status === "lobby") view.sets = this.room.listContent(GAME2).map((x) => ({ id: x.id, title: x.title })).slice(0, 40);
     if (run.status === "lobby") view.setId = this.setId;
+    if (run.status === "lobby" && this.room.onlineSurveys) view.survey = this.surveyStatus;
     if (run.status === "round") view.round = __privateMethod(this, _FeudGame_instances, roundView_fn).call(this, host);
     if (run.status === "fastmoney") view.fm = __privateMethod(this, _FeudGame_instances, fmView_fn).call(this, host);
     if (run.status === "done") view.result = __privateMethod(this, _FeudGame_instances, doneView_fn).call(this);
@@ -3796,6 +4024,7 @@
   __publicField(_FeudGame, "CAPTAIN_ACTIONS", /* @__PURE__ */ new Set([
     "setSettings",
     "chooseSet",
+    "buildSurvey",
     "startGame",
     "endGame",
     "nextRound",
@@ -9772,7 +10001,7 @@
   var _Room_instances, id_fn, freeColor_fn, lobbyOnly_fn2, neededTeams_fn, individualsOnly_fn, maxPlayers_fn, fixedTeams_fn, effectiveMode_fn, wantedTeamCount_fn, reconcile_fn, ensureTeams_fn, shuffled_fn, deal_fn5, placeUnassigned_fn, unitViews_fn, roomView_fn;
   var Room = class {
     constructor({ games = {}, now = () => performance.now(), onChange = () => {
-    }, loadContent = () => null, listContent = () => [], random = Math.random, memory = null } = {}) {
+    }, loadContent = () => null, listContent = () => [], random = Math.random, memory = null, onlineSurveys = false } = {}) {
       __privateAdd(this, _Room_instances);
       this.rng = random;
       this.games = games;
@@ -9780,6 +10009,7 @@
       this.onChange = onChange;
       this.loadContent = loadContent;
       this.listContent = listContent;
+      this.onlineSurveys = onlineSurveys;
       this.memory = memory ?? memoryStore();
       this.nextId = 1;
       this.mode = "players";
@@ -10530,6 +10760,7 @@
     const kept = memoryStore(memory && typeof memory === "object" ? memory : {});
     const room = new Room({
       games,
+      onlineSurveys: true,
       memory: { load: kept.load, save(gameId, data) {
         kept.save(gameId, data);
         try {
@@ -10620,6 +10851,14 @@
       }
     });
     if (broadcast) relay = createRelayHost({ engine: { open: (id) => hub.open(id), close: (id) => hub.close(id), receive: (id, m) => hub.receive(id, m) }, code, broadcast, now: clock });
+    let archiveId = 0;
+    let pendingArchive = null;
+    function finishArchive(id, finish) {
+      if (pendingArchive?.id !== id) return;
+      const { game, requestId } = pendingArchive;
+      pendingArchive = null;
+      if (game === room.game) finish(game, requestId);
+    }
     return {
       room,
       open: (id) => hub.open(id),
@@ -10629,10 +10868,16 @@
         room.tick();
         relay?.sweep();
       },
-      /** The game wants a season of real-show clues downloaded: { id, era } or null. The host app fetches it and calls archiveLoaded. */
-      takeArchiveRequest: () => room.game?.takeArchiveRequest?.() ?? null,
-      archiveLoaded: (tsv, season, id) => room.game?.archiveLoaded?.(tsv, season, id),
-      archiveFailed: (id) => room.game?.archiveFailed?.(id),
+      /** The host app downloads a question archive for the current game and calls archiveLoaded or archiveFailed. */
+      takeArchiveRequest() {
+        const game = room.game;
+        const request = game?.takeArchiveRequest?.();
+        if (!request) return null;
+        pendingArchive = { id: ++archiveId, game, requestId: request.id };
+        return { ...request, id: archiveId };
+      },
+      archiveLoaded: (text2, season, id) => finishArchive(id, (game, requestId) => game.archiveLoaded(text2, season, requestId)),
+      archiveFailed: (id) => finishArchive(id, (game, requestId) => game.archiveFailed(requestId)),
       code,
       /** The relay's room channel (the TV listens here), or null when there is no relay. */
       relayTopic: relay?.topic ?? null,
@@ -10743,8 +10988,8 @@
       const want = engine.takeArchiveRequest();
       if (want && __native.loadArchive) __native.loadArchive(JSON.stringify(want));
     },
-    /** The app got a season: (id, season, tsvText). */
-    archiveLoaded: (id, season, tsv) => engine.archiveLoaded(String(tsv), Number(season), Number(id)),
+    /** The app got the archive: (id, season or 0, raw text). */
+    archiveLoaded: (id, season, text2) => engine.archiveLoaded(String(text2), Number(season), Number(id)),
     archiveFailed: (id) => engine.archiveFailed(Number(id)),
     putSet: (gameId, id, json) => engine.putSet(gameId, id, parse(json)),
     removeSet: (gameId, id) => engine.removeSet(gameId, id),

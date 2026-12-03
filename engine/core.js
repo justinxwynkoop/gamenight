@@ -39,6 +39,7 @@ export function createEngine({ games, pin, now, send, save = () => {}, saved = n
   const kept = memoryStore(memory && typeof memory === 'object' ? memory : {});
   const room = new Room({
     games,
+    onlineSurveys: true,
     memory: { load: kept.load, save(gameId, data) { kept.save(gameId, data); try { onMemory(kept.all()); } catch (e) { onError?.(e); } } },
     ...(now ? { now } : {}),
     loadContent: (gameId, id) => sets[gameId]?.[id] ?? null,
@@ -102,16 +103,32 @@ export function createEngine({ games, pin, now, send, save = () => {}, saved = n
   });
   if (broadcast) relay = createRelayHost({ engine: { open: (id) => hub.open(id), close: (id) => hub.close(id), receive: (id, m) => hub.receive(id, m) }, code, broadcast, now: clock });
 
+  // The room can switch games during a download. Pair transport IDs with the requesting game instance.
+  let archiveId = 0;
+  let pendingArchive = null;
+  function finishArchive(id, finish) {
+    if (pendingArchive?.id !== id) return;
+    const { game, requestId } = pendingArchive;
+    pendingArchive = null;
+    if (game === room.game) finish(game, requestId);
+  }
+
   return {
     room,
     open: (id) => hub.open(id),
     close: (id) => hub.close(id),
     receive: (id, message) => hub.receive(id, message),
     tick() { room.tick(); relay?.sweep(); },
-    /** The game wants a season of real-show clues downloaded: { id, era } or null. The host app fetches it and calls archiveLoaded. */
-    takeArchiveRequest: () => (room.game?.takeArchiveRequest?.() ?? null),
-    archiveLoaded: (tsv, season, id) => room.game?.archiveLoaded?.(tsv, season, id),
-    archiveFailed: (id) => room.game?.archiveFailed?.(id),
+    /** The host app downloads a question archive for the current game and calls archiveLoaded or archiveFailed. */
+    takeArchiveRequest() {
+      const game = room.game;
+      const request = game?.takeArchiveRequest?.();
+      if (!request) return null;
+      pendingArchive = { id: ++archiveId, game, requestId: request.id };
+      return { ...request, id: archiveId };
+    },
+    archiveLoaded: (text, season, id) => finishArchive(id, (game, requestId) => game.archiveLoaded(text, season, requestId)),
+    archiveFailed: (id) => finishArchive(id, (game, requestId) => game.archiveFailed(requestId)),
     code,
     /** The relay's room channel (the TV listens here), or null when there is no relay. */
     relayTopic: relay?.topic ?? null,

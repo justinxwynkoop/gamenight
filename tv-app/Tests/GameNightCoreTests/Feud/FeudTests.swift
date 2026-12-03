@@ -23,6 +23,13 @@ final class FeudDecodingTests: XCTestCase {
         XCTAssertTrue(state.room.isTeamMode)
     }
 
+    func testLobbyShowsWhenTheTVIsFetchingSurveys() throws {
+        let game = try Fixture.feud("feud-survey-loading")
+        XCTAssertEqual(game.status, .lobby)
+        XCTAssertEqual(game.survey, "loading")
+        XCTAssertEqual(game.title, "Family Night Basics")
+    }
+
     func testFaceoffHidesTheAnswers() throws {
         let round = try XCTUnwrap(try Fixture.feud("feud-faceoff-open").round)
         XCTAssertEqual(round.step, .faceoff)

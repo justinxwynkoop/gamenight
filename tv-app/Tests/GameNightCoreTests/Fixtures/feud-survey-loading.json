@@ -1,0 +1,91 @@
+{
+  "room": {
+    "mode": "teams",
+    "modeSetting": "auto",
+    "teamCount": 2,
+    "fixedTeams": 2,
+    "picksSides": false,
+    "individualsOnly": false,
+    "maxPlayers": 30,
+    "individualMax": 5,
+    "teamSize": 5,
+    "teams": [
+      {
+        "id": "t1",
+        "name": "Red",
+        "color": "#ef4444"
+      },
+      {
+        "id": "t2",
+        "name": "Blue",
+        "color": "#3b82f6"
+      }
+    ],
+    "units": [
+      {
+        "id": "t1",
+        "name": "Red",
+        "color": "#ef4444",
+        "score": 0,
+        "connected": false,
+        "members": 0,
+        "memberNames": []
+      },
+      {
+        "id": "t2",
+        "name": "Blue",
+        "color": "#3b82f6",
+        "score": 0,
+        "connected": false,
+        "members": 0,
+        "memberNames": []
+      }
+    ],
+    "gameId": "feud",
+    "inProgress": false,
+    "removeBlocked": null,
+    "settings": {
+      "sound": true,
+      "volume": 70,
+      "lateJoin": false,
+      "ping": 0
+    }
+  },
+  "game": {
+    "game": "feud",
+    "scoreFormat": "points",
+    "lobbyTitle": "Family Night Basics",
+    "settings": {
+      "targetScore": 300,
+      "multipliers": true,
+      "fastMoney": true,
+      "fastMoneyGoal": 200,
+      "fastMoneySeconds1": 40,
+      "fastMoneySeconds2": 45,
+      "typed": false,
+      "answerSeconds": 10,
+      "suddenDeath": true
+    },
+    "status": "lobby",
+    "title": "Family Night Basics",
+    "rounds": 5,
+    "hasFastMoney": true,
+    "round": null,
+    "fm": null,
+    "captainId": null,
+    "hosted": false,
+    "champion": null,
+    "sets": [
+      {
+        "id": "family-night-basics",
+        "title": "Family Night Basics"
+      }
+    ],
+    "setId": "family-night-basics",
+    "survey": "loading",
+    "show": {
+      "seq": 0,
+      "moments": []
+    }
+  }
+}

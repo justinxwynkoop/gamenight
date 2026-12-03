@@ -2,7 +2,7 @@
 // way the Apple TV app does, and phones join it through a stand-in for Supabase Realtime. Checks that a TV with nothing
 // but a web browser can host Jeopardy: lobby with QR and room code, the PIN in the corner menu, phones joining, the
 // board, a clue with the buzzer, and the reveal.
-//   node scripts/e2e-tv.mjs            (SHOT_DIR=<folder> saves screenshots of the TV)
+//   node scripts/e2e-tv.mjs [--feud]   (SHOT_DIR=<folder> saves screenshots of the TV)
 import http from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
@@ -53,7 +53,7 @@ const watch = (page, who) => {
 const until = async (fn, what, ms = 15000) => { const end = Date.now() + ms; while (Date.now() < end) { if (await fn()) return; await new Promise((r) => setTimeout(r, 50)); } fail(`timed out: ${what}`); throw new Error(what); };
 const shot = (page, name) => (process.env.SHOT_DIR ? page.screenshot({ path: `${process.env.SHOT_DIR}/tv-${name}.png` }) : null);
 
-try {
+async function checkJeopardy() {
   const tv = await browser.newPage({ viewport: { width: 1280, height: 720 } }); watch(tv, 'tv');
   // No clue archive from the internet here: the TV gets a small made-up season instead, so the test stays offline.
   const header = 'round\tclue_value\tdaily_double_value\tcategory\tcomments\tanswer\tquestion\tair_date\tnotes';
@@ -186,7 +186,9 @@ try {
   await until(async () => (await ann.getByRole('button', { name: /^join$/i }).count()) > 0, 'the join form (not an automatic seat) on a phone that played in the old room');
   if (await tv.locator('.seat', { hasText: 'Ann' }).count()) fail('a phone from the old room was put in the new room by itself');
   console.log('a new room code starts with nobody in it');
+}
 
+async function checkFeud() {
   // A fresh TV with no game chosen: the lobby offers the games, and picking Family Feud switches to it.
   const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 720 } });
   const tv2 = await ctx2.newPage(); watch(tv2, 'tv2');
@@ -209,6 +211,40 @@ try {
   await until(async () => (await tv2.locator('.gamepick').count()) === 0 && (await tv2.locator('.fd-lobby .fd-lb-team').count()) === 2 && /scan to join/i.test(await tv2.locator('.fd-lobby').textContent()), 'the Family Feud lobby (two teams, how to join)');
   await shot(tv2, 'feud-lobby');
   console.log('a fresh TV offered the games and switched to Family Feud');
+
+  let surveyRequests = 0;
+  const clusters = Object.fromEntries(['Sink', 'Fridge', 'Stove', 'Spoon', 'Table']
+    .map((answer, i) => [i, { count: 40 - 6 * i, answers: [answer] }]));
+  const survey = Array.from({ length: 20 }, (_, i) => JSON.stringify({
+    question: { original: `Name something you find in kitchen number ${i}.` }, answers: { clusters },
+  })).join('\n');
+  await tv2.route('https://raw.githubusercontent.com/iesl/protoqa-data/**', (route) =>
+    route.fulfill({ contentType: 'text/plain', body: ++surveyRequests === 1 ? 'unusable data' : survey }));
+  const feudCode = (await tv2.locator('.fd-code').innerText()).trim();
+  const captain = await browser.newPage({ viewport: { width: 390, height: 780 } }); watch(captain, 'captain');
+  await captain.goto(`${base}/?r=${feudCode}`);
+  await captain.getByPlaceholder('Your name').pressSequentially('Captain');
+  await captain.getByRole('button', { name: /^join$/i }).click();
+  await captain.getByRole('button', { name: 'Build a survey board' }).click();
+  await captain.getByText(/surveys couldn’t load/i).waitFor();
+  if ((await tv2.locator('.fd-lb-set').innerText()) === 'Survey Mix') fail('a failed download replaced the fallback set');
+
+  await tv2.getByRole('button', { name: /menu/i }).click();
+  const feudPin = (await tv2.locator('.tvmenu-panel').innerText()).match(/Host PIN\s*(\d{4})/)?.[1];
+  await tv2.getByRole('button', { name: /menu/i }).click();
+  const feudHost = await browser.newPage({ viewport: { width: 390, height: 780 } }); watch(feudHost, 'Feud host');
+  await feudHost.goto(`${base}/host?r=${feudCode}&pin=${feudPin}`);
+  await feudHost.getByRole('button', { name: 'Build a survey board' }).click();
+  await tv2.locator('.fd-lb-set', { hasText: 'Survey Mix' }).waitFor();
+  await feudHost.getByText('5 rounds + Fast Money', { exact: true }).waitFor();
+  await tv2.reload();
+  await tv2.locator('.fd-lb-set', { hasText: 'Survey Mix' }).waitFor();
+  console.log('Family Feud let the captain try an online survey, the host retry, and the TV resume the board');
+}
+
+try {
+  if (!process.argv.includes('--feud')) await checkJeopardy();
+  await checkFeud();
 } catch (e) { if (!problems.length) fail(e.message); }
 await browser.close(); sb.close(); site.close();
 console.log(problems.length ? `\n${problems.length} problem(s)` : '\nOK');

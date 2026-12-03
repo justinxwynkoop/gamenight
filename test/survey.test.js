@@ -3,6 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { tidyQuestion, tidyAnswer, toQuestion, makeSets } from '../games/feud/survey.js';
 import { validateSet } from '../games/feud/game.js';
+import { createEngine } from '../engine/core.js';
+import { GAMES } from '../games/index.js';
 
 const line = (question, answers) => ({
   question: { original: question },
@@ -61,6 +63,66 @@ test('sets are valid, ten questions each, no question twice, and repeatable with
 test('it makes fewer sets when there are not enough questions, and none from nothing', () => {
   assert.equal(makeSets(Array.from({ length: 15 }, (_, i) => sample(i)), { sets: 10 }).length, 1);
   assert.equal(makeSets([], { sets: 3 }).length, 0);
+});
+
+test('online survey boards survive reloads, avoid repeats and keep their answers private', () => {
+  const fallback = { ...makeSets(Array.from({ length: 10 }, (_, i) => sample(i)))[0].set, title: 'Fallback' };
+  const content = { feud: { fallback } };
+  const engine = createEngine({ games: GAMES, pin: '4321', content, send() {} });
+  const { room } = engine;
+  room.chooseGame('feud');
+  const g = room.game;
+  const captain = room.join({ name: 'Ann' });
+  room.join({ name: 'Bo' });
+  room.playerMessage(captain.id, { t: 'cap', action: 'buildSurvey' });
+  const failed = engine.takeArchiveRequest();
+  assert.equal(g.publicView().survey, 'loading');
+  assert.match(failed.url, /protoqa-data.*dev\.crowdsourced\.jsonl$/);
+  engine.archiveLoaded('unusable data', 0, failed.id);
+  assert.equal(g.publicView().survey, 'error');
+  assert.equal(g.set.title, fallback.title);
+
+  g.act('buildSurvey');
+  const stale = engine.takeArchiveRequest();
+  g.act('chooseSet', { id: 'fallback' });
+  const text = Array.from({ length: 20 }, (_, i) => JSON.stringify(sample(i + 100))).join('\n');
+  engine.archiveLoaded(text, 0, stale.id);
+  assert.equal(g.set.title, fallback.title);
+
+  g.act('buildSurvey');
+  const good = engine.takeArchiveRequest();
+  engine.archiveFailed(failed.id);
+  assert.equal(g.publicView().survey, 'loading');
+  engine.archiveLoaded(text, 0, good.id);
+  assert.equal(g.set.title, 'Survey Mix');
+  assert.equal(g.set.rounds.length, 5);
+  assert.equal(g.set.fastMoney.length, 5);
+  const questions = (set) => [...set.rounds, ...set.fastMoney].map((q) => q.question);
+  const first = questions(g.set);
+  g.act('buildSurvey');
+  assert.equal(engine.takeArchiveRequest(), null, 'the TV can reuse the downloaded data');
+  assert.ok(questions(g.set).every((q) => !first.includes(q)));
+
+  g.startGame();
+  assert.ok(g.publicView().round.answers.every((a) => a.text === null && a.points === null));
+  assert.equal(g.hostView().round.answers[0].text, 'Sink');
+  assert.equal(g.hostView().round.answers[0].points, 40);
+  const restored = createEngine({ games: GAMES, pin: '4321', content, saved: JSON.stringify(room), send() {} });
+  assert.deepEqual(restored.room.game.set, g.set);
+  assert.equal(restored.room.game.hostView().round.question, g.hostView().round.question);
+});
+
+test('an archive response is routed to the game instance that requested it', () => {
+  const engine = createEngine({ games: GAMES, pin: '4321', send() {} });
+  engine.room.chooseGame('jeopardy');
+  const original = engine.takeArchiveRequest();
+  engine.room.chooseGame('feud');
+  engine.room.game.buildSurvey();
+  const survey = engine.takeArchiveRequest();
+  engine.archiveFailed(original.id);
+  assert.equal(engine.room.game.publicView().survey, 'loading');
+  engine.archiveFailed(survey.id);
+  assert.equal(engine.room.game.publicView().survey, 'error');
 });
 
 // ---------- through the real server ----------

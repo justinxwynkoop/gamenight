@@ -23,6 +23,19 @@ const room = new Room({ games: GAMES, now: () => t, random, loadContent: () => o
 const advance = (ms) => { t += ms; room.tick(); };
 const save = (name) => { writeFileSync(path.join(out, `jp-${name}.json`), JSON.stringify(room.publicView(), null, 2)); console.log('recorded', name); };
 
+// Family Feud while the TV fetches the survey responses.
+{
+  const set = JSON.parse(readFileSync(path.join(root, 'data/feud/family-night-basics.json'), 'utf8'));
+  const feudRoom = new Room({
+    games: GAMES, onlineSurveys: true, now: () => 1000,
+    loadContent: () => set, listContent: () => [{ id: 'family-night-basics', title: set.title }],
+  });
+  feudRoom.chooseGame('feud');
+  feudRoom.game.buildSurvey();
+  writeFileSync(path.join(out, 'feud-survey-loading.json'), JSON.stringify(feudRoom.publicView(), null, 2) + '\n');
+}
+if (process.argv.includes('--feud-survey')) process.exit(0);
+
 // Pie Chase: what the Apple TV reads at each step of a game (pc-*.json), with a loaded die. The answer to a question
 // only reaches the TV once it has been judged. Recorded first, with its own clock and dice, so it does not depend on the
 // Jeopardy game below.

@@ -124,11 +124,15 @@ export function mount(container, { send, flash }) {
     if (g.me?.captain) {
       if (g.status === 'lobby') {
         const sets = g.sets ?? [];
+        const loading = g.survey === 'loading';
         out.push(h('div', { class: 'tag' }, 'Captain'),
           h('label', { class: 'fd-toggle' }, h('input', { type: 'checkbox', checked: !!g.settings.typed, onchange: (e) => cap('setSettings', { typed: e.target.checked }) }),
             h('span', {}, h('b', {}, 'No host: type answers on phones'), h('small', {}, 'The survey checks each answer. Leave off when someone hosts and you answer out loud.'))),
-          sets.length > 1 && h('label', { class: 'fd-field' }, h('span', {}, 'Questions'), h('select', { onchange: (e) => cap('chooseSet', { id: e.target.value }) },
+          (sets.length > 1 || (sets.length && !g.setId)) && h('label', { class: 'fd-field' }, h('span', {}, 'Questions'), h('select', { onchange: (e) => cap('chooseSet', { id: e.target.value }) },
+            !g.setId && h('option', { value: '', selected: true, disabled: true }, g.title ?? 'Choose a set'),
             sets.map((x) => h('option', { value: x.id, selected: x.id === g.setId }, x.title)))),
+          g.survey === 'error' && h('p', { role: 'alert' }, 'Surveys couldn’t load. Try again or choose a saved set.'),
+          g.survey && h('button', { type: 'button', class: 'btn', disabled: loading, onclick: () => cap('buildSurvey') }, loading ? 'Loading surveys…' : 'Build a survey board'),
           btn('Start the game', () => cap('startGame'), 'ok'));
       } else if (g.status === 'round' && g.round.step === 'roundEnd') {
         out.push(btn('Next round', () => cap('nextRound')), g.round.answers.some((a) => !a.revealed && !a.late) && btn('Turn the next answer', () => cap('showAnswer'), ''));
@@ -141,7 +145,7 @@ export function mount(container, { send, flash }) {
     const shown = out.filter(Boolean);
     capBox.classList.toggle('hidden', !shown.length);
     // Rebuilding the lobby controls on every update would close an open drop-down, so they are only rebuilt when they change.
-    const key = JSON.stringify([g.status, g.round?.step, g.settings.typed, g.setId, g.me?.captain, g.round?.faceoff?.open, g.round?.answers?.map((a) => a.revealed || a.late)]);
+    const key = JSON.stringify([g.status, g.round?.step, g.settings.typed, g.setId, g.title, g.sets, g.survey, g.me?.captain, g.round?.faceoff?.open, g.round?.answers?.map((a) => a.revealed || a.late)]);
     if (capBox.dataset.key !== key) { capBox.dataset.key = key; capBox.replaceChildren(...shown); }
   }
 

@@ -109,7 +109,8 @@ final class EngineHostTests: XCTestCase {
         host.tick()
         let request = try XCTUnwrap(requests.first, "the lobby asks the app for a season of real-show clues")
         XCTAssertEqual(request.era, "any")
-        XCTAssertTrue((3...42).contains(request.season))
+        let season = try XCTUnwrap(request.season)
+        XCTAssertTrue((3...42).contains(season))
         host.tick()
         XCTAssertEqual(requests.count, 1, "one request, not one every tick")
 
@@ -120,7 +121,7 @@ final class EngineHostTests: XCTestCase {
                 lines.append(["1", String((row + 1) * 200), "0", "Mixed bag \(category)", "", "Clue \(category)-\(row)", "Answer \(category)-\(row)", "2005-01-01", ""].joined(separator: "\t"))
             }
         }
-        host.archiveLoaded(id: request.id, season: request.season, tsv: lines.joined(separator: "\n"))
+        host.archiveLoaded(id: request.id, season: season, text: lines.joined(separator: "\n"))
         func state() throws -> JeopardyState {
             let data = try XCTUnwrap(wire.lastStateData(to: "tv"))
             return try XCTUnwrap(try JSONDecoder().decode(StateMessage.self, from: data).view.jeopardy)

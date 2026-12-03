@@ -15,6 +15,7 @@ const feudSet = JSON.parse(readFileSync(new URL('../data/feud/family-night-basic
 
 function boot(options = {}) {
   const sent = []; const relayed = []; const changes = []; const saves = []; const logs = []; let clock = 1000;
+  const archives = [];
   const native = {
     send: (id, json) => sent.push([id, JSON.parse(json)]),
     broadcast: (topic, event, json) => relayed.push([topic, event, JSON.parse(json)]),
@@ -23,6 +24,7 @@ function boot(options = {}) {
     random: () => Math.random(),
     log: (level, text) => logs.push([level, text]),
     saveSets: (json) => changes.push(JSON.parse(json)),
+    loadArchive: (json) => archives.push(JSON.parse(json)),
   };
   const context = vm.createContext({ __native: native });   // no console, no performance, no crypto, no timers
   vm.runInContext(bundle, context);
@@ -32,7 +34,7 @@ function boot(options = {}) {
   const last = (id, t) => to(id).filter((m) => m.t === t).at(-1);
   const say = (id, m) => E.receive(id, JSON.stringify(m));
   const settle = () => new Promise((r) => setImmediate(r));
-  return { E, context, sent, relayed, changes, saves, logs, to, last, say, settle, advance: (ms) => { clock += ms; } };
+  return { E, context, sent, relayed, changes, saves, logs, archives, to, last, say, settle, advance: (ms) => { clock += ms; } };
 }
 
 test('the bundle needs nothing from Node and carries no file-reading code', () => {
@@ -40,6 +42,26 @@ test('the bundle needs nothing from Node and carries no file-reading code', () =
   const { E } = boot();
   const games = JSON.parse(E.games());
   assert.deepEqual(games.map((g) => g.id), ['jeopardy', 'feud', 'spynight', 'piechase', 'guysvsgals', 'connectfour', 'reversi', 'lastcard', 'cardgolf', 'overunder', 'nobrainer']);
+});
+
+test('the Apple TV bridge delivers survey responses to Family Feud', async () => {
+  const { E, archives, last, say, settle } = boot({ game: 'feud' });
+  E.open('tv');
+  say('tv', { t: 'hello', role: 'tv' });
+  say('tv', { t: 'act', action: 'buildSurvey' });
+  E.tick();
+  assert.equal(archives.length, 1);
+  const [request] = archives;
+  assert.match(request.url, /protoqa-data/);
+  const clusters = Object.fromEntries(['Sink', 'Fridge', 'Stove', 'Spoon', 'Table']
+    .map((answer, i) => [i, { count: 40 - 6 * i, answers: [answer] }]));
+  const text = Array.from({ length: 10 }, (_, i) => JSON.stringify({
+    question: { original: `Name something you find in kitchen number ${i}.` }, answers: { clusters },
+  })).join('\n');
+  E.archiveLoaded(request.id, 0, text);
+  await settle();
+  assert.equal(last('tv', 'state').view.game.title, 'Survey Mix');
+  assert.equal(last('tv', 'state').view.game.hasFastMoney, true);
 });
 
 test('a TV, the host and players talk to the engine in JSON', async () => {

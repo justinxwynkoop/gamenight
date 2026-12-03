@@ -101,6 +101,17 @@ export async function hostTv({ config, game = null, onState, onStatus = () => {}
   engine.receive('tv', { t: 'hello', role: 'tv' });
 
   async function loadArchive(want) {
+    if (want.url) {
+      const abort = new AbortController();
+      const timeout = setTimeout(() => abort.abort(), 15000);
+      try {
+        const response = await fetch(want.url, { signal: abort.signal });
+        if (response.ok) { engine.archiveLoaded(await response.text(), 0, want.id); return; }
+      } catch { /* show the retry message and keep the selected set */ }
+      finally { clearTimeout(timeout); }
+      engine.archiveFailed(want.id);
+      return;
+    }
     let season = want.season;
     for (let attempt = 0; attempt < 3; attempt++) {
       const text = await downloadSeason(season);

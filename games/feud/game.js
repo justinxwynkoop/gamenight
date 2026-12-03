@@ -9,6 +9,7 @@
 // and the captain (the first player) can start the game and move it along from theirs.
 
 import { GameError, fail, cleanName, int } from '../../lib.js';
+import { makeSets, parseSurveyLines, surveyQuestionKey } from './survey-data.js';
 
 export { GameError };
 export const MAX_STRIKES = 3;
@@ -17,6 +18,9 @@ export const FAST_MONEY_QUESTIONS = 5;
 export const AUTO = { faceoffReplay: 2500, fmGrace: 1500, fmReveal: 2200, fmHold: 4500, fmWin: 5000 };
 const GAME = 'feud';
 const SLOTS = ['p1', 'p2'];
+const SURVEY_ROUNDS = 5;
+// ProtoQA's crowdsourced survey responses (CC BY 4.0), pinned to a known version.
+const SURVEY_URL = 'https://raw.githubusercontent.com/iesl/protoqa-data/c6c5696cd0cc18d990499a431c2923cef8003104/data/dev/dev.crowdsourced.jsonl';
 
 /** When a question set's questions feel from: everyday questions that never date, or ones tied to a time. A set with no era is timeless. */
 export const ERAS = { timeless: 'Any time', throwback: 'Throwback (80s to 2000s)', today: 'Today' };
@@ -87,6 +91,10 @@ export class FeudGame {
     this.settings = { targetScore: 300, multipliers: true, fastMoney: true, fastMoneyGoal: 200, fastMoneySeconds1: 40, fastMoneySeconds2: 45, typed: false, answerSeconds: 10, suddenDeath: true };   // typing five answers on a phone takes longer than saying them
     this.setId = null;
     this.set = null;
+    this.surveyLines = null;
+    this.surveyStatus = 'ready';
+    this.surveyRequest = null;
+    this.surveyRequestId = 0;
     this.run = this.#blankRun('lobby');
     this.history = [];   // for undo; not saved
   }
@@ -113,11 +121,16 @@ export class FeudGame {
   usesContent(id) { return this.setId === id; }
 
   // ---------- persistence ----------
-  toJSON() { return { settings: this.settings, setId: this.setId, run: this.run }; }
+  toJSON() {
+    return { settings: this.settings, setId: this.setId, run: this.run, ...(!this.setId && this.set ? { surveySet: this.set } : {}) };
+  }
   restore(data) {
     this.settings = { ...this.settings, ...data.settings };
     this.setId = data.setId ?? null;
     this.set = this.setId ? this.room.loadContent(GAME, this.setId) : null;
+    if (!this.setId && data.surveySet) {
+      try { validateSet(data.surveySet); this.set = data.surveySet; } catch { /* an unreadable board cannot be resumed */ }
+    }
     this.run = { ...this.#blankRun('lobby'), ...data.run };
     if (this.run.status !== 'lobby' && !this.set) this.run = this.#blankRun('lobby');
     const fm0 = this.run.fm;
@@ -134,6 +147,7 @@ export class FeudGame {
     switch (action) {
       case 'setSettings': return this.setSettings(a);
       case 'chooseSet': return this.chooseSet(a.id);
+      case 'buildSurvey': return this.buildSurvey();
       case 'startGame': return this.startGame();
       case 'endGame': return this.endGame();
       case 'undo': return this.undo();
@@ -168,7 +182,7 @@ export class FeudGame {
     }
   }
   /** What the captain's phone may do: run the game when nobody is hosting. Judging stays with the host or the survey. */
-  static CAPTAIN_ACTIONS = new Set(['setSettings', 'chooseSet', 'startGame', 'endGame', 'nextRound', 'revealRest', 'showAnswer', 'endRounds',
+  static CAPTAIN_ACTIONS = new Set(['setSettings', 'chooseSet', 'buildSurvey', 'startGame', 'endGame', 'nextRound', 'revealRest', 'showAnswer', 'endRounds',
     'openBuzzers', 'replayFaceoff', 'startAnswerTimer', 'fmTeam', 'fmPlayers', 'fmStart', 'fmNext', 'fmRestartTimer', 'fmRevealNext', 'finishGame']);
 
   onPlayer(player, msg) {
@@ -277,6 +291,7 @@ export class FeudGame {
     if (this.run.status !== 'lobby') fail('Pick the question set before the game starts');
     const set = this.room.loadContent(GAME, id) ?? fail('No such question set');
     validateSet(set);
+    this.#resetSurveyRequest();
     this.setId = id; this.set = set;
     this.#changed();
   }
@@ -286,6 +301,69 @@ export class FeudGame {
       if (!this.set) this.setId = null;
     }
     this.#changed();
+  }
+
+  buildSurvey() {
+    if (!this.room.onlineSurveys) fail('Online surveys are unavailable in this room');
+    if (this.run.status !== 'lobby') fail('Pick the question set before the game starts');
+    if (this.surveyStatus === 'loading') return;
+    if (this.surveyLines) { this.#dealSurvey(this.surveyLines); return; }
+    this.surveyStatus = 'loading';
+    this.surveyRequest = { id: ++this.surveyRequestId, url: SURVEY_URL };
+    this.#changed();
+  }
+
+  takeArchiveRequest() {
+    const request = this.surveyRequest;
+    this.surveyRequest = null;
+    return request;
+  }
+
+  archiveLoaded(text, _season, id) {
+    if (!this.#waitingForSurvey(id)) return;
+    const lines = parseSurveyLines(text);
+    if (this.#dealSurvey(lines)) this.surveyLines = lines;
+  }
+
+  archiveFailed(id) {
+    if (!this.#waitingForSurvey(id)) return;
+    this.surveyStatus = 'error';
+    this.#changed();
+  }
+
+  #waitingForSurvey(id) {
+    return this.run.status === 'lobby' && this.surveyStatus === 'loading' && this.surveyRequestId === id;
+  }
+
+  #resetSurveyRequest() {
+    this.surveyRequest = null;
+    this.surveyStatus = 'ready';
+  }
+
+  #dealSurvey(lines) {
+    const seen = this.room.memory.load(GAME)?.surveySeen ?? [];
+    const options = { sets: 1, rounds: SURVEY_ROUNDS, seed: Math.floor(this.room.rng() * 4294967296) };
+    let [board] = makeSets(lines, { ...options, exclude: seen });
+    let previous = seen;
+    if (!board && seen.length) {
+      // Start a new pass through the pool, keeping the previous board out if there is room.
+      previous = seen.slice(-(SURVEY_ROUNDS + FAST_MONEY_QUESTIONS));
+      [board] = makeSets(lines, { ...options, exclude: previous });
+      if (!board) { [board] = makeSets(lines, options); previous = []; }
+    }
+    const set = board && { ...board.set, title: 'Survey Mix' };
+    try { validateSet(set); } catch {
+      this.surveyStatus = 'error';
+      this.#changed();
+      return false;
+    }
+    this.#resetSurveyRequest();
+    this.setId = null;
+    this.set = set;
+    const current = [...set.rounds, ...set.fastMoney].map((q) => surveyQuestionKey(q.question));
+    this.room.memory.save(GAME, { surveySeen: [...previous, ...current] });
+    this.#changed();
+    return true;
   }
 
   #teams() { return this.room.teams; }
@@ -298,6 +376,7 @@ export class FeudGame {
     if (!this.set) fail('Choose a question set first');
     if (this.room.mode !== 'teams' || this.#teams().length !== 2) fail('Family Feud is played by two teams');
     if (this.#teams().some((t) => this.#members(t.id).length < 1)) fail('Each team needs at least one player');
+    this.#resetSurveyRequest();
     this.room.resetScores();
     this.history = [];
     this.run = this.#blankRun('round');
@@ -1018,6 +1097,7 @@ export class FeudGame {
     };
     if (run.status === 'lobby') view.sets = this.room.listContent(GAME).map((x) => ({ id: x.id, title: x.title })).slice(0, 40);
     if (run.status === 'lobby') view.setId = this.setId;
+    if (run.status === 'lobby' && this.room.onlineSurveys) view.survey = this.surveyStatus;
     if (run.status === 'round') view.round = this.#roundView(host);
     if (run.status === 'fastmoney') view.fm = this.#fmView(host);
     if (run.status === 'done') view.result = this.#doneView();
