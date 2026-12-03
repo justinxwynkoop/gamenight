@@ -34,7 +34,7 @@ defaults:
 jobs:
   tests:
     name: Unit tests (swift test)
-    runs-on: macos-15
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - name: Swift version
@@ -50,7 +50,7 @@ jobs:
 
   tvos:
     name: Build the Apple TV app
-    runs-on: macos-15
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - name: Xcode
@@ -67,7 +67,7 @@ jobs:
     # "home-screenshots" artifact and printed in the log (base64 JPEG between SHOT_BEGIN and SHOT_END) so a reviewer
     # without a Mac can see the menu. Never blocks a merge.
     name: Game picker screenshots (simulator)
-    runs-on: macos-15
+    runs-on: macos-15-intel
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4

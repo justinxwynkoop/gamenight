@@ -70,7 +70,7 @@ env:
 jobs:
   upload:
     name: ${{ github.event_name == 'pull_request' && 'Build and sign for TestFlight (no upload)' || 'Upload to TestFlight' }}
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 60
     outputs:
       version: ${{ steps.build.outputs.version }}
