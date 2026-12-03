@@ -15,7 +15,7 @@ const relay = JSON.parse(readFileSync(path.join(root, 'relay.config.json'), 'utf
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
-const skip = new Set(['check.html']);   // the phone check page tests a home server's connection
+const skip = new Set(['check.html', 'REVIEW.md']);   // the phone check page tests a home server's connection; REVIEW.md files are code review rules
 cpSync(path.join(root, 'public'), out, {
   recursive: true,
   filter: (src) => !skip.has(path.basename(src)),
