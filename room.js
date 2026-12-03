@@ -38,13 +38,14 @@ export function memoryStore(initial = {}) {
   return { load: (gameId) => kept[gameId] ?? null, save: (gameId, data) => { kept[gameId] = data; }, all: () => kept };
 }
 export class Room {
-  constructor({ games = {}, now = () => performance.now(), onChange = () => {}, loadContent = () => null, listContent = () => [], random = Math.random, memory = null } = {}) {
+  constructor({ games = {}, now = () => performance.now(), onChange = () => {}, loadContent = () => null, listContent = () => [], random = Math.random, memory = null, onlineSurveys = false } = {}) {
     this.rng = random; // for dealing players onto teams; tests pass a fixed one
     this.games = games;
     this.clock = now;
     this.onChange = onChange;
     this.loadContent = loadContent; // (gameId, setId) => object | null
     this.listContent = listContent; // (gameId) => [{id, title}]
+    this.onlineSurveys = onlineSurveys;
     // What a game keeps between rooms on this TV: { load(gameId) => data | null, save(gameId, data) }. Kept in memory
     // when the host gives nowhere to keep it.
     this.memory = memory ?? memoryStore();

@@ -215,7 +215,7 @@ struct FeudLobbyScreen: View {
                 HStack(alignment: .center, spacing: 60) {
                     VStack(alignment: .leading, spacing: 14) {
                         FeudLogo()
-                        Text(game?.title ?? "Pick a question set on the host page")
+                        Text(game?.survey == "loading" ? "Loading surveys…" : (game?.title ?? "Pick a question set on the host page"))
                             .font(FD.show(40))
                             .lineLimit(1)
                             .minimumScaleFactor(0.5)

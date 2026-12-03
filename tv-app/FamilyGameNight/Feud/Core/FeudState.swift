@@ -36,6 +36,7 @@ struct FeudState: Decodable, Equatable {
     var lobbyTitle: String
     var status: FeudPhase
     var title: String?
+    var survey: String?
     /// How many survey rounds the set has.
     var rounds: Int
     var hasFastMoney: Bool

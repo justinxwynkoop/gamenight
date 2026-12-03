@@ -66,7 +66,13 @@ async function roll() {
 }
 
 function randomCard() {
-  // Random boards are built by a home server (server mode); the online site has none to ask.
+  if (g.survey) {
+    const loading = g.survey === 'loading';
+    return card(eyebrow('Online surveys'),
+      h('p', { class: 'dim' }, 'Build five rounds and five Fast Money questions from family-filtered ', h('a', { href: 'https://github.com/iesl/protoqa-data', target: '_blank', rel: 'noopener noreferrer' }, 'ProtoQA surveys'), '.'),
+      g.survey === 'error' && h('p', { class: 'pill bad', role: 'alert' }, 'Surveys couldn’t load. Try again or choose a saved set.'),
+      button({ label: loading ? 'Loading surveys…' : 'Build a survey board', icon: 'shuffle', block: true, disabled: loading, onclick: () => act('buildSurvey') }));
+  }
   if (globalThis.GN_RELAY) return null;
   loadRandomInfo();
   if (rand.info === undefined || rand.info === null) return card(eyebrow('Random board'), h('p', { class: 'dim' }, 'Checking…'));
@@ -87,12 +93,14 @@ function randomCard() {
 function setupView() {
   const [a, b] = room.units;
   const info = C.setInfo(g.setId);
+  const rounds = info?.rounds ?? g.rounds;
+  const hasSet = rounds > 0;
   const problems = [];
-  if (!g.setId) problems.push('Choose a question set.');
+  if (!hasSet) problems.push('Choose a question set.');
   if (room.units.length < 2 || room.units.some((u) => u.members < 1)) problems.push('Each team needs at least one player.');
   const ready = problems.length === 0;
   const s = g.settings;
-  const fmOk = info ? info.fastMoney : false;
+  const fmOk = g.hasFastMoney;
 
   const teamCard = (u) => h('div', { class: 'teamcard', style: { '--c': u.color } },
     h('div', { class: 'head' }, dot(u.color, 14), u.name, h('span', { class: 'dim' }, `· ${u.members} ${u.members === 1 ? 'player' : 'players'}`)),
@@ -100,10 +108,10 @@ function setupView() {
 
   const body = [
     card(
-      h('div', { class: 'card-head' }, h('div', {}, eyebrow('Question set'), h('div', { class: 'card-title' }, info?.title ?? (g.setId ? 'Loading…' : 'None chosen'))),
-        info?.rounds && pill(`${info.rounds} rounds${info.fastMoney ? ' + Fast Money' : ''}`)),
+      h('div', { class: 'card-head' }, h('div', {}, eyebrow('Question set'), h('div', { class: 'card-title' }, info?.title ?? g.title ?? 'None chosen')),
+        hasSet && pill(`${rounds} rounds${fmOk ? ' + Fast Money' : ''}`)),
       info?.questions?.length && h('div', { class: 'chips' }, info.questions.slice(0, 3).map((q) => h('span', { class: 'chip' }, q.replace(/^Name /, '')))),
-      button({ label: g.setId ? 'Change set' : 'Choose a set', icon: g.setId ? 'swap' : 'plus', kind: g.setId ? '' : 'primary', onclick: openSetSheet })),
+      button({ label: hasSet ? 'Change set' : 'Choose a set', icon: hasSet ? 'swap' : 'plus', kind: hasSet ? '' : 'primary', onclick: openSetSheet })),
     randomCard(),
     card(eyebrow('Teams'),
       h('p', { class: 'dim' }, 'Family Feud is always two teams. Players are dealt onto them at random; you can move anyone.'),
@@ -114,7 +122,7 @@ function setupView() {
     card(eyebrow('Rules'),
       h('div', { class: 'field' }, h('span', {}, 'First team to reach'), seg([200, 300, 400, 500].map((n) => ({ value: n, label: `${n}` })), s.targetScore, (n) => act('setSettings', { targetScore: n }))),
       toggle({ label: 'Bigger rounds at the end', sub: 'Rounds 4 and 5 are worth double and triple', checked: s.multipliers, onchange: (on) => act('setSettings', { multipliers: on }) }),
-      toggle({ label: 'Play Fast Money', sub: fmOk || !g.setId ? 'The winning team plays a bonus round for the jackpot (a tie: it decides the winner)' : 'This set has no Fast Money questions', checked: s.fastMoney && (fmOk || !g.setId), onchange: (on) => act('setSettings', { fastMoney: on }) })),
+      toggle({ label: 'Play Fast Money', sub: fmOk || !hasSet ? 'The winning team plays a bonus round for the jackpot (a tie: it decides the winner)' : 'This set has no Fast Money questions', checked: s.fastMoney && (fmOk || !hasSet), onchange: (on) => act('setSettings', { fastMoney: on }) })),
   ];
   const dock = [
     !ready && h('div', { class: 'dock-note' }, problems[0]),

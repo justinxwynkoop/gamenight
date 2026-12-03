@@ -23,12 +23,12 @@ public final class EngineHost {
         public let description: String
     }
 
-    /// The engine asks for a season of real-show clues (the lobby's "era" buttons): download season `season` of the
-    /// public clue archive and give it back with `archiveLoaded`, or call `archiveFailed`. `id` pairs the answer with the request.
+    /// Download a season of Jeopardy clues or a Family Feud survey URL and return the text with the request ID.
     public struct ArchiveRequest: Decodable, Equatable {
         public let id: Int
-        public let era: String
-        public let season: Int
+        public let era: String?
+        public let season: Int?
+        public let url: URL?
     }
 
     private final class Problems { var list: [String] = [] }
@@ -163,9 +163,9 @@ public final class EngineHost {
     public func close(_ clientId: String) { engine.invokeMethod("close", withArguments: [clientId]) }
     /// A message from a client, as JSON text (for instance `{"t":"hello","role":"tv"}`).
     public func receive(_ clientId: String, _ json: String) { engine.invokeMethod("receive", withArguments: [clientId, json]) }
-    /// A season of clues arrived (raw text) for the request with this id.
-    public func archiveLoaded(id: Int, season: Int, tsv: String) { engine.invokeMethod("archiveLoaded", withArguments: [id, season, tsv]) }
-    /// The season could not be downloaded.
+    /// An archive arrived as raw text. Surveys have no season.
+    public func archiveLoaded(id: Int, season: Int = 0, text: String) { engine.invokeMethod("archiveLoaded", withArguments: [id, season, text]) }
+    /// The archive could not be downloaded.
     public func archiveFailed(id: Int) { engine.invokeMethod("archiveFailed", withArguments: [id]) }
     /// Call about four times a second: it ends answer timers.
     public func tick() { engine.invokeMethod("tick", withArguments: []) }

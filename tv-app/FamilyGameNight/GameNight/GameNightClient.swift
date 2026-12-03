@@ -134,20 +134,31 @@ final class GameNightClient {
         engine.receive("tv", EngineHost.json(["t": "act", "action": action, "args": args]))
     }
 
-    /// The engine wants a season of real-show clues for the lobby. Download it (trying a neighbouring season if that
-    /// one is missing) and hand it back, or say it failed.
+    /// Download questions on behalf of the engine that requested them.
     private func loadArchive(_ request: EngineHost.ArchiveRequest) {
+        guard let host = engine else { return }
         Task { [weak self] in
-            var season = request.season
+            guard let self else { return }
+            if let url = request.url {
+                let text = await Self.downloadArchive(url, using: self.session)
+                guard self.engine === host else { return }
+                if let text {
+                    host.archiveLoaded(id: request.id, text: text)
+                } else {
+                    host.archiveFailed(id: request.id)
+                }
+                return
+            }
+            guard var season = request.season else { host.archiveFailed(id: request.id); return }
             for attempt in 0..<3 {
-                guard let self else { return }
                 if let text = await Self.downloadSeason(season, using: self.session) {
-                    self.engine?.archiveLoaded(id: request.id, season: season, tsv: text)
+                    if self.engine === host { host.archiveLoaded(id: request.id, season: season, text: text) }
                     return
                 }
+                guard self.engine === host else { return }
                 season = max(3, season - 1 - attempt)
             }
-            self?.engine?.archiveFailed(id: request.id)
+            host.archiveFailed(id: request.id)
         }
     }
 
@@ -155,10 +166,15 @@ final class GameNightClient {
     /// it is fetched fresh each time and the engine builds the topics from it in memory.
     private static func downloadSeason(_ season: Int, using session: URLSession) async -> String? {
         guard let url = URL(string: "https://raw.githubusercontent.com/jwolle1/jeopardy_clue_dataset/main/seasons/season\(season).tsv") else { return nil }
-        guard let (data, response) = try? await session.data(from: url),
-              (response as? HTTPURLResponse)?.statusCode == 200,
-              let text = String(data: data, encoding: .utf8), text.hasPrefix("round") else { return nil }
+        guard let text = await downloadArchive(url, using: session), text.hasPrefix("round") else { return nil }
         return text
+    }
+
+    private static func downloadArchive(_ url: URL, using session: URLSession) async -> String? {
+        let request = URLRequest(url: url, timeoutInterval: 15)
+        guard let (data, response) = try? await session.data(for: request),
+              (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
+        return String(data: data, encoding: .utf8)
     }
 
     /// What the lobby's host code encodes: the host page for this room with the PIN built in (nil unless the game runs on this TV).
