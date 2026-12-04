@@ -29,6 +29,13 @@ final class GameController: Identifiable {
     private var catalogSongs: [String: Song] = [:]
 
     private let player = ClipPlayer()
+    /// DJ mix: songs' highlights blend into each other (see MixPlayer). Used when the round's DJ mix setting is
+    /// on and the song has a highlight; otherwise `player` plays the full song.
+    private let mix = MixPlayer()
+    /// True while `player` (a full Apple Music song) is the one making sound.
+    private var fullSongPlaying = false
+    /// Highlight addresses by song ID; nil when the song has none.
+    private var previewURLs: [String: URL?] = [:]
     private var clockTask: Task<Void, Never>?
     private var countdownTask: Task<Void, Never>?
     private var hasBegun = false
@@ -105,6 +112,8 @@ final class GameController: Identifiable {
         clockTask = nil
         playGeneration += 1
         player.stop()
+        mix.stop()
+        fullSongPlaying = false
         UIApplication.shared.isIdleTimerDisabled = false
         phones?.endRound()
     }
@@ -119,13 +128,15 @@ final class GameController: Identifiable {
         guard countdown == nil, engine.phase != .finished, paused != engine.isPaused else { return }
         engine.setPaused(paused)
         if paused {
-            player.pause()
+            pausePlayback()
         } else if needsRestart {
             needsRestart = false
             failuresInARow = 0
             handle(engine.replay())
-        } else {
+        } else if fullSongPlaying {
             Task { await player.resume() }
+        } else {
+            mix.resume()
         }
     }
 
@@ -191,7 +202,9 @@ final class GameController: Identifiable {
             case .finished:
                 playGeneration += 1
                 isBuffering = false
-                player.stop()
+                if fullSongPlaying { player.stop() }
+                fullSongPlaying = false
+                mix.fadeOut(over: 2.5)
                 clockTask?.cancel()
                 clockTask = nil
                 UIApplication.shared.isIdleTimerDisabled = false
@@ -207,14 +220,14 @@ final class GameController: Identifiable {
 
         Task {
             do {
-                try await play(song, info: info, from: startTime)
+                try await play(song, info: info, from: startTime, generation: generation)
                 guard generation == playGeneration else { return }
                 isBuffering = false
                 failuresInARow = 0
                 // The music is playing, so the song now counts as called.
                 engine.markCurrentCalled()
                 if let song = engine.currentSong { phones?.called(song) }
-                if engine.isPaused { player.pause() }
+                if engine.isPaused { pausePlayback() }
             } catch {
                 guard generation == playGeneration else { return }
                 isBuffering = false
@@ -236,16 +249,60 @@ final class GameController: Identifiable {
             await lookUpCatalogDetails(for: info)
             let next = engine.index + 1
             if engine.songs.indices.contains(next) {
-                await lookUpCatalogDetails(for: engine.songs[next])
+                let upNext = engine.songs[next]
+                await lookUpCatalogDetails(for: upNext)
+                // Find the next highlight now so the blend starts on time.
+                if engine.settings.djMix, let song = songsByID[upNext.id] {
+                    _ = await previewURL(for: song, info: upNext)
+                }
             }
         }
+    }
+
+    /// With DJ mix on, blends into the song's highlight; otherwise (or when it has none) plays the full song.
+    private func play(_ song: Song, info: SongInfo, from startTime: TimeInterval, generation: Int) async throws {
+        let label = "Song \(engine.songNumber) of \(engine.songs.count)"
+        if engine.settings.djMix, let url = await previewURL(for: song, info: info) {
+            do {
+                // A full song can't fade out, so it stops and the highlight comes up quickly instead.
+                let wasFullSong = fullSongPlaying
+                if wasFullSong { player.stop() }
+                fullSongPlaying = false
+                try await mix.play(url, label: label, blendIn: wasFullSong ? 0.5 : MixPlayer.blend) { [weak self] in
+                    // Skipped again while this highlight loaded: don't blend into it.
+                    self?.playGeneration == generation
+                }
+                return
+            } catch {
+                gameLog.error("Highlight of \(info.title, privacy: .public) failed (\(error.localizedDescription, privacy: .public)); playing the full song")
+            }
+        }
+        try await playFullSong(song, info: info, from: startTime, label: label)
+        // The full song is playing; let any highlight still sounding fade under it.
+        fullSongPlaying = true
+        mix.fadeOut()
+    }
+
+    private func pausePlayback() {
+        if fullSongPlaying { player.pause() }
+        mix.pause()
+    }
+
+    /// The song's 30-second Apple Music highlight. Library copies often have none, so the catalog copy's is used.
+    private func previewURL(for song: Song, info: SongInfo) async -> URL? {
+        if let known = previewURLs[info.id] { return known }
+        var url = song.previewAssets?.first?.url
+        if url == nil, let catalog = await catalogSong(for: song, info: info) {
+            url = catalog.previewAssets?.first?.url
+        }
+        previewURLs[info.id] = .some(url)
+        return url
     }
 
     /// Plays the library copy of a song; if Apple Music refuses (common for
     /// songs that are only in the library because a playlist was added),
     /// plays the same song from the Apple Music catalog instead.
-    private func play(_ song: Song, info: SongInfo, from startTime: TimeInterval) async throws {
-        let label = "Song \(engine.songNumber) of \(engine.songs.count)"
+    private func playFullSong(_ song: Song, info: SongInfo, from startTime: TimeInterval, label: String) async throws {
         if let catalog = catalogSongs[info.id] {
             try await player.play(catalog, from: startTime, label: label)
             return

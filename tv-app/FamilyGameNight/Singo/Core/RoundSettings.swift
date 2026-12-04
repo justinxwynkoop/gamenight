@@ -82,6 +82,10 @@ public struct RoundSettings: Codable, Equatable, Sendable {
     public var background: BackgroundStyle = .black
     /// Whether players get a bingo card on their phones (the QR code and join card are shown). Off for printed sheets.
     public var phoneCards: Bool = true
+    /// DJ mix: each song plays its 30-second Apple Music highlight (looped if the clip runs longer) and blends into
+    /// the next like a DJ would. tvOS can't fade full Apple Music songs, so with this off songs play from
+    /// `startOffset` and cut from one to the next.
+    public var djMix: Bool = true
 
     public init() {}
 
@@ -98,7 +102,7 @@ public struct RoundSettings: Codable, Equatable, Sendable {
         // without a way to change it) pick up the new 8-second default.
         case revealHold = "answerSeconds"
         case clipLength, startOffset, addTimeStep, titleHintStyle,
-             autoAdvance, enabledHints, background, phoneCards
+             autoAdvance, enabledHints, background, phoneCards, djMix
     }
 
     public init(from decoder: Decoder) throws {
@@ -113,6 +117,7 @@ public struct RoundSettings: Codable, Equatable, Sendable {
         enabledHints = (try? c.decodeIfPresent(Set<Hint>.self, forKey: .enabledHints)) ?? enabledHints
         background = (try? c.decodeIfPresent(BackgroundStyle.self, forKey: .background)) ?? background
         phoneCards = (try? c.decodeIfPresent(Bool.self, forKey: .phoneCards)) ?? phoneCards
+        djMix = (try? c.decodeIfPresent(Bool.self, forKey: .djMix)) ?? djMix
     }
 
     /// The hints that are on, in the order they appear. Genre and year share
