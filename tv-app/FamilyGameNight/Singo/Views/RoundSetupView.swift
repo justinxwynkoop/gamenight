@@ -170,6 +170,10 @@ struct RoundSetupView: View {
                              detail: "How long each song plays before the answer",
                              options: clipLengths.map { Choice($0, seconds($0)) },
                              selection: $store.settings.clipLength)
+            ToggleSettingRow(icon: "dial.medium", title: "DJ mix",
+                             detail: settings.djMix ? "Each song's 30-second highlight, blended into the next"
+                                 : "Full songs from the start point below, with hard cuts",
+                             isOn: $store.settings.djMix)
             ChoiceSettingRow(icon: "forward.end", title: "Start each song at",
                              detail: "Skip past long intros",
                              options: startOffsets.map { Choice($0, $0 == 0 ? "Beginning" : seconds($0)) },

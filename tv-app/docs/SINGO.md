@@ -60,8 +60,13 @@ These are separate and don't affect each other:
 
 1. Pick a playlist. The setup screen shows the playlist on the left with
    **Start Round**, and the settings on the right: click a row to change it.
-   **Round:** clip length, where each song starts, the add-time button, and
-   whether the next song starts automatically. **Hints:** genre, release
+   **Round:** clip length, DJ mix, where each song starts, the add-time
+   button, and whether the next song starts automatically. **DJ mix** (on by
+   default) plays each song's 30-second Apple Music highlight and blends it
+   into the next over 3 seconds, like a DJ; a longer clip loops the highlight
+   smoothly. tvOS lets apps fade only these highlights, not full Apple Music
+   songs, so with DJ mix off (or for a song with no highlight) the full song
+   plays from the start point and cuts to the next. **Hints:** genre, release
    year, title, album art and artist, each of which can be turned off. A
    timeline under the hints shows when each one appears. Choices are
    remembered.
