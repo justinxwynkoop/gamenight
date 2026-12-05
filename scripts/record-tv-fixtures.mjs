@@ -165,6 +165,7 @@ if (process.argv.includes('--feud-survey')) process.exit(0);
   at(4);                                // the Gals act; nobody calls it before the clock runs out
   msg(reader(), { t: 'actor', pid: gals[1].id });
   msg(gals[1], { t: 'ready' }); msg(reader(), { t: 'ready' });
+  saveG('moves-acting');                // the clock is running
   tickBy(GT.moves);
   saveG('moves-call');                  // time's up: who got it at the buzzer?
   tickBy(GT.call);
