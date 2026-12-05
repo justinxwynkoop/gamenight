@@ -263,16 +263,16 @@ final class RoundEngineTests: XCTestCase {
         XCTAssertFalse(saved.djMix)
     }
 
-    func testHighlightLoopsOnlyWhileTheGuessingTimeNeedsMusic() {
+    func testHighlightRestartsEarlyOnlyWhileTheGuessingTimeNeedsMusic() {
         var round = engine()
         // A 30-second clip with a 30-second highlight: 3.5 seconds before its end the reveal is 3.5 seconds away, so the
-        // song must not start over.
+        // song must not start over in the middle of the guessing.
         _ = round.tick(26.5)
         XCTAssertFalse(round.shouldLoopHighlight(secondsLeft: 3.5))
         // A longer clip (here, add-time pushes the reveal back) still needs the music.
         round.addTime()
         XCTAssertTrue(round.shouldLoopHighlight(secondsLeft: 3.5))
-        // After the reveal the highlight never loops, whatever is left of it.
+        // After the reveal the highlight never restarts early, whatever is left of it.
         _ = round.tick(20)
         XCTAssertEqual(round.phase, .revealed)
         XCTAssertFalse(round.shouldLoopHighlight(secondsLeft: 3.5))

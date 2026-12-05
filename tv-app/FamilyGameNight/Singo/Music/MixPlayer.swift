@@ -18,12 +18,16 @@ enum MixPlayerError: LocalizedError {
 /// DJ mix for Singo: plays each song's 30-second Apple Music highlight on one of two "decks" and blends the
 /// outgoing deck into the incoming one, the way a DJ fades between records. tvOS gives apps no volume control
 /// over full Apple Music songs (ApplicationMusicPlayer), but highlights are plain audio files that AVPlayer
-/// plays at any volume, so they can overlap. A highlight that is shorter than the clip loops, blending its
-/// end into its own start.
+/// plays at any volume, so they can overlap. A highlight is shorter than a song's clip plus its answer, so it
+/// starts over, blending its end into its own start, whenever the music is still needed.
 @MainActor
 final class MixPlayer {
     /// How long one song blends into the next.
     static let blend: TimeInterval = 3
+    /// The short blend of a highlight that starts over under the answer, once the guessing is done.
+    static let restartBlend: TimeInterval = 1
+    /// How loud that restarted highlight is: background music under the answer, not the song again.
+    static let underAnswerLevel: Float = 0.6
 
     private final class Deck {
         let url: URL
@@ -49,16 +53,29 @@ final class MixPlayer {
     /// The deck the song is on. Decks fading out are kept in `outgoing` until their fade ends.
     private var active: Deck?
     private var outgoing: [Deck] = []
+    /// The next song's highlight, loading ahead of time so it starts the moment it is wanted.
+    private var prepared: Deck?
+    /// How loud the active deck plays when no fade is under way.
+    private var level: Float = 1
     private var fadeTask: Task<Void, Never>?
     private var loopTask: Task<Void, Never>?
     private var isPaused = false
     private var label = ""
     private var audioSessionReady = false
-    /// Asked when a highlight is about to end, with the seconds it has left: true to loop it, false to let it play out.
+    /// Asked when a highlight is about to end, with the seconds it has left: true when the guessing time still needs
+    /// music after that, so the song starts over now with the full blend. False lets it play to its end first and
+    /// start over quietly there, under the answer.
     var shouldLoop: (TimeInterval) -> Bool = { _ in true }
 
     /// True while a highlight is playing (or paused) on a deck.
     var isActive: Bool { active != nil }
+
+    /// Starts loading `url` (the next song's highlight) so that `play` can begin on it at once.
+    func preload(_ url: URL) {
+        if prepared?.url == url, prepared?.player.currentItem?.status != .failed { return }
+        prepared?.stop()
+        prepared = Deck(url: url)
+    }
 
     /// Start `url` and blend into it from whatever is playing. `blendIn` is how long the new song takes to come
     /// up (shorter when the old song was a full Apple Music song that can't fade out and has already stopped).
@@ -68,7 +85,13 @@ final class MixPlayer {
         prepareAudioSession()
         self.label = label
         isPaused = false
-        let deck = Deck(url: url)
+        let deck: Deck
+        if let ahead = prepared, ahead.url == url, ahead.player.currentItem?.status != .failed {
+            deck = ahead
+            prepared = nil
+        } else {
+            deck = Deck(url: url)
+        }
         try await waitUntilReady(deck)
         guard stillWanted() else {
             deck.stop()
@@ -88,7 +111,7 @@ final class MixPlayer {
             deck.stop()
             return
         }
-        crossfade(to: deck, over: blendIn)
+        crossfade(to: deck, over: blendIn, level: 1)
         log.info("Mixing into a highlight (\(deck.duration ?? 0, format: .fixed(precision: 1))s)")
         startLoopWatch()
         Task {
@@ -136,6 +159,8 @@ final class MixPlayer {
         loopTask = nil
         fadeTask?.cancel()
         fadeTask = nil
+        prepared?.stop()
+        prepared = nil
         active?.stop()
         active = nil
         retire()
@@ -144,25 +169,26 @@ final class MixPlayer {
 
     // MARK: - Blending
 
-    private func crossfade(to deck: Deck, over seconds: TimeInterval) {
+    private func crossfade(to deck: Deck, over seconds: TimeInterval, level target: Float) {
         finishFadeNow()
         let old = active
         if let old { outgoing.append(old) }
         active = deck
+        level = target
         let oldStart = old?.player.volume ?? 0
         guard seconds > 0 else {
-            deck.player.volume = 1
+            deck.player.volume = target
             retire()
             return
         }
         fadeTask = Task { [weak self] in
             // Equal-power curves keep the loudness steady through the middle of the blend.
             await Self.ramp(over: seconds) { progress in
-                deck.player.volume = Float(sin(progress * .pi / 2))
+                deck.player.volume = target * Float(sin(progress * .pi / 2))
                 old?.player.volume = oldStart * Float(cos(progress * .pi / 2))
             }
             guard let self, !Task.isCancelled else { return }
-            deck.player.volume = 1
+            deck.player.volume = target
             self.fadeTask = nil
             self.retire()
         }
@@ -172,7 +198,7 @@ final class MixPlayer {
     private func finishFadeNow() {
         fadeTask?.cancel()
         fadeTask = nil
-        active?.player.volume = 1
+        active?.player.volume = level
         retire()
     }
 
@@ -181,33 +207,39 @@ final class MixPlayer {
         outgoing.removeAll()
     }
 
-    /// Highlights run about 30 seconds; a longer clip (or "add time") loops the highlight, blending its end
-    /// into a fresh copy of itself while the guessing time needs it (see `shouldLoop`); after that it fades out.
+    /// A highlight runs about 30 seconds, less than a song's clip plus its answer, so it starts over: a blend of its end
+    /// into a fresh copy of itself. While the guessing time still needs music (see `shouldLoop`) that happens with the
+    /// full blend. Otherwise the highlight plays out and the copy comes in quietly at its very end, so the song keeps
+    /// going under the answer until the next one blends in.
     private func startLoopWatch() {
         loopTask?.cancel()
         loopTask = Task { [weak self] in
+            // The fresh copy, loading ahead of time so the restart is instant.
+            var copy: Deck?
             while !Task.isCancelled {
                 try? await Task.sleep(for: .milliseconds(250))
                 guard let self else { return }
+                if Task.isCancelled { break }
                 guard !self.isPaused, let deck = self.active, self.fadeTask == nil,
                       let duration = deck.duration else { continue }
-                guard duration - deck.time <= MixPlayer.blend + 0.5 else { continue }
                 let left = max(duration - deck.time, 0)
-                guard self.shouldLoop(left) else {
-                    // No more music is needed under the clip: let the highlight end with a fade, not start over.
-                    self.fadeOut(over: max(left, 0.5))
-                    return
+                guard left <= MixPlayer.blend + 0.5 else { continue }
+                if copy?.player.currentItem?.status == .failed {
+                    copy?.stop()
+                    copy = nil
                 }
-                let next = Deck(url: deck.url)
-                guard (try? await self.waitUntilReady(next)) != nil,
-                      !Task.isCancelled, self.active === deck, !self.isPaused else {
-                    next.stop()
-                    continue
-                }
+                if copy == nil { copy = Deck(url: deck.url) }
+                guard let next = copy, next.player.currentItem?.status == .readyToPlay else { continue }
+                let needed = self.shouldLoop(left)
+                if !needed && left > MixPlayer.restartBlend { continue }
+                copy = nil
                 next.player.play()
-                self.crossfade(to: next, over: MixPlayer.blend)
+                self.crossfade(to: next,
+                               over: needed ? MixPlayer.blend : MixPlayer.restartBlend,
+                               level: needed ? 1 : MixPlayer.underAnswerLevel)
                 self.hideSongDetails()
             }
+            copy?.stop()
         }
     }
 

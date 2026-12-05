@@ -63,12 +63,15 @@ These are separate and don't affect each other:
    **Round:** clip length, DJ mix, where each song starts, the add-time
    button, and whether the next song starts automatically. **DJ mix** (on by
    default) plays each song's 30-second Apple Music highlight and blends it
-   into the next over 3 seconds, like a DJ; a longer clip loops the highlight
-   smoothly. tvOS lets apps fade only these highlights, not full Apple Music
+   into the next over 3 seconds, like a DJ. A highlight is shorter than a clip
+   plus its answer, so it plays out and then starts over: with the full blend
+   if the guessing still needs music, otherwise quietly under the answer. The
+   next song's highlight is loaded ahead so it starts at once. tvOS lets apps fade only these highlights, not full Apple Music
    songs, so with DJ mix off (or for a song with no highlight) the full song
    plays from the start point and cuts to the next. **Music video background**
    (off by default) shows the music video's 30-second highlight, with no sound
-   of its own, behind the game for songs that have a music video (found in
+   of its own (the app plays a copy of the video with its sound track removed,
+   because a muted video that still has one cuts the song off), behind the game for songs that have a music video (found in
    the Apple Music catalog by title and artist). It is blurred like the album
    art and clears as the answer nears; songs with no video keep the normal
    background. **Hints:** genre, release
@@ -115,7 +118,9 @@ can't skip a song.
 
 ## Singo notes
 
-- Music videos in a playlist are skipped so the screen stays dark.
+- A music video in a playlist plays as the song's catalog version (found by
+  title and artist); one with no match is left out, and the setup screen says
+  how many.
 - Duplicate songs in a playlist are played once.
 - If a library song is missing its genre, year or artwork, the app looks it up
   in the Apple Music catalog.

@@ -1,11 +1,18 @@
 import AVFoundation
 import MusicKit
+import os
 import SwiftUI
 import UIKit
+
+private let log = Logger(subsystem: "family.singonight.app", category: "video")
 
 /// The music video's 30-second highlight, played with no sound behind the round screen for songs that have a music
 /// video (the "Music video background" setting). The song's own sound comes from the usual player; this only
 /// supplies the picture. Songs with no video show the normal background.
+///
+/// The video is played from a copy that has no sound track at all. A muted video that still has one makes the TV
+/// treat the app as playing a second piece of audio, which cut the song off a fraction of a second after it began
+/// and made the DJ mix stutter. With no sound track the player never touches the audio.
 @MainActor
 @Observable
 final class VideoBackdrop {
@@ -20,13 +27,37 @@ final class VideoBackdrop {
     func show(_ song: SongInfo) async {
         generation += 1
         let mine = generation
-        guard let url = await videoURL(for: song), mine == generation else { return }
+        guard let url = await videoURL(for: song), mine == generation,
+              let item = await pictureOnlyItem(from: url), mine == generation else { return }
         let queue = AVQueuePlayer()
         queue.isMuted = true
         // A highlight shorter than the clip loops.
-        looper = AVPlayerLooper(player: queue, templateItem: AVPlayerItem(url: url))
+        looper = AVPlayerLooper(player: queue, templateItem: item)
         queue.play()
         player = queue
+    }
+
+    /// A player item with only the video track of `url`. If that can't be made, there is no video: the song matters
+    /// more than the picture, so it never falls back to a copy that has sound.
+    private func pictureOnlyItem(from url: URL) async -> AVPlayerItem? {
+        let asset = AVURLAsset(url: url)
+        do {
+            guard let source = try await asset.loadTracks(withMediaType: .video).first else {
+                log.notice("The music video has no picture track")
+                return nil
+            }
+            let range = try await source.load(.timeRange)
+            let transform = try await source.load(.preferredTransform)
+            let composition = AVMutableComposition()
+            guard let track = composition.addMutableTrack(withMediaType: .video,
+                                                          preferredTrackID: kCMPersistentTrackID_Invalid) else { return nil }
+            try track.insertTimeRange(range, of: source, at: .zero)
+            track.preferredTransform = transform
+            return AVPlayerItem(asset: composition)
+        } catch {
+            log.error("Couldn't prepare the music video: \(error.localizedDescription, privacy: .public)")
+            return nil
+        }
     }
 
     /// Take the video away (next song, end of round).
