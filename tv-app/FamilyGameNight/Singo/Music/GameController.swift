@@ -85,6 +85,7 @@ final class GameController: Identifiable {
     func begin() {
         guard !hasBegun else { return }
         hasBegun = true
+        mix.shouldLoop = { [weak self] left in self?.engine.shouldLoopHighlight(secondsLeft: left) ?? false }
         UIApplication.shared.isIdleTimerDisabled = true
         phones?.deal(engine.songs, playlist: playlistName)
         Task { await checkSubscription() }
