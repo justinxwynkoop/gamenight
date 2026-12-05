@@ -54,6 +54,8 @@ final class MixPlayer {
     private var isPaused = false
     private var label = ""
     private var audioSessionReady = false
+    /// Asked when a highlight is about to end, with the seconds it has left: true to loop it, false to let it play out.
+    var shouldLoop: (TimeInterval) -> Bool = { _ in true }
 
     /// True while a highlight is playing (or paused) on a deck.
     var isActive: Bool { active != nil }
@@ -180,7 +182,7 @@ final class MixPlayer {
     }
 
     /// Highlights run about 30 seconds; a longer clip (or "add time") loops the highlight, blending its end
-    /// into a fresh copy of itself.
+    /// into a fresh copy of itself while the guessing time needs it (see `shouldLoop`); after that it fades out.
     private func startLoopWatch() {
         loopTask?.cancel()
         loopTask = Task { [weak self] in
@@ -190,6 +192,12 @@ final class MixPlayer {
                 guard !self.isPaused, let deck = self.active, self.fadeTask == nil,
                       let duration = deck.duration else { continue }
                 guard duration - deck.time <= MixPlayer.blend + 0.5 else { continue }
+                let left = max(duration - deck.time, 0)
+                guard self.shouldLoop(left) else {
+                    // No more music is needed under the clip: let the highlight end with a fade, not start over.
+                    self.fadeOut(over: max(left, 0.5))
+                    return
+                }
                 let next = Deck(url: deck.url)
                 guard (try? await self.waitUntilReady(next)) != nil,
                       !Task.isCancelled, self.active === deck, !self.isPaused else {
