@@ -5880,7 +5880,7 @@
   }
   var keyOf2 = (s) => String(s).trim().toLowerCase().slice(0, 120);
   var cardKey = (deck, x) => `${deck}:${keyOf2(x.q ?? x.m ?? "")}`;
-  var _GuysVsGalsGame_instances, reset_fn3, isRace_fn, changed_fn6, now_fn4, setTimer_fn4, note_fn2, team_fn, sideOfTeam_fn, sideOf_fn, members_fn3, here_fn, name_fn2, pname_fn, dress_fn, gone_fn, sideAway_fn, standIn_fn, seats_fn, stuck_fn, sets_fn2, buildDeck_fn2, draw_fn2, hasLives_fn, path_fn, deckFor_fn, unseen_fn, score_fn, nextReader_fn, deal_fn, act_fn, actors_fn, startMoves_fn, timeUp_fn2, guessers_fn, judges_fn, judgeSide_fn, mayJudge_fn, lockGuess_fn, mayCall_fn, movesDone_fn, answered_fn, rightChoice_fn, outcome_fn, next_fn, winTrophy_fn, newTrophy_fn, crowd_fn, end_fn3, newRace_fn, pawn_fn, steps_fn, defaultStep_fn, dealRace_fn, raceQuestion_fn, movePawn_fn, raceWon_fn, wild_fn, capture_fn, raceAnswered_fn, raceResolve_fn, raceAfter_fn, raceView_fn, lobby_fn, starter_fn3, timerView_fn3, line_fn3, teamsView_fn, cardView_fn;
+  var _GuysVsGalsGame_instances, reset_fn3, isRace_fn, changed_fn6, now_fn4, setTimer_fn4, note_fn2, team_fn, sideOfTeam_fn, sideOf_fn, members_fn3, here_fn, name_fn2, pname_fn, dress_fn, gone_fn, sideAway_fn, standIn_fn, seats_fn, stuck_fn, sets_fn2, buildDeck_fn2, draw_fn2, hasLives_fn, path_fn, deckFor_fn, unseen_fn, score_fn, nextReader_fn, deal_fn, present_fn, solo_fn, act_fn, actors_fn, startMoves_fn, timeUp_fn2, guessers_fn, judges_fn, judgeSide_fn, mayJudge_fn, lockGuess_fn, mayCall_fn, movesDone_fn, answered_fn, rightChoice_fn, outcome_fn, next_fn, winTrophy_fn, newTrophy_fn, crowd_fn, end_fn3, newRace_fn, pawn_fn, steps_fn, defaultStep_fn, dealRace_fn, raceQuestion_fn, movePawn_fn, raceWon_fn, wild_fn, capture_fn, raceAnswered_fn, raceResolve_fn, raceAfter_fn, raceView_fn, lobby_fn, starter_fn3, timerView_fn3, line_fn3, teamsView_fn, cardView_fn;
   var GuysVsGalsGame = class {
     constructor(room) {
       __privateAdd(this, _GuysVsGalsGame_instances);
@@ -6646,18 +6646,18 @@
         changed = true;
       }
     }
-    if (c.deck === "moves" && c.stage === "ready" && __privateMethod(this, _GuysVsGalsGame_instances, gone_fn).call(this, c.actor, this.turn)) {
+    if (c.deck === "moves" && ["pick", "ready"].includes(c.stage) && !c.solo && !away && __privateMethod(this, _GuysVsGalsGame_instances, present_fn).call(this, this.turn).length < 2) {
+      if (c.ready && c.actor) delete c.ready[c.actor];
+      __privateMethod(this, _GuysVsGalsGame_instances, solo_fn).call(this);
+      changed = true;
+    }
+    if (c.deck === "moves" && c.stage === "ready" && !c.solo && __privateMethod(this, _GuysVsGalsGame_instances, gone_fn).call(this, c.actor, this.turn)) {
       const id = __privateMethod(this, _GuysVsGalsGame_instances, standIn_fn).call(this, this.turn, [c.actor]);
       if (id) {
         if (c.ready) delete c.ready[c.actor];
         c.actor = id;
         changed = true;
       }
-    }
-    if (c.deck === "moves" && ["pick", "ready"].includes(c.stage) && !away && __privateMethod(this, _GuysVsGalsGame_instances, members_fn3).call(this, this.turn).filter((p) => !__privateMethod(this, _GuysVsGalsGame_instances, gone_fn).call(this, p.id, this.turn)).length < 2) {
-      this.readerN[c.about] = Math.max(0, this.readerN[c.about] - 1);
-      __privateMethod(this, _GuysVsGalsGame_instances, deal_fn).call(this);
-      return;
     }
     if (changed) __privateMethod(this, _GuysVsGalsGame_instances, changed_fn6).call(this);
   };
@@ -6742,7 +6742,6 @@
       const other = ["facts", "stuff", "pics"].find((d) => d !== want && piles[d]?.length && __privateMethod(this, _GuysVsGalsGame_instances, unseen_fn).call(this, d, piles[d]));
       if (other) return other;
     }
-    if (want === "moves" && __privateMethod(this, _GuysVsGalsGame_instances, here_fn).call(this, side).length < 2) want = "facts";
     for (const d of [want, "facts", "stuff"]) if (piles[d]?.length) return d;
     return "facts";
   };
@@ -6807,11 +6806,22 @@
     this.phase = "card";
     if (d === "lives") c.stage = "secret";
     if (d === "moves") {
-      const actors = __privateMethod(this, _GuysVsGalsGame_instances, here_fn).call(this, side).length ? __privateMethod(this, _GuysVsGalsGame_instances, here_fn).call(this, side) : __privateMethod(this, _GuysVsGalsGame_instances, members_fn3).call(this, side);
-      if (actors.length === 1) __privateMethod(this, _GuysVsGalsGame_instances, act_fn).call(this, actors[0].id);
+      if (__privateMethod(this, _GuysVsGalsGame_instances, present_fn).call(this, side).length < 2) __privateMethod(this, _GuysVsGalsGame_instances, solo_fn).call(this);
       else c.stage = "pick";
     }
     __privateMethod(this, _GuysVsGalsGame_instances, changed_fn6).call(this);
+  };
+  /** Players on a side who are here, or only just dropped (a phone blip is not leaving). */
+  present_fn = function(side) {
+    return __privateMethod(this, _GuysVsGalsGame_instances, members_fn3).call(this, side).filter((p) => !__privateMethod(this, _GuysVsGalsGame_instances, gone_fn).call(this, p.id, side));
+  };
+  /** A one-actor charade: only the reader acts, for the team at play to guess. */
+  solo_fn = function() {
+    const c = this.card;
+    c.solo = true;
+    c.actor = null;
+    c.stage = "ready";
+    c.ready = {};
   };
   /** The two actors are set: both read what to act out on their phones, and the clock waits for them. */
   act_fn = function(actorId) {
@@ -7213,6 +7223,8 @@
         if (__privateMethod(this, _GuysVsGalsGame_instances, isRace_fn).call(this)) return { text: `${who}: question ${c.i + 1} of ${c.qs.length}`, next: `${reader} reads. Say your answer out loud!` };
         if (c.deck === "moves") {
           if (c.stage === "pick") return { text: `${who}: Our Moves`, next: `${reader} picks someone on the ${__privateMethod(this, _GuysVsGalsGame_instances, name_fn2).call(this, this.turn)} to act with` };
+          if (c.solo && c.stage === "ready") return { text: "Get ready!", next: `${reader} reads what to act out for the ${__privateMethod(this, _GuysVsGalsGame_instances, name_fn2).call(this, this.turn)}. The clock starts when they press Start` };
+          if (c.solo && c.stage === "act") return { text: "Act it out!", next: `${reader} acts it out. The ${__privateMethod(this, _GuysVsGalsGame_instances, name_fn2).call(this, this.turn)} shout the answer!` };
           if (c.stage === "ready") return { text: "Get ready!", next: `${reader} and ${__privateMethod(this, _GuysVsGalsGame_instances, pname_fn).call(this, c.actor)} read what to act out. The clock starts when both press Start` };
           if (c.stage === "call") return { text: "Time\u2019s up!", next: "Did anyone get it at the buzzer? Call it on a phone" };
           return { text: "Act it out!", next: `${reader} and ${__privateMethod(this, _GuysVsGalsGame_instances, pname_fn).call(this, c.actor)} act out the same thing. Shout it first!` };
@@ -7276,6 +7288,7 @@
       reader: { id: c.reader, name: __privateMethod(this, _GuysVsGalsGame_instances, pname_fn).call(this, c.reader) }
     };
     if (c.actor) v.actor = { id: c.actor, name: __privateMethod(this, _GuysVsGalsGame_instances, pname_fn).call(this, c.actor) };
+    if (c.solo) v.solo = true;
     if (c.stage === "ready") v.ready = Object.keys(c.ready ?? {});
     if (c.deck === "moves" && c.stage === "ready") v.swapsLeft = Math.max(0, MOVE_SWAPS - (c.swaps ?? 0));
     if (c.stage === "move") {

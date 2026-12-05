@@ -419,11 +419,25 @@ test('Our Moves: one actor ready, the clock starts anyway a little later', () =>
   assert.equal(g.card.stage, 'act');
 });
 
-test('a team with one player here gets a question instead of a charade (nobody would be left to guess)', () => {
-  const { g, begin, at } = setup({ gals: 1 });
+test('a team with one player gets a solo charade: the reader acts, that player guesses (Jason: "Charade is gone")', () => {
+  const { g, room, W, G, begin, at, msg, view, reader, wait } = setup({ gals: 1 });
   begin();
   at(4);
-  assert.equal(g.card.deck, 'facts');
+  assert.equal(g.card.deck, 'moves');
+  assert.equal(g.card.stage, 'ready');
+  assert.equal(room.publicView().game.card.solo, true);
+  assert.equal(room.publicView().game.card.actor, undefined);
+  assert.ok(view(reader()).me.move, 'the reader sees what to act');
+  assert.equal(view(W[0]).me.move, undefined, 'the guesser does not');
+  msg(reader(), { t: 'ready' });
+  assert.equal(g.card.stage, 'act', 'one actor: the clock starts when the reader is ready');
+  const mate = G.find((p) => p !== reader());
+  assert.equal(view(mate).me.canCall, true);
+  assert.equal(view(W[0]).me.canCall, false);
+  msg(mate, { t: 'moves', side: 'gals' });
+  assert.equal(g.result.right, true);
+  assert.equal(g.pos, 5);
+  wait(1);
 });
 
 test('Our Moves: an actor who wandered off is not waited for, and the host or the TV can start the clock', () => {
@@ -921,15 +935,18 @@ test('P2: a small Our Pics deck is not dealt twice while the big decks still hav
   assert.ok(pics < 40, 'the other decks were dealt once the pictures had been seen');
 });
 
-test('a charade not started yet becomes a question when the team at play is down to one', () => {
+test('a charade not started yet goes solo when the team at play is down to one', () => {
   const s = setup({ guys: 2, gals: 2 });
   s.begin();
   s.at(4);
   assert.equal(s.g.card.deck, 'moves');
+  assert.equal(s.g.card.stage, 'pick');
   s.room.setConnected(s.W[1].id, false);
   s.wait(10);
   s.wait(T.away + 10);
-  assert.equal(s.g.card.deck, 'facts');
+  assert.equal(s.g.card.deck, 'moves', 'still a charade');
+  assert.equal(s.g.card.solo, true);
+  assert.equal(s.g.card.stage, 'ready');
   assert.equal(s.g.turn, 'gals');
 });
 
