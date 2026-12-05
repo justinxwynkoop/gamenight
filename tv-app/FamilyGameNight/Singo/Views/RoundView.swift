@@ -20,10 +20,23 @@ struct RoundView: View {
 
     private var engine: RoundEngine { controller.engine }
 
+    /// The video is blurred like the album art: it sharpens as the answer nears and is clear at the reveal.
+    private var videoBlur: CGFloat {
+        let sharpness = engine.settings.isEnabled(.art) ? engine.artSharpness : (engine.phase == .revealed ? 1 : 0)
+        return CGFloat(1 - sharpness) * 50
+    }
+
     var body: some View {
         ZStack {
             GameBackground(style: engine.settings.background,
                            playlistArtwork: controller.playlistArtwork)
+            if let video = controller.backdrop.player, controller.countdown == nil, engine.phase != .finished {
+                VideoBackdropView(player: video)
+                    .ignoresSafeArea()
+                    .blur(radius: videoBlur)
+                    .overlay(Color.black.opacity(0.5))
+                    .transition(.opacity)
+            }
             if let count = controller.countdown {
                 RoundCountdown(count: count, playlistName: controller.playlistName)
             } else if engine.phase == .finished {
