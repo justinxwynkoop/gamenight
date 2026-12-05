@@ -177,6 +177,11 @@ struct RoundSetupView: View {
                              detail: settings.djMix ? "Each song's 30-second highlight, blended into the next"
                                  : "Full songs from the start point below, with hard cuts",
                              isOn: $store.settings.djMix)
+            ToggleSettingRow(icon: "play.rectangle", title: "Music video background",
+                             detail: settings.videoBackground
+                                 ? "Songs that have a music video show its highlight behind the game, blurred until the answer is near"
+                                 : "Off. The usual background",
+                             isOn: $store.settings.videoBackground)
             ChoiceSettingRow(icon: "forward.end", title: "Start each song at",
                              detail: "Skip past long intros",
                              options: startOffsets.map { Choice($0, $0 == 0 ? "Beginning" : seconds($0)) },

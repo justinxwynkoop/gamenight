@@ -86,6 +86,9 @@ public struct RoundSettings: Codable, Equatable, Sendable {
     /// the next like a DJ would. tvOS can't fade full Apple Music songs, so with this off songs play from
     /// `startOffset` and cut from one to the next.
     public var djMix: Bool = true
+    /// Plays the music video's 30-second highlight, with no sound of its own, behind the round screen for songs
+    /// that have a music video. It is blurred until the album art sharpens, so it doesn't give the song away.
+    public var videoBackground: Bool = false
 
     public init() {}
 
@@ -102,7 +105,7 @@ public struct RoundSettings: Codable, Equatable, Sendable {
         // without a way to change it) pick up the new 8-second default.
         case revealHold = "answerSeconds"
         case clipLength, startOffset, addTimeStep, titleHintStyle,
-             autoAdvance, enabledHints, background, phoneCards, djMix
+             autoAdvance, enabledHints, background, phoneCards, djMix, videoBackground
     }
 
     public init(from decoder: Decoder) throws {
@@ -118,6 +121,7 @@ public struct RoundSettings: Codable, Equatable, Sendable {
         background = (try? c.decodeIfPresent(BackgroundStyle.self, forKey: .background)) ?? background
         phoneCards = (try? c.decodeIfPresent(Bool.self, forKey: .phoneCards)) ?? phoneCards
         djMix = (try? c.decodeIfPresent(Bool.self, forKey: .djMix)) ?? djMix
+        videoBackground = (try? c.decodeIfPresent(Bool.self, forKey: .videoBackground)) ?? videoBackground
     }
 
     /// The hints that are on, in the order they appear. Genre and year share

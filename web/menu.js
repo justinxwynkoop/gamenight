@@ -3,6 +3,7 @@
 // On the website's TV page the cards are buttons (click, or arrow keys and Enter on a TV remote); on a home server the
 // host picks the game from their phone, so the cards are only shown.
 import { h, ink } from './common.js';
+import { FOLDERS, topLevel } from './menu-groups.js';
 
 const FONTS = 'https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=Outfit:wght@400;600;800&display=swap';
 
@@ -66,6 +67,9 @@ const CARDS = {
 };
 
 let selected = 0;   // the highlighted card, kept across redraws (the page redraws on every update)
+let openFolder = null;   // the folder being looked into (its id), or null at the top of the menu
+let folderTile = 0;      // which tile was highlighted at the top, to go back to when a folder is closed
+let drawn = null;        // the last view and options, to redraw the menu when a folder opens or closes
 let perRow = 1;     // tiles in a row of the current layout, for the up and down arrows
 let keysBound = false;
 const seen = new Set();   // players already pictured, so only a newcomer's circle pops in
@@ -90,11 +94,36 @@ setInterval(() => {
   for (const el of document.querySelectorAll('.mn-hello')) el.textContent = greeting(now);
 }, 15000);
 
+/** What the menu says about a tile: a game's card, or a folder's (the key is a game id, or "folder:<id>"). */
+function entry(key) {
+  if (!key.startsWith('folder:')) return CARDS[key];
+  const f = FOLDERS[key.slice(7)];
+  const n = f.games.filter((id) => CARDS[id]).length;
+  return { title: f.title, accent: f.accent, tags: [['📁', `${n} games`]], blurb: f.blurb, folder: true };
+}
+
+/** Draws the menu again (a folder opened or closed), without sliding the tiles in. */
+function redraw() {
+  const now = document.querySelector('.mn');
+  if (!now || !drawn) return;
+  const next = menuScreen(drawn.v, drawn.ctx);
+  now.replaceWith(next);
+  // Keyboard on the highlighted tile at once, so the next key press (Enter to open it) is not lost.
+  next.querySelectorAll('.gamecard')[selected]?.focus({ preventScroll: true });
+}
+
+function closeFolder() {
+  openFolder = null;
+  selected = folderTile;
+  redraw();
+}
+
 /** Arrow keys move between the cards (a TV remote in a TV's browser sends them); Enter or Space opens one. */
 function bindKeys() {
   if (keysBound) return;
   keysBound = true;
   addEventListener('keydown', (e) => {
+    if (openFolder && (e.key === 'Escape' || e.key === 'Backspace')) { e.preventDefault(); closeFolder(); return; }
     const cards = [...document.querySelectorAll('.mn .gamecard')];
     if (!cards.length || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
     e.preventDefault();
@@ -113,18 +142,18 @@ function select(cards, i) {
   const mn = card?.closest('.mn');
   mn?.style.setProperty('--accent', card.style.getPropertyValue('--accent'));
   const spot = mn?.querySelector('.mn-spot');
-  if (spot && CARDS[card.dataset.game]) { const next = spotlight(card.dataset.game, spot.dataset.choose === '1'); next.classList.add('moved'); spot.replaceWith(next); }
+  if (spot && card.dataset.key && entry(card.dataset.key)) { const next = spotlight(card.dataset.key, spot.dataset.choose === '1'); next.classList.add('moved'); spot.replaceWith(next); }
   if (card && card.tagName === 'BUTTON') card.focus({ preventScroll: true });
 }
 
-/** The highlighted game, told in full under the tiles: its name, two facts and a line about it. */
+/** The highlighted game (or folder), told in full under the tiles: its name, two facts and a line about it. */
 function spotlight(id, choose, first = false) {
-  const c = CARDS[id];
+  const c = entry(id);
   return h('section', { class: `mn-spot${first ? ' first' : ''}`, 'data-choose': choose ? '1' : '0', style: { '--accent': c.accent }, 'aria-live': 'polite' },
     h('div', { class: 'spot-top' },
       h('h2', { class: 'name' }, c.title),
       h('div', { class: 'tags' }, c.tags.map(([icon, text]) => h('span', { class: 'tag' }, h('i', {}, icon), text))),
-      choose ? h('span', { class: 'go' }, h('b', {}, 'Enter'), ' to play') : null),
+      choose ? h('span', { class: 'go' }, h('b', {}, 'Enter'), c.folder ? ' to open' : ' to play') : null),
     h('p', { class: 'blurb' }, c.blurb));
 }
 
@@ -161,20 +190,31 @@ export function menuScreen(v, { info, qr, music, choose }) {
   const now = new Date();
   const games = (room.games?.length ? room.games : Object.keys(CARDS).map((id) => ({ id })))
     .filter((g) => CARDS[g.id]);
-  if (selected >= games.length) selected = 0;
+  drawn = { v, ctx: { info, qr, music, choose } };
+  // Folders only where a tile can be opened. On a home server the TV just shows the games and the host picks on their phone.
+  const top = choose ? topLevel(games.map((g) => g.id)) : games.map((g) => ({ game: g.id }));
+  if (openFolder && !top.some((t) => t.folder === openFolder)) openFolder = null;
+  const items = openFolder ? top.find((t) => t.folder === openFolder).games.map((id) => ({ game: id })) : top;
+  if (selected >= items.length) selected = 0;
 
-  const fit = layout(games.length);
+  const fit = layout(items.length);
   perRow = fit.cols;
-  // A tile is the game's art (its name is in the art); the highlighted game is told in full below the tiles.
-  const cards = games.map((g, i) => {
-    const c = CARDS[g.id];
-    const kids = [h('img', { src: c.art, alt: '' }), h('span', { class: 'label' }, c.title)];
+  // A tile is the game's art (its name is in the art); the highlighted game is told in full below the tiles. A folder's
+  // tile is a collage of the art of the games in it.
+  const cards = items.map((item, i) => {
+    const key = item.folder ? `folder:${item.folder}` : item.game;
+    const c = entry(key);
+    const kids = item.folder
+      ? [h('div', { class: `fold-art n${Math.min(item.games.length, 6)}` }, item.games.slice(0, 6).map((id) => h('img', { src: CARDS[id].art, alt: '' }))),
+        h('span', { class: 'fold-name' }, h('b', {}, c.title), h('i', {}, `${item.games.length} games`))]
+      : [h('img', { src: c.art, alt: '' }), h('span', { class: 'label' }, c.title)];
     const props = {
-      class: `gamecard${i === selected ? ' sel' : ''}`, style: { '--accent': c.accent }, 'data-game': g.id,
+      class: `gamecard${item.folder ? ' folder' : ''}${i === selected ? ' sel' : ''}`, style: { '--accent': c.accent }, 'data-key': key,
       onmouseenter: (e) => select([...e.currentTarget.parentNode.children], i),
     };
+    const open = item.folder ? () => { folderTile = i; openFolder = item.folder; selected = 0; redraw(); } : () => choose(item.game);
     return choose
-      ? h('button', { ...props, type: 'button', 'aria-label': c.title, onclick: () => choose(g.id), onfocus: (e) => { if (selected !== i) select([...e.currentTarget.parentNode.children], i); } }, ...kids)
+      ? h('button', { ...props, type: 'button', 'aria-label': c.title, onclick: open, onfocus: (e) => { if (selected !== i) select([...e.currentTarget.parentNode.children], i); } }, ...kids)
       : h('div', { ...props, 'aria-label': c.title }, ...kids);
   });
 
@@ -198,22 +238,24 @@ export function menuScreen(v, { info, qr, music, choose }) {
   // The page is redrawn on every update: the cards slide in only when the menu first appears, and the drifting light
   // carries on from where it was instead of starting over.
   const entering = !document.querySelector('.mn');
-  const screen = h('div', { class: `mn${entering ? ' enter' : ''}`, style: { '--accent': CARDS[games[selected]?.id]?.accent ?? '#3b73ff' } },
+  const screen = h('div', { class: `mn${entering ? ' enter' : ''}`, style: { '--accent': (items[selected] && entry(items[selected].folder ? `folder:${items[selected].folder}` : items[selected].game)?.accent) ?? '#3b73ff' } },
     h('div', { class: 'mn-glow', style: { animationDelay: `-${(Date.now() / 1000) % 28}s` } }),
     h('header', { class: 'mn-head' },
       h('div', {},
-        h('div', { class: 'eyebrow sun mn-hello' }, greeting(now)),
+        h('div', { class: 'eyebrow sun mn-hello' }, openFolder ? `${FOLDERS[openFolder].title} · pick a game` : greeting(now)),
         h('h1', { class: 'mn-wm' }, h('span', {}, 'Family'), ' ', h('b', {}, 'Game Night')),
         h('div', { class: 'mn-bar' }, ['#ff5a5f', '#ff9f1c', '#ffd23f', '#3ddc97', '#3abeff', '#b388ff'].map((c) => h('i', { style: { background: c } })))),
       h('div', { class: 'mn-clock' }, h('div', { class: 'mn-time' }, timeText(now)), h('div', { class: 'mn-date' }, dateText(now)))),
     h('main', { class: 'mn-main' },
       h('div', { class: 'mn-games' },
         h('div', { class: 'gamepick', role: choose ? 'group' : null, 'aria-label': 'Games', style: { '--cols': String(fit.cols), '--tw': `${fit.w.toFixed(2)}vh` } }, cards),
-        games[selected] ? spotlight(games[selected].id, !!choose, entering) : null),
+        items[selected] ? spotlight(items[selected].folder ? `folder:${items[selected].folder}` : items[selected].game, !!choose, entering) : null),
       join),
     h('footer', { class: 'mn-hints' },
       choose
-        ? [h('span', {}, h('b', {}, '← → ↑ ↓'), ' choose'), h('span', {}, h('b', {}, 'Enter'), ' play'), h('span', {}, h('b', {}, 'M'), ' room code and host PIN')]
+        ? [h('span', {}, h('b', {}, '← → ↑ ↓'), ' choose'), h('span', {}, h('b', {}, 'Enter'), openFolder ? ' play' : ' play or open'),
+          openFolder ? h('button', { class: 'mn-back', type: 'button', onclick: closeFolder }, h('b', {}, 'Esc'), ' back to all games') : null,
+          h('span', {}, h('b', {}, 'M'), ' room code and host PIN')]
         : h('span', {}, 'The host picks the game on their phone: open ', h('b', {}, '/host'), ' and type the room code.')));
 
   // Put the keyboard on the highlighted card once the screen is on the page (it is redrawn on every update).

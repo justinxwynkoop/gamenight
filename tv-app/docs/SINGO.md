@@ -66,7 +66,12 @@ These are separate and don't affect each other:
    into the next over 3 seconds, like a DJ; a longer clip loops the highlight
    smoothly. tvOS lets apps fade only these highlights, not full Apple Music
    songs, so with DJ mix off (or for a song with no highlight) the full song
-   plays from the start point and cuts to the next. **Hints:** genre, release
+   plays from the start point and cuts to the next. **Music video background**
+   (off by default) shows the music video's 30-second highlight, with no sound
+   of its own, behind the game for songs that have a music video (found in
+   the Apple Music catalog by title and artist). It is blurred like the album
+   art and clears as the answer nears; songs with no video keep the normal
+   background. **Hints:** genre, release
    year, title, album art and artist, each of which can be turned off. A
    timeline under the hints shows when each one appears. Choices are
    remembered.

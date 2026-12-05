@@ -32,6 +32,8 @@ final class GameController: Identifiable {
     /// DJ mix: songs' highlights blend into each other (see MixPlayer). Used when the round's DJ mix setting is
     /// on and the song has a highlight; otherwise `player` plays the full song.
     private let mix = MixPlayer()
+    /// The music video behind the round screen, when that setting is on.
+    let backdrop = VideoBackdrop()
     /// True while `player` (a full Apple Music song) is the one making sound.
     private var fullSongPlaying = false
     /// Highlight addresses by song ID; nil when the song has none.
@@ -113,6 +115,7 @@ final class GameController: Identifiable {
         playGeneration += 1
         player.stop()
         mix.stop()
+        backdrop.clear()
         fullSongPlaying = false
         UIApplication.shared.isIdleTimerDisabled = false
         phones?.endRound()
@@ -138,6 +141,7 @@ final class GameController: Identifiable {
         } else {
             mix.resume()
         }
+        if !paused { backdrop.resume() }
     }
 
     func skip() { handle(engine.skip()) }
@@ -205,6 +209,7 @@ final class GameController: Identifiable {
                 if fullSongPlaying { player.stop() }
                 fullSongPlaying = false
                 mix.fadeOut(over: 2.5)
+                backdrop.clear()
                 clockTask?.cancel()
                 clockTask = nil
                 UIApplication.shared.isIdleTimerDisabled = false
@@ -217,6 +222,7 @@ final class GameController: Identifiable {
         let generation = playGeneration
         guard let song = songsByID[info.id] else { return }
         isBuffering = true
+        backdrop.clear()
 
         Task {
             do {
@@ -227,6 +233,13 @@ final class GameController: Identifiable {
                 // The music is playing, so the song now counts as called.
                 engine.markCurrentCalled()
                 if let song = engine.currentSong { phones?.called(song) }
+                if engine.settings.videoBackground, let current = engine.currentSong {
+                    // Its own task: looking the video up must not hold up the song.
+                    Task {
+                        await backdrop.show(current)
+                        if engine.isPaused { backdrop.pause() }
+                    }
+                }
                 if engine.isPaused { pausePlayback() }
             } catch {
                 guard generation == playGeneration else { return }
@@ -286,6 +299,7 @@ final class GameController: Identifiable {
     private func pausePlayback() {
         if fullSongPlaying { player.pause() }
         mix.pause()
+        backdrop.pause()
     }
 
     /// The song's 30-second Apple Music highlight. Library copies often have none, so the catalog copy's is used.
