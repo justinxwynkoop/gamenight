@@ -65,6 +65,7 @@ struct GuysVsGalsScreen: View {
             ZStack {
                 GvgRaceBoard(game: game) { center }
                 GvgReactions(game: game)
+                awayBanner
                 overlay
             }
             .animation(.spring(response: 0.5, dampingFraction: 0.8), value: game.phase)
@@ -89,9 +90,32 @@ struct GuysVsGalsScreen: View {
             .padding(.top, 40)
             .padding(.bottom, 50)
             GvgReactions(game: game)
+            awayBanner
             overlay
         }
         .animation(.spring(response: 0.5, dampingFraction: 0.8), value: game.phase)
+    }
+
+    /// A side with nobody left: a banner across the top while the game waits. Follows .gv-away in tv.js.
+    @ViewBuilder
+    private var awayBanner: some View {
+        if let away = game.away {
+            VStack {
+                VStack(spacing: 6) {
+                    Text("WAITING FOR THE \(game.name(away).uppercased())").font(GV.bangers(64)).tracking(3)
+                        .shadow(color: GV.ink, radius: 0, x: 4, y: 4)
+                    Text("Nobody on the \(game.name(away)) is here. Come back, or someone tap “Switch me” on their phone.")
+                        .font(GV.body(28, .black)).multilineTextAlignment(.center)
+                }
+                .foregroundStyle(.white)
+                .padding(.horizontal, 50).padding(.vertical, 18)
+                .comicPanel(GV.color(game, away), line: 6, drop: 12)
+                .rotationEffect(.degrees(-1))
+                .padding(.top, 30)
+                Spacer()
+            }
+            .transition(.move(edge: .top).combined(with: .opacity))
+        }
     }
 
     @ViewBuilder
@@ -808,7 +832,7 @@ private struct GvgDeckCard: View {
                 Pow(text: powWord(c, r), fill: r.moved != nil ? GV.yellow : GV.red, ink: r.moved != nil ? GV.ink : .white)
                     .offset(x: 60, y: -70)
                     .transition(.scale(scale: 0.1).combined(with: .opacity))
-            } else if c.deck == "moves", let timer = game.timer, timer.kind == "moves" {
+            } else if c.deck == "moves", let timer = game.timer, timer.kind == "moves" || timer.kind == "call" {
                 GvgClock(timer: timer, receivedAt: receivedAt, size: 170).offset(x: 60, y: -70)
             }
         }
@@ -855,7 +879,7 @@ private struct GvgDeckCard: View {
     private func middle(_ c: GvgCard, result: Bool) -> some View {
         if c.deck == "moves" {
             VStack(spacing: 26) {
-                shout(result ? (game.result?.answer ?? c.answer ?? "") : c.stage == "pick" ? "CHARADES!" : c.stage == "ready" ? "GET READY!" : "ACT IT OUT!",
+                shout(result ? (game.result?.answer ?? c.answer ?? "") : c.stage == "pick" ? "CHARADES!" : c.stage == "ready" ? "GET READY!" : c.stage == "call" ? "TIME! WHO GOT IT?" : "ACT IT OUT!",
                       font: result ? nil : GV.bangers(96))
                 HStack(spacing: 30) {
                     actor("\(c.isReady(c.reader) ? "✅" : "🎭") \(c.reader.name)", side: c.about)
@@ -959,8 +983,9 @@ private struct GvgDeckCard: View {
         switch c.deck {
         case "moves":
             if c.stage == "ready" { return "\(reader) and \(c.actor?.name ?? "") are reading what to act out. The clock starts when both press Start on their phones" }
+            if c.stage == "call" { return "Did anyone get it right at the buzzer? Call it on a phone" }
             return c.stage == "pick" ? "\(reader) picks someone on the \(turn) to act with"
-                : "Both act out the same thing. Each team shouts at their own actor. First to say it wins!"
+                : "Both act out the same thing. Each team shouts at their own actor. Close counts: first to say it wins!"
         case "lives":
             if c.stage == "secret" { return "🤫 \(reader) is secretly picking the true one…" }
             let who = c.challenged ? game.name(c.about) : turn

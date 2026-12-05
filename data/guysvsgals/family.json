@@ -1260,85 +1260,187 @@
   ],
   "moves": [
    {
-    "m": "Changing a flat tire"
+    "m": "Fishing"
    },
    {
-    "m": "Casting a fishing line and reeling in a big one"
+    "m": "Golf"
    },
    {
-    "m": "Flipping burgers on the grill"
+    "m": "Bowling"
    },
    {
-    "m": "Throwing a touchdown pass"
+    "m": "Grilling burgers"
    },
    {
-    "m": "Bench pressing a heavy weight"
+    "m": "Mowing the lawn"
    },
    {
-    "m": "Starting a lawn mower that won't start"
+    "m": "Shaving"
    },
    {
-    "m": "Hammering a nail and hitting your thumb"
+    "m": "Lifting weights"
    },
    {
-    "m": "Shaving your face"
-   },
-   {
-    "m": "Tying a necktie"
-   },
-   {
-    "m": "Backing up a truck with a trailer"
-   },
-   {
-    "m": "Losing at a video game"
-   },
-   {
-    "m": "Riding a motorcycle"
+    "m": "Changing a tire"
    },
    {
     "m": "Chopping wood"
    },
    {
-    "m": "Swinging a golf club and missing"
+    "m": "Hammering a nail"
    },
    {
-    "m": "Bowling a strike"
+    "m": "Shooting hoops"
    },
    {
-    "m": "Doing a touchdown dance"
+    "m": "Throwing a football"
    },
    {
-    "m": "Being a referee calling a foul"
+    "m": "Kicking a field goal"
    },
    {
-    "m": "Using a power drill"
+    "m": "Pitching a baseball"
    },
    {
-    "m": "Jump-starting a car"
+    "m": "Hitting a home run"
    },
    {
-    "m": "Pitching a tent in the wind"
+    "m": "Playing hockey"
    },
    {
-    "m": "Fixing a leaky pipe under the sink"
-   },
-   {
-    "m": "Shooting a free throw"
-   },
-   {
-    "m": "Playing air guitar"
+    "m": "Boxing"
    },
    {
     "m": "Arm wrestling"
    },
    {
-    "m": "Building furniture without reading the instructions"
+    "m": "Riding a motorcycle"
+   },
+   {
+    "m": "Driving a truck"
+   },
+   {
+    "m": "Washing the car"
+   },
+   {
+    "m": "Fixing a car"
+   },
+   {
+    "m": "Using a power drill"
+   },
+   {
+    "m": "Sawing wood"
+   },
+   {
+    "m": "Painting a wall"
+   },
+   {
+    "m": "Climbing a ladder"
+   },
+   {
+    "m": "Building a campfire"
+   },
+   {
+    "m": "Canoeing"
+   },
+   {
+    "m": "Surfing"
    },
    {
     "m": "Skateboarding"
    },
    {
-    "m": "Surfing a big wave"
+    "m": "Snowboarding"
+   },
+   {
+    "m": "Riding a horse"
+   },
+   {
+    "m": "Playing video games"
+   },
+   {
+    "m": "Playing air guitar"
+   },
+   {
+    "m": "Playing the drums"
+   },
+   {
+    "m": "Watching football"
+   },
+   {
+    "m": "Referee"
+   },
+   {
+    "m": "Tying a tie"
+   },
+   {
+    "m": "Flexing your muscles"
+   },
+   {
+    "m": "Doing push-ups"
+   },
+   {
+    "m": "Running a race"
+   },
+   {
+    "m": "Doing a cannonball"
+   },
+   {
+    "m": "Snoring"
+   },
+   {
+    "m": "Napping in a recliner"
+   },
+   {
+    "m": "Eating hot wings"
+   },
+   {
+    "m": "Opening a jar"
+   },
+   {
+    "m": "Taking out the trash"
+   },
+   {
+    "m": "Raking leaves"
+   },
+   {
+    "m": "Shoveling snow"
+   },
+   {
+    "m": "Firefighter"
+   },
+   {
+    "m": "Police officer"
+   },
+   {
+    "m": "Airplane pilot"
+   },
+   {
+    "m": "Construction worker"
+   },
+   {
+    "m": "Plumber"
+   },
+   {
+    "m": "Cowboy"
+   },
+   {
+    "m": "Pirate"
+   },
+   {
+    "m": "Superhero"
+   },
+   {
+    "m": "Karate"
+   },
+   {
+    "m": "Juggling"
+   },
+   {
+    "m": "Magician"
+   },
+   {
+    "m": "DJ"
    },
    {
     "m": "Throwing darts"
@@ -1347,199 +1449,31 @@
     "m": "Playing pool"
    },
    {
-    "m": "Waxing a car"
+    "m": "Ping pong"
    },
    {
-    "m": "Wrestling an alligator"
-   },
-   {
-    "m": "Shooting a bow and arrow"
-   },
-   {
-    "m": "Being a hockey goalie"
-   },
-   {
-    "m": "Hitting a home run"
-   },
-   {
-    "m": "Lifting something way too heavy"
-   },
-   {
-    "m": "Mowing the lawn"
-   },
-   {
-    "m": "Doing push-ups"
-   },
-   {
-    "m": "Driving a race car"
-   },
-   {
-    "m": "Fixing the TV antenna on the roof"
-   },
-   {
-    "m": "Hunting for the TV remote"
-   },
-   {
-    "m": "Cheering at a monster truck show"
-   },
-   {
-    "m": "Being a lumberjack"
-   },
-   {
-    "m": "Carving the turkey"
-   },
-   {
-    "m": "Playing the drums"
-   },
-   {
-    "m": "Backing a trailer into a tight spot"
-   },
-   {
-    "m": "Kicking a field goal"
-   },
-   {
-    "m": "Swinging a golf club and slicing the ball"
-   },
-   {
-    "m": "Bowling a strike and celebrating"
-   },
-   {
-    "m": "Changing the oil under a car"
-   },
-   {
-    "m": "Starting a chainsaw"
-   },
-   {
-    "m": "Throwing a perfect spiral"
-   },
-   {
-    "m": "Pitching a fastball"
-   },
-   {
-    "m": "Riding a mechanical bull"
-   },
-   {
-    "m": "Paddling a canoe"
-   },
-   {
-    "m": "Driving a race car around a turn"
-   },
-   {
-    "m": "Shaving with a razor"
-   },
-   {
-    "m": "Lifting a heavy barbell"
-   },
-   {
-    "m": "Climbing a ladder with a toolbox"
-   },
-   {
-    "m": "Putting together furniture with an Allen wrench"
-   },
-   {
-    "m": "Cleaning a fish"
-   },
-   {
-    "m": "Building a campfire"
-   },
-   {
-    "m": "Being a goalie in hockey"
-   },
-   {
-    "m": "Playing a video game and losing"
-   },
-   {
-    "m": "Chopping firewood with an axe"
-   },
-   {
-    "m": "Tightening a bolt with a wrench"
-   },
-   {
-    "m": "Driving a tractor"
-   },
-   {
-    "m": "Dunking a basketball"
-   },
-   {
-    "m": "Tackling someone in football"
-   },
-   {
-    "m": "Rowing a boat"
-   },
-   {
-    "m": "Waterskiing"
-   },
-   {
-    "m": "Shoveling snow"
-   },
-   {
-    "m": "Carving a turkey"
-   },
-   {
-    "m": "Fixing a leaky pipe"
-   },
-   {
-    "m": "Painting a wall with a roller"
-   },
-   {
-    "m": "Boxing a punching bag"
+    "m": "Tennis"
    },
    {
     "m": "Rock climbing"
    },
    {
-    "m": "Catching a fly ball"
+    "m": "Jump-starting a car"
    },
    {
-    "m": "Washing a car"
+    "m": "Wrestling"
    },
    {
-    "m": "Pumping gas"
+    "m": "Baseball catcher"
    },
    {
-    "m": "Jump-starting a car battery"
+    "m": "Soccer goalie"
    },
    {
-    "m": "Snowboarding down a hill"
+    "m": "Lumberjack"
    },
    {
-    "m": "Riding a horse"
-   },
-   {
-    "m": "Swinging a baseball bat"
-   },
-   {
-    "m": "Doing a cannonball into a pool"
-   },
-   {
-    "m": "Grilling and flipping a steak"
-   },
-   {
-    "m": "Building a sandcastle"
-   },
-   {
-    "m": "Ice fishing"
-   },
-   {
-    "m": "Riding a skateboard"
-   },
-   {
-    "m": "Using a leaf blower"
-   },
-   {
-    "m": "Kayaking down rapids"
-   },
-   {
-    "m": "Hitting a hockey puck"
-   },
-   {
-    "m": "Sawing a board in half"
-   },
-   {
-    "m": "Driving a monster truck"
-   },
-   {
-    "m": "Running a marathon finish"
+    "m": "Bodybuilder"
    }
   ]
  },
@@ -2992,277 +2926,220 @@
   ],
   "moves": [
    {
+    "m": "Putting on lipstick"
+   },
+   {
     "m": "Putting on mascara"
    },
    {
-    "m": "Painting your nails and blowing them dry"
-   },
-   {
-    "m": "Walking in high heels"
-   },
-   {
-    "m": "Doing a yoga pose"
+    "m": "Painting your nails"
    },
    {
     "m": "Curling your hair"
    },
    {
-    "m": "Taking the perfect selfie"
-   },
-   {
-    "m": "Doing a Zumba class"
-   },
-   {
-    "m": "Putting on lipstick"
-   },
-   {
-    "m": "Trying on clothes in a dressing room"
-   },
-   {
-    "m": "Shaving your legs"
-   },
-   {
-    "m": "Putting in contact lenses"
-   },
-   {
-    "m": "Doing a ballet twirl"
+    "m": "Brushing your hair"
    },
    {
     "m": "Braiding hair"
    },
    {
-    "m": "Knitting a scarf"
+    "m": "Blow drying your hair"
    },
    {
-    "m": "Rolling out pie dough"
-   },
-   {
-    "m": "Frosting a cake"
-   },
-   {
-    "m": "Folding laundry"
-   },
-   {
-    "m": "Catching the bouquet at a wedding"
-   },
-   {
-    "m": "Walking a runway"
-   },
-   {
-    "m": "Getting a facial with cucumbers on your eyes"
-   },
-   {
-    "m": "Plucking your eyebrows"
-   },
-   {
-    "m": "Carrying too many shopping bags"
-   },
-   {
-    "m": "Being a cheerleader"
-   },
-   {
-    "m": "Hula hooping"
-   },
-   {
-    "m": "Jumping rope"
-   },
-   {
-    "m": "Rocking a baby to sleep"
-   },
-   {
-    "m": "Doing a pageant wave"
-   },
-   {
-    "m": "Blow-drying your hair"
-   },
-   {
-    "m": "Doing a dance for a video"
-   },
-   {
-    "m": "Squeezing into skinny jeans"
-   },
-   {
-    "m": "Planting flowers in the garden"
-   },
-   {
-    "m": "Sewing on a button"
-   },
-   {
-    "m": "Wrapping a present"
-   },
-   {
-    "m": "Putting on earrings"
-   },
-   {
-    "m": "Getting a pedicure"
-   },
-   {
-    "m": "Figure skating a spin"
-   },
-   {
-    "m": "Doing a cartwheel"
-   },
-   {
-    "m": "Pouring tea at a fancy tea party"
-   },
-   {
-    "m": "Applying fake eyelashes"
-   },
-   {
-    "m": "Zipping up a dress on your own"
-   },
-   {
-    "m": "Doing a high kick like a dancer"
-   },
-   {
-    "m": "Spraying perfume and walking into it"
-   },
-   {
-    "m": "Unpacking groceries"
-   },
-   {
-    "m": "Choosing a nail polish color"
-   },
-   {
-    "m": "Curling your hair with a curling iron"
-   },
-   {
-    "m": "Putting on a necklace with a tricky clasp"
-   },
-   {
-    "m": "Folding a fitted sheet"
-   },
-   {
-    "m": "Applying lipstick in a car mirror"
-   },
-   {
-    "m": "Decorating a cake with frosting"
-   },
-   {
-    "m": "Trying on shoes at the store"
-   },
-   {
-    "m": "Ballet dancing on tiptoe"
-   },
-   {
-    "m": "Feeding a baby"
-   },
-   {
-    "m": "Ironing a shirt"
+    "m": "Walking in high heels"
    },
    {
     "m": "Taking a selfie"
    },
    {
-    "m": "Planting flowers in a garden"
+    "m": "Yoga"
    },
    {
-    "m": "Kneading bread dough"
+    "m": "Ballet"
    },
    {
-    "m": "Hanging laundry on a line"
+    "m": "Cheerleader"
    },
    {
-    "m": "Twirling in a big dress"
+    "m": "Gymnastics"
    },
    {
-    "m": "Wrapping a present with a bow"
+    "m": "Figure skating"
    },
    {
-    "m": "Putting on false eyelashes"
+    "m": "Hula hoop"
    },
    {
-    "m": "Arranging flowers in a vase"
+    "m": "Jumping rope"
    },
    {
-    "m": "Sewing a button on"
+    "m": "Shopping"
+   },
+   {
+    "m": "Trying on clothes"
+   },
+   {
+    "m": "Carrying shopping bags"
+   },
+   {
+    "m": "Knitting"
+   },
+   {
+    "m": "Sewing"
+   },
+   {
+    "m": "Baking a cake"
+   },
+   {
+    "m": "Frosting cupcakes"
+   },
+   {
+    "m": "Rolling out dough"
+   },
+   {
+    "m": "Folding laundry"
+   },
+   {
+    "m": "Ironing"
+   },
+   {
+    "m": "Vacuuming"
+   },
+   {
+    "m": "Gardening"
+   },
+   {
+    "m": "Watering flowers"
+   },
+   {
+    "m": "Smelling flowers"
+   },
+   {
+    "m": "Feeding a baby"
+   },
+   {
+    "m": "Rocking a baby"
+   },
+   {
+    "m": "Changing a diaper"
    },
    {
     "m": "Pushing a stroller"
    },
    {
-    "m": "Carrying lots of shopping bags"
+    "m": "Catching the bouquet"
    },
    {
-    "m": "Putting on a tight pair of jeans"
+    "m": "Walking down the aisle"
    },
    {
-    "m": "Getting a face mask at a spa"
+    "m": "Princess"
    },
    {
-    "m": "Pouring tea at a tea party"
+    "m": "Queen waving"
    },
    {
-    "m": "Doing a hula dance"
+    "m": "Fairy"
    },
    {
-    "m": "Blowing out birthday candles"
+    "m": "Mermaid"
    },
    {
-    "m": "Ice skating"
+    "m": "Nurse"
    },
    {
-    "m": "Riding a bike with a basket"
+    "m": "Teacher"
    },
    {
-    "m": "Cleaning a window"
+    "m": "Hairdresser"
    },
    {
-    "m": "Making a smoothie in a blender"
+    "m": "Flight attendant"
    },
    {
-    "m": "Taking off high heels after a long night"
+    "m": "Model on a runway"
    },
    {
-    "m": "Dancing at a wedding"
+    "m": "Facial mask"
    },
    {
-    "m": "Packing a suitcase that won't close"
+    "m": "Bubble bath"
    },
    {
-    "m": "Painting a picture"
+    "m": "Getting a pedicure"
    },
    {
-    "m": "Checking yourself out in a mirror"
+    "m": "Sunbathing"
    },
    {
-    "m": "Vacuuming the house"
+    "m": "Tea party"
    },
    {
-    "m": "Washing dishes"
+    "m": "Texting"
+   },
+   {
+    "m": "Talking on the phone"
+   },
+   {
+    "m": "Crying at a movie"
+   },
+   {
+    "m": "Line dancing"
+   },
+   {
+    "m": "Karaoke"
    },
    {
     "m": "Playing the piano"
    },
    {
-    "m": "Doing a cheerleading routine"
+    "m": "Playing the violin"
    },
    {
-    "m": "Walking a small dog"
+    "m": "Writing in a diary"
    },
    {
-    "m": "Wearing a face mask and cucumbers"
+    "m": "Reading a book"
    },
    {
-    "m": "Making a bed with fancy pillows"
+    "m": "Putting on earrings"
    },
    {
-    "m": "Picking apples"
+    "m": "Zipping up a dress"
    },
    {
-    "m": "Baking cookies"
+    "m": "Doing a cartwheel"
    },
    {
-    "m": "Answering the phone and gossiping"
+    "m": "Skipping"
    },
    {
-    "m": "Teaching a class"
+    "m": "Packing a suitcase"
    },
    {
-    "m": "Doing a TikTok dance"
+    "m": "Riding a bike"
    },
    {
-    "m": "Putting a baby in a car seat"
+    "m": "Walking the dog"
+   },
+   {
+    "m": "Swimming"
+   },
+   {
+    "m": "Ice skating"
+   },
+   {
+    "m": "Pottery"
+   },
+   {
+    "m": "Doing the dishes"
+   },
+   {
+    "m": "Pillow fight"
+   },
+   {
+    "m": "Putting on perfume"
    }
   ]
  }

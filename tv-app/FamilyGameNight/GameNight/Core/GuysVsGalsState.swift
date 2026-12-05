@@ -81,7 +81,7 @@ struct GvgCard: Decodable, Equatable {
     var deckName: String
     /// Whose stuff it is (the reading team): "guys" (answered by the Gals) or "gals".
     var about: String
-    /// read | secret | guess | pick | ready | act | move | done
+    /// read | secret | guess | pick | ready | act | call | move | done ("call": the charade clock ran out, who got it?)
     var stage: String
     var challenged: Bool
     var reader: GvgPerson
@@ -216,6 +216,8 @@ struct GuysVsGalsState: Decodable, Equatable {
     /// "trophy" (the tug of war) or "race" (the pawn race).
     var mode: String?
     var race: GvgRace?
+    /// A side with nobody here: the game waits for them (or for someone to switch over).
+    var away: String?
 
     var isRace: Bool { mode == "race" && race != nil }
 
@@ -274,6 +276,7 @@ extension SoundPlanner {
             else if c.stage != before.card?.stage, c.stage == "guess" || c.stage == "act" { plan.cues.append(.lock) }
             // The race: right, and now the team picks its space.
             else if c.stage == "move", before.card?.stage != "move" { plan.cues.append(.correct) }
+            else if c.stage == "call", before.card?.stage == "act" { plan.cues.append(.timeup) }
         }
         guard after.phase != before.phase else { return }
         switch after.phase {
@@ -282,7 +285,7 @@ extension SoundPlanner {
         case .result:
             // (A right answer in the race already rang when the team started picking its space.)
             if before.card?.stage != "move" {
-                if after.result?.timeout == true { plan.cues.append(.timeup) }
+                if after.result?.timeout == true { plan.cues.append(before.card?.stage == "call" ? .wrong : .timeup) }
                 else { plan.cues.append(after.result?.moved != nil ? .correct : .wrong) }
             }
             // The pawn race: a wild card, a prisoner, a pawn across.
@@ -303,7 +306,7 @@ extension SoundPlanner {
 
     /// A charade's clock ticks in its last seconds.
     static func guysVsGalsActiveTimer(in game: GuysVsGalsState) -> TimerState? {
-        guard let timer = game.timer, !timer.timedOut, game.phase == .card, timer.kind == "moves" else { return nil }
+        guard let timer = game.timer, !timer.timedOut, game.phase == .card, timer.kind == "moves" || timer.kind == "call" else { return nil }
         return timer
     }
 }

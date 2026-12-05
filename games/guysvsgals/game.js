@@ -113,8 +113,16 @@ export const T = {
   wild: 8500,          // the same, with a wild card or a prisoner to read
   trophy: 5200,        // a trophy is won, before the next one goes on START
   moves: 60000,        // the clock on a charade
+  // Jason (Dec 5): "the flow when the timer runs out sucks". Time's up is not the end of a charade: someone shouted it at the
+  // buzzer more often than not, so the callers get a moment to say who.
+  call: 20000,         // after the charade clock: who got it at the buzzer, before nobody did
+  readyGo: 15000,      // one actor has pressed Start: the other has this long before the clock starts anyway
+  away: 8000,          // a reader or actor whose phone has dropped this long hands their job to a teammate
   move: 20000,         // the race: picking the space to step onto, before the pawn steps by itself
 };
+
+/** A charade the actors don't know (or can't act) can be swapped for another this many times before the clock starts. */
+export const MOVE_SWAPS = 2;
 
 const MAX_SEEN = 4000;
 const REACTIONS = ['😂', '🔥', '😱', '👏', '🙄', '💪'];
@@ -170,6 +178,7 @@ export class GuysVsGalsGame {
     this.reactions = [];
     this.reactionN = 0;
     this.lastReact = {};
+    this.awayAt = {};   // runtime only: player id -> when their phone was first seen gone
     this.#reset();
   }
 
@@ -236,6 +245,7 @@ export class GuysVsGalsGame {
   tick() {
     const t = this.timer;
     if (t && this.#now() >= t.at) { this.timer = null; t.fire(); return; }
+    this.#seats();
     // Everyone guessing an Our Lives card has voted (people who wandered off are not waited for).
     const c = this.card;
     if (this.phase === 'card' && c?.stage === 'guess') {
@@ -247,8 +257,73 @@ export class GuysVsGalsGame {
       this.#changed();
     }
   }
-  /** The reader, the actor and the two teams are all dealt in, so nobody can be removed once the game has started. */
-  removeBlocked() { return this.phase === 'lobby' ? null : 'Players can only be removed before the game starts (end the game first, or skip the card)'; }
+  /** Anyone can be removed, even mid-game (Jason: "if someone leaves it's hard to keep going"): a teammate takes over their
+   *  job on the card at the next tick (see #seats). */
+  removeBlocked() { return null; }
+
+  // ---------- people coming and going ----------
+  /** True when a player has left the room, is on another side now, or their phone has been gone for T.away. */
+  #gone(id, side = null) {
+    const p = id ? this.room.players.find((x) => x.id === id) : null;
+    if (!p) return true;
+    if (side && this.#sideOf(p) !== side) return true;
+    if (this.room.connected.has(id)) return false;
+    return this.awayAt[id] !== undefined && this.#now() - this.awayAt[id] >= T.away;
+  }
+  /** A side with nobody here: the game waits on the TV until someone comes back or switches over. */
+  #sideAway(side) { return !this.#members(side).some((p) => !this.#gone(p.id, side)); }
+  awaySide() {
+    if (this.phase === 'lobby' || this.phase === 'gameover') return null;
+    return SIDE_ORDER.find((s) => this.#sideAway(s)) ?? null;
+  }
+  /** Someone else on `side` who is here, taking turns like readers do (null when nobody is). */
+  #standIn(side, not = []) {
+    const pool = this.#here(side).filter((p) => !not.includes(p.id));
+    if (!pool.length) return null;
+    const p = pool[this.readerN[side] % pool.length];
+    this.readerN[side] += 1;
+    return p.id;
+  }
+  /** Keeps every job on the card filled: a reader or actor who left (or whose phone died) hands it to a teammate. */
+  #seats() {
+    const now = this.#now();
+    for (const p of this.room.players) {
+      if (this.room.connected.has(p.id)) delete this.awayAt[p.id];
+      else if (this.awayAt[p.id] === undefined) this.awayAt[p.id] = now;
+    }
+    const away = this.awaySide();
+    let changed = away !== this.lastAway;
+    this.lastAway = away;
+    const c = this.card;
+    if (this.phase !== 'card' || !c) { if (changed) this.#changed(); return; }
+    // The reader. Not on a challenged card: the reader's teammates are answering it, and must not see the answer.
+    if (['read', 'secret', 'pick', 'ready'].includes(c.stage) && !c.challenged && this.#gone(c.reader, c.about)) {
+      const id = this.#standIn(c.about, [c.reader, c.actor]);
+      if (id) {
+        if (c.ready) delete c.ready[c.reader];
+        c.reader = id;
+        this.#note(`${this.#pname(id)} takes over reading`);
+        changed = true;
+      }
+    }
+    // The actor on the team at play, before the clock starts.
+    if (c.deck === 'moves' && c.stage === 'ready' && this.#gone(c.actor, this.turn)) {
+      const id = this.#standIn(this.turn, [c.actor]);
+      if (id) {
+        if (c.ready) delete c.ready[c.actor];
+        c.actor = id;
+        changed = true;
+      }
+    }
+    // A charade not yet started, and the team at play is down to one: nobody would be left to guess. A question instead.
+    if (c.deck === 'moves' && ['pick', 'ready'].includes(c.stage) && !away
+      && this.#members(this.turn).filter((p) => !this.#gone(p.id, this.turn)).length < 2) {
+      this.readerN[c.about] = Math.max(0, this.readerN[c.about] - 1);   // the same reader, if they are still here
+      this.#deal();
+      return;
+    }
+    if (changed) this.#changed();
+  }
   /** The card is waiting for someone who is not here (the reader and everyone who could stand in for them): then
    *  anyone who is here may throw the card out and deal another. */
   #stuck() {
@@ -258,6 +333,7 @@ export class GuysVsGalsGame {
   }
   playerRemoved(id) {
     delete this.picked[id];
+    delete this.awayAt[id];
     if (this.card) {
       delete this.card.votes[id];
       this.card.voteOrder = this.card.voteOrder.filter((x) => x !== id);
@@ -342,6 +418,8 @@ export class GuysVsGalsGame {
       const other = ['facts', 'stuff', 'pics'].find((d) => d !== want && piles[d]?.length && this.#unseen(d, piles[d]));
       if (other) return other;
     }
+    // A charade needs someone to act and someone on the same team to guess: a team with one player here gets a question.
+    if (want === 'moves' && this.#here(side).length < 2) want = 'facts';
     for (const d of [want, 'facts', 'stuff']) if (piles[d]?.length) return d;
     return 'facts';
   }
@@ -404,7 +482,7 @@ export class GuysVsGalsGame {
       n: this.cardN, deck: d, about: reading, reader: this.#nextReader(reading),
       stage: 'read', challenged: false, votes: {}, voteOrder: [], secret: null, pick: null, actor: null,
     };
-    if (d === 'moves') c.m = item.m;
+    if (d === 'moves') { c.m = item.m; c.swaps = 0; }
     else { c.q = item.q; if (item.choices) c.choices = item.choices.slice(); if (d !== 'lives') c.a = item.a; }
     if (item.cat) c.cat = item.cat;
     if (item.img) c.img = item.img;
@@ -429,9 +507,12 @@ export class GuysVsGalsGame {
   }
   /** The two who act out the charade (the reader and the picked actor). */
   #actors() { const c = this.card; return [c.reader, c.actor].filter(Boolean); }
-  /** An actor has read the card and is ready. The clock starts once both are (someone who wandered off is not waited for). */
+  /** An actor has read the card and is ready. The clock starts once both are (someone who wandered off is not waited
+   *  for), or T.readyGo after the first one is, so one slow phone does not hold the room up. */
   movesReady(by) {
     const c = this.card;
+    // A second tap (or the other actor a beat late) once the clock is already running is nothing to complain about.
+    if (this.phase === 'card' && c?.stage === 'act' && (by === 'host' || this.#actors().includes(by?.id))) return;
     if (this.phase !== 'card' || c?.stage !== 'ready') fail('No charade to start right now');
     if (by !== 'host') {
       if (!this.#actors().includes(by.id)) fail('Only the two actors can start the clock');
@@ -439,11 +520,36 @@ export class GuysVsGalsGame {
     }
     const waiting = this.#actors().filter((id) => !c.ready?.[id] && this.room.connected.has(id));
     if (by === 'host' || !waiting.length) this.#startMoves();
+    else if (!this.timer) this.#setTimer(T.readyGo, () => { if (this.card?.stage === 'ready') { this.#startMoves(); this.#changed(); } });
+    this.#changed();
+  }
+  /** An actor doesn't know the charade (or can't act it): another from the same deck, before the clock starts. */
+  swapMove(by) {
+    const c = this.card;
+    if (this.phase !== 'card' || c?.deck !== 'moves' || c.stage !== 'ready') fail('You can only swap a charade before the clock starts');
+    if (by !== 'host' && !this.#actors().includes(by.id)) fail('Only the actors can swap it');
+    if ((c.swaps ?? 0) >= MOVE_SWAPS) fail('No swaps left on this one');
+    const pile = this.deck[SIDES[this.turn].asks].moves;
+    let item = null;
+    for (let i = 0; i < 6 && (!item || item.m === c.m); i++) item = this.#draw('moves', pile);
+    if (!item || item.m === c.m) fail('No other charades in this set');
+    c.m = item.m;
+    c.swaps = (c.swaps ?? 0) + 1;
+    c.ready = {};
+    this.timer = null;
     this.#changed();
   }
   #startMoves() {
     this.card.stage = 'act';
-    this.#setTimer(T.moves, () => this.#movesDone(null, true), 'moves');
+    this.#setTimer(T.moves, () => this.#timeUp(), 'moves');
+  }
+  /** The charade clock ran out: the callers say who got it at the buzzer, or that nobody did. */
+  #timeUp() {
+    const c = this.card;
+    if (this.phase !== 'card' || c?.stage !== 'act') return;
+    c.stage = 'call';
+    this.#setTimer(T.call, () => this.#movesDone(null, true), 'call');
+    this.#changed();
   }
   /** Who guesses an Our Lives card: the team at play, or, on a challenge, the reader's teammates. */
   #guessers() {
@@ -525,16 +631,24 @@ export class GuysVsGalsGame {
     this.#act(id);
     this.#changed();
   }
-  /** Who shouted the charade first: a side, or nobody. */
+  /** Who may say who got a charade: the readers' team (their own actor is the reader, so they are watching both), either
+   *  actor, or the host. */
+  #mayCall(by) {
+    if (by === 'host') return true;
+    const c = this.card;
+    return this.#sideOf(by) === c.about || this.#actors().includes(by?.id);
+  }
+  /** Who shouted the charade first: a side, or nobody (while it is being acted, or at the buzzer). */
   movesWinner(by, side) {
     const c = this.card;
-    if (this.phase !== 'card' || c?.stage !== 'act') fail('No charade right now');
-    if (by !== 'host' && this.#sideOf(by) !== c.about) fail(`The ${this.#name(c.about)} call this one`);
+    if (this.phase !== 'card' || !['act', 'call'].includes(c?.stage)) fail('No charade right now');
+    if (!this.#mayCall(by)) fail(`The ${this.#name(c.about)} call this one`);
     if (side && !SIDES[side]) fail('Pick the Guys, the Gals or nobody');
     this.#movesDone(side || null, false);
   }
   #movesDone(side, timeout) {
     const at = this.turn;
+    this.timer = null;
     if (side === at) this.#outcome({ right: true, moveSide: at, next: at, timeout });
     else if (side) this.#outcome({ right: false, moveSide: side, next: side, timeout, stolen: true });
     else this.#outcome({ right: false, moveSide: null, next: SIDES[at].other, timeout });
@@ -859,6 +973,7 @@ export class GuysVsGalsGame {
   advance() {
     if (this.phase === 'card' && this.card?.stage === 'guess') { this.#lockGuess(); return; }
     if (this.phase === 'card' && this.card?.stage === 'ready') { this.movesReady('host'); return; }
+    if (this.phase === 'card' && this.card?.stage === 'call') { this.#movesDone(null, true); return; }
     if (this.phase === 'card' && this.card?.stage === 'move') { const t = this.timer; this.timer = null; t?.fire(); return; }
     if (this.phase === 'result' || this.phase === 'trophy') { const t = this.timer; this.timer = null; t?.fire(); }
   }
@@ -941,13 +1056,22 @@ export class GuysVsGalsGame {
     this.settings.pawns = v;
     this.#changed();
   }
-  /** A player picks their side (in the lobby; the host can also move people between teams). */
-  setSide(player, side) {
+  /** A player picks their side. In the lobby, any time. Once the game is on: someone who came in late (the room put them
+   *  on a team, they never picked), anyone moving over to a side with nobody left, or the host moving anybody. */
+  setSide(player, side, host = false) {
     if (!SIDES[side]) fail('Pick the Guys or the Gals');
-    if (this.phase !== 'lobby' && this.#sideOf(player)) fail('Sides are fixed once the game starts');
     const t = this.#team(side) ?? fail('No such team');
-    this.room.setPlayerTeam(player.id, t.id);
+    if (this.phase === 'lobby' || !player.teamId) this.room.setPlayerTeam(player.id, t.id);
+    else {
+      const mine = this.#sideOf(player);
+      if (mine !== side && !host && this.picked[player.id] && !this.#sideAway(side)) fail('Sides are fixed once the game starts');
+      // The room keeps teams fixed in a game; this game knows how to hand a card's jobs over (see #seats).
+      player.teamId = t.id;
+      if (this.card) { delete this.card.votes[player.id]; this.card.voteOrder = this.card.voteOrder.filter((x) => x !== player.id); }
+      if (mine !== side) this.#note(`${player.name} joins the ${this.#name(side)}`);
+    }
     this.picked[player.id] = true;
+    this.#seats();
     this.#changed();
   }
   /** Emoji from any phone, floating up on the TV for a few seconds. */
@@ -973,6 +1097,7 @@ export class GuysVsGalsGame {
       case 'moves': return this.movesWinner('host', a.side ? String(a.side) : null);
       case 'actor': return this.pickActor('host', a.pid);
       case 'movesReady': return this.movesReady('host');
+      case 'swap': return this.swapMove('host');
       case 'space': return this.pickSpace('host', a.k);
       case 'nudge': return this.nudge(a.delta, a.side ? String(a.side) : null);
       case 'endGame': case 'playAgain': return this.endGame();
@@ -981,9 +1106,8 @@ export class GuysVsGalsGame {
       case 'setChallenges': return this.setChallenges(a.on);
       case 'setRules': return this.setMode(String(a.mode ?? ''));
       case 'setPawns': return this.setPawns(a.n);
-      case 'setSide': return this.setSide(this.room.player(String(a.pid ?? '')), String(a.side ?? ''));
+      case 'setSide': return this.setSide(this.room.player(String(a.pid ?? '')), String(a.side ?? ''), true);
       case 'kick':
-        if (this.phase !== 'lobby') fail('Players can only be removed before the game starts');
         return this.room.removePlayer(String(a.pid ?? a.id ?? ''));
       default: throw new GameError(`Unknown action ${action}`);
     }
@@ -1013,6 +1137,7 @@ export class GuysVsGalsGame {
       case 'vote': this.vote(player, msg.choice); return { t: 'ack', what: 'vote' };
       case 'actor': this.pickActor(player, msg.pid); return undefined;
       case 'ready': this.movesReady(player); return undefined;
+      case 'swap': this.swapMove(player); return undefined;
       case 'space': this.pickSpace(player, msg.k); return undefined;
       case 'moves': this.movesWinner(player, msg.side ? String(msg.side) : null); return undefined;
       case 'challenge': this.challenge(player); return undefined;
@@ -1039,6 +1164,7 @@ export class GuysVsGalsGame {
         if (c.deck === 'moves') {
           if (c.stage === 'pick') return { text: `${who}: Our Moves`, next: `${reader} picks someone on the ${this.#name(this.turn)} to act with` };
           if (c.stage === 'ready') return { text: 'Get ready!', next: `${reader} and ${this.#pname(c.actor)} read what to act out. The clock starts when both press Start` };
+          if (c.stage === 'call') return { text: 'Time’s up!', next: 'Did anyone get it at the buzzer? Call it on a phone' };
           return { text: 'Act it out!', next: `${reader} and ${this.#pname(c.actor)} act out the same thing. Shout it first!` };
         }
         if (c.challenged) {
@@ -1094,6 +1220,7 @@ export class GuysVsGalsGame {
     };
     if (c.actor) v.actor = { id: c.actor, name: this.#pname(c.actor) };
     if (c.stage === 'ready') v.ready = Object.keys(c.ready ?? {});
+    if (c.deck === 'moves' && c.stage === 'ready') v.swapsLeft = Math.max(0, MOVE_SWAPS - (c.swaps ?? 0));
     if (c.stage === 'move') { v.moves = (c.moves ?? []).map((s) => ({ ...s })); v.answer = c.a; }
     if (c.deck !== 'moves') v.text = c.q;
     if (c.cat) v.cat = c.cat;
@@ -1123,6 +1250,8 @@ export class GuysVsGalsGame {
       log: this.log.slice(),
     };
     if (this.lastMove) v.lastMove = { ...this.lastMove };
+    const away = this.awaySide();
+    if (away) v.away = away;
     if (this.race && this.phase !== 'lobby') v.race = this.#raceView();
     if (this.phase === 'lobby') {
       v.sets = this.room.listContent(GAME).map((s) => ({ id: s.id, title: s.title })).slice(0, 40);
@@ -1163,10 +1292,11 @@ export class GuysVsGalsGame {
         me.move = c.m;
         me.canReady = true;
         me.ready = !!c.ready?.[player.id];
+        me.canSwap = (c.swaps ?? 0) < MOVE_SWAPS;
       }
       if (c.stage === 'move') me.canMove = side === this.turn;
-      if (c.stage === 'act') {
-        me.canCall = side === reading;
+      if (c.stage === 'act' || c.stage === 'call') {
+        me.canCall = this.#mayCall(player);
         if (me.reader || me.actor) me.move = c.m;
       }
       me.canChallenge = !!(!this.#isRace() && this.settings.challenges && side === this.turn && !c.challenged && c.deck !== 'moves'
@@ -1220,7 +1350,8 @@ export class GuysVsGalsGame {
     if (this.#isRace() && this.phase === 'result') { this.#setTimer(T.result, () => this.#raceAfter()); return; }
     if (this.phase === 'card') {
       if (!this.card || !DECKS[this.card.deck]) this.#deal();
-      else if (this.card.stage === 'act') this.#setTimer(T.moves, () => this.#movesDone(null, true), 'moves');
+      else if (this.card.stage === 'act') this.#setTimer(T.moves, () => this.#timeUp(), 'moves');
+      else if (this.card.stage === 'call') this.#setTimer(T.call, () => this.#movesDone(null, true), 'call');
       else if (this.card.stage === 'move') {
         const steps = this.card.moves?.length ? this.card.moves : this.#steps(this.turn);
         this.card.moves = steps;

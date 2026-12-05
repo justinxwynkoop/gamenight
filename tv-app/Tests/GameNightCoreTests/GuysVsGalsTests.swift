@@ -208,6 +208,25 @@ final class GuysVsGalsSoundTests: XCTestCase {
         XCTAssertEqual(try plan("gvg-moves-ready", "gvg-moves-act").cues, [.lock])
     }
 
+    func testTimeUpOnACharadeAsksWhoGotItAtTheBuzzer() throws {
+        let call = try XCTUnwrap(try Fixture.state("gvg-moves-call").guysVsGals)
+        XCTAssertEqual(call.phase, .card)
+        XCTAssertEqual(call.card?.stage, "call")
+        XCTAssertEqual(call.timer?.kind, "call")
+        XCTAssertNotNil(SoundPlanner.guysVsGalsActiveTimer(in: call), "the buzzer clock ticks too")
+        XCTAssertEqual(try plan("gvg-moves-acting", "gvg-moves-call").cues, [.timeup])
+        XCTAssertEqual(try plan("gvg-moves-acting", "gvg-moves-call").playMusic, false)
+        let timeout = try XCTUnwrap(try Fixture.state("gvg-moves-timeout").guysVsGals)
+        XCTAssertEqual(timeout.result?.timeout, true)
+        XCTAssertEqual(try plan("gvg-moves-call", "gvg-moves-timeout").cues, [.wrong], "the clock already rang")
+    }
+
+    func testASideWithNobodyHereIsShownAsAway() throws {
+        let away = try XCTUnwrap(try Fixture.state("gvg-away").guysVsGals)
+        XCTAssertEqual(away.away, "gals")
+        XCTAssertNil(try XCTUnwrap(try Fixture.state("gvg-card").guysVsGals).away)
+    }
+
     func testACharadeHasMusic() throws {
         XCTAssertEqual(try plan("gvg-moves-pick", "gvg-moves-act").playMusic, true)
         XCTAssertEqual(try plan("gvg-moves-pick", "gvg-moves-act").cues, [.lock])
