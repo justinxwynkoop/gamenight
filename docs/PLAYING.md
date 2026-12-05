@@ -325,8 +325,13 @@ Gals), and readers take turns. The space the trophy is on picks the deck:
 - **Our Pics**: the same, with a picture on the TV.
 - **Our Lives**: a question about the reader, with three answers. The reader secretly taps the one that's true for them,
   then the team guesses on their phones (the team's favourite counts, a tie goes to the one picked first).
-- **Our Moves**: charades. The reader picks someone on the answering team, both see the same thing to act out, and both
-  act it at the same time while each team shouts at its own actor. The reader taps who said it first (one minute).
+- **Our Moves**: charades. The reader picks someone on the answering team, both see the same thing to act out (short and
+  broad: "Fishing", "Hot flash"), and both act it at the same time while each team shouts at its own actor. Close counts:
+  the main word is enough. Either actor can **Swap** a charade they don't know (twice) before pressing Start; the
+  one-minute clock starts when both have pressed Start, or 15 seconds after the first one did. The reader's team or
+  either actor taps who said it first. When time runs out it's **Time! Who got it?**: 20 more seconds to call someone who
+  got it at the buzzer, else nobody did. A team with only one player here gets a question instead (nobody would be left
+  to guess).
 - **Green**: any deck but Our Moves.
 
 **Right** pulls the trophy one space toward the answering team, and they get another card. **Wrong** hands the turn to
@@ -353,21 +358,24 @@ sit out a turn). Once a game, a team that ends its turn on the other team's pawn
 team still has a pawn waiting; the prisoner is freed back to START when their other pawn gets across. The first team
 with every pawn across wins. There are no challenges in the race.
 
-**Sides are fixed.** Players choose the Guys or the Gals in the lobby (nothing shuffles them) and nobody changes sides once the game
-has started, so the reader of a card can never be moved over to the side that is answering it. If the reader's phone goes away,
-their teammates do **not** get the answer: anyone still here can skip the card.
+**Sides are fixed**, mostly. Players choose the Guys or the Gals in the lobby (nothing shuffles them) and keep them once the
+game has started, with three exceptions: someone who joins mid-game picks their side on their phone, anyone can move over
+to a side that has nobody left (the TV says **Waiting for the Gals** and the phones offer **Switch me**), and the host can
+move anyone. **Someone leaving:** if the reader's (or the actor's) phone is gone for 8 seconds, a teammate who is here
+takes the card over, and the host can remove a player at any time. On a challenged card the reader's teammates are
+answering, so they never take it over: anyone still here can skip it instead.
 
 **Reactions.** Once the game is under way, the phones have a row of emoji. They float up the sender's side of the TV.
 
 **The host.** The host page shows every card with its answer and can judge it (as well as the reader), pick the actor,
 call a charade, lock in Our Lives guesses, throw out a dud with **New card**, nudge the trophy a space either way, and
 end the game. Before the game: who is on which side, the question set, trophies to win (1, 2 or 3) and challenge tokens
-on or off. Nobody can be removed once the game has started. If a card is waiting for a reader nobody can stand in for (the
+on or off. Players can be removed at any time. If a card is waiting for a reader nobody can stand in for (the
 whole reading side has gone away), any player who is still here gets **Skip this card** on their phone, and the same side
 is dealt another.
 
 **Questions.** *Family Battle* has all five decks for both sides, all written for this game (none copied from the
-board game): over 160 Our Facts and Our Stuff questions per side, more than 25 Our Pics, 32 Our Lives and 44 Our Moves.
+board game): over 160 Our Facts and Our Stuff questions per side, more than 25 Our Pics and 72 Our Moves.
 Write your own in the **Questions** tab: each half has the five decks, or paste a list (`question | answer`,
 `picture | question | answer`, `question | A | B | C`, or one charade per line). Only Our Facts or Our Stuff is a must;
 an empty deck is played as Our Facts. A TV does not deal the same card twice until the deck runs out.

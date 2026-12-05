@@ -162,6 +162,21 @@ if (process.argv.includes('--feud-survey')) process.exit(0);
   msg(reader(), { t: 'moves', side: 'gals' });   // the Gals shout it first: stolen
   saveG('moves-stolen');
   tickBy(GT.result);
+  at(4);                                // the Gals act; nobody calls it before the clock runs out
+  msg(reader(), { t: 'actor', pid: gals[1].id });
+  msg(gals[1], { t: 'ready' }); msg(reader(), { t: 'ready' });
+  tickBy(GT.moves);
+  saveG('moves-call');                  // time's up: who got it at the buzzer?
+  tickBy(GT.call);
+  saveG('moves-timeout');               // nobody did
+  tickBy(GT.result);                    // the Guys' turn
+  at(-1);                               // a spoken card for them
+  for (const p of gals) groom.setConnected(p.id, false);
+  tickBy(10); tickBy(GT.away);
+  saveG('away');                        // every Gal's phone is gone: the TV waits for them
+  for (const p of gals) groom.setConnected(p.id, true);
+  tickBy(10);
+  judge(false); tickBy(GT.result);      // back to the Gals
   at(5);                                // the Gals on their green space
   judge(true);
   saveG('result-trophy');

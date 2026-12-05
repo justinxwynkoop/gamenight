@@ -55,8 +55,8 @@ const shots = new Set();
 const shot = async (page, name) => { if (!process.env.SHOT_DIR || shots.has(name)) return; shots.add(name); await page.waitForTimeout(1200); await page.screenshot({ path: `${process.env.SHOT_DIR}/guysvsgals-${name}.png`, fullPage: /phone/.test(name) }); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// Ann is a Guy; Bo and Cy are Gals.
-const players = [{ name: 'Ann', side: 'guys' }, { name: 'Bo', side: 'gals' }, { name: 'Cy', side: 'gals' }];
+// Ann and Dee are Guys; Bo and Cy are Gals. (A charade needs two on the team at play: one acts, one guesses.)
+const players = [{ name: 'Ann', side: 'guys' }, { name: 'Bo', side: 'gals' }, { name: 'Cy', side: 'gals' }, { name: 'Dee', side: 'guys' }];
 try {
   const tvTabs = await browser.newContext({ viewport: { width: 1280, height: 720 } });
   const tv = await tvTabs.newPage(); watch(tv, 'tv');
@@ -88,7 +88,7 @@ try {
   await until(async () => {
     const guys = await tv.locator('.gv-roster.guys').innerText();
     const gals = await tv.locator('.gv-roster.gals').innerText();
-    return guys.includes('Ann') && gals.includes('Bo') && gals.includes('Cy') && !guys.includes('Bo');
+    return guys.includes('Ann') && guys.includes('Dee') && gals.includes('Bo') && gals.includes('Cy') && !guys.includes('Bo');
   }, 'everyone on the right side of the TV lobby');
   await shot(tv, 'lobby');
   await shot(players[0].page, 'phone-lobby');
@@ -115,6 +115,7 @@ try {
   let cards = 0;
   let challenged = false;
   let mcSeen = false; let mcMarked = false;
+  let swapped = false;
   let trophies = 0;
   let last = null;
   const end = Date.now() + 6 * 60_000;
@@ -178,6 +179,13 @@ try {
       if (await phoneWith('.gv-judge.three')) fail('the charade can be called before it has started');
       await shot(tv, 'moves-ready'); await shot(first, 'phone-moves-ready');
       if (!/GET READY/i.test(await tvText())) fail('the TV does not say to get ready');
+      // An actor who doesn't know it swaps it for another (twice at most).
+      if (!swapped && (await first.locator('.gv-swap').count())) {
+        const before = await first.locator('.gv-move').innerText();
+        await first.locator('.gv-swap').click();
+        await until(async () => (await first.locator('.gv-move').innerText()) !== before, 'a swapped charade');
+        swapped = true;
+      }
       await first.locator('button.gv-ready').click();
       await until(async () => (await first.locator('.gv-ready-wait').count()) > 0 || (await phoneWith('.gv-judge.three')) !== null, 'the first actor to be ready');
       const second = await phoneWith('button.gv-ready');
@@ -196,6 +204,7 @@ try {
   }
   if (mcSeen && !mcMarked) fail('a multiple choice card never marked its right answer on the TV');
   for (const d of ['facts', 'stuff', 'pics', 'moves']) if (!decks.has(d)) fail(`never played an ${d} card`);
+  if (!swapped) fail('never swapped a charade');
   if (trophies !== 3) fail(`the Guys should win three trophies, saw ${trophies}`);
   if (!challenged) fail('never challenged');
   await until(async () => (await tv.locator('.gv-win').count()) > 0, 'the winner screen', 20000);
@@ -226,6 +235,11 @@ try {
   await shot(tv, 'race-lobby');
   await ann.getByRole('button', { name: /start the battle/i }).click();
   await until(async () => (await tv.locator('.gv-board .gv-dot').count()) > 0, 'the race board');
+  // Dee leaves mid-game (closes the phone): whenever Dee would read, a teammate takes the card over and play goes on.
+  const dee = players[3].page;
+  pages.splice(pages.indexOf(dee), 1);
+  await dee.close();
+  const leftAt = Date.now();
   let wilds = 0;
   let questions = 0;
   let across = 0;
@@ -278,6 +292,7 @@ try {
   if (!/THE GUYS WIN/.test(await tvText())) fail('the Guys should win the race');
   if (!wilds) fail('never drew a wild card in the race');
   if (picks < 6) fail(`the Guys should have picked their space after each right answer, saw ${picks} picks`);
+  if (Date.now() - leftAt < 5000) fail('the race ended too quickly to know play went on without Dee');
   console.log(`race: ${questions} questions, ${wilds} wild cards, ${across} pawns across before the last`);
 
   // The second tab sat out the whole game. When the first tab closes it takes over, in the same room.

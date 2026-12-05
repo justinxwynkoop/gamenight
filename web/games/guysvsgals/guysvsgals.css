@@ -460,3 +460,10 @@ button.gv-mdot { cursor: pointer; animation: gv-mnext 1s ease-in-out infinite; }
   border: 3px solid var(--gv-ink); box-shadow: 6px 6px 0 var(--gv-ink); }
 .gv-ready:active { transform: translate(3px, 3px); box-shadow: 3px 3px 0 var(--gv-ink); }
 .gv-ready-wait { text-align: center; font-weight: 800; font-size: 1.15rem; padding: 18px 10px; }
+
+/* A side with nobody left: a banner across the TV while the game waits. */
+.gv-tv > .gv-away { position: absolute; left: 50%; top: 2.5vmin; transform: translateX(-50%) rotate(-1deg); z-index: 30; display: flex; flex-direction: column; align-items: center; gap: .6vmin;
+  background: var(--c, var(--gv-red)); color: #fff; border: .6vmin solid var(--gv-ink); box-shadow: 1vmin 1vmin 0 var(--gv-ink); padding: 1.4vmin 4vmin; max-width: 80vw; text-align: center; }
+.gv-tv > .gv-away b { font-family: 'Bangers', sans-serif; font-size: 5.4vmin; letter-spacing: .05em; text-shadow: .4vmin .4vmin 0 var(--gv-ink); }
+.gv-tv > .gv-away span { font-weight: 800; font-size: 2.4vmin; }
+.gv-swap { margin-top: 10px; }

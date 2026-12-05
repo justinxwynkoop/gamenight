@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { Room } from '../room.js';
 import { GAMES } from '../games/index.js';
 import { existsSync } from 'node:fs';
-import { T, validateSet, SIDES, GREEN, CHALLENGES, DECK_ORDER } from '../games/guysvsgals/game.js';
+import { T, validateSet, SIDES, GREEN, CHALLENGES, DECK_ORDER, MOVE_SWAPS } from '../games/guysvsgals/game.js';
 
 const SETS = Object.fromEntries(readdirSync('data/guysvsgals').filter((f) => f.endsWith('.json'))
   .map((f) => [f.slice(0, -5), JSON.parse(readFileSync(`data/guysvsgals/${f}`, 'utf8'))]));
@@ -53,7 +53,7 @@ test('the Family set is valid and has its decks for both sides, with their pictu
     assert.ok(half.stuff.length >= 50, 'stuff');
     assert.ok(half.pics.length >= 60, 'pics');
     assert.equal(half.lives, undefined, 'no Our Lives: every card is trivia');
-    assert.ok(half.moves.length >= 90, 'moves');
+    assert.ok(half.moves.length >= 60, 'moves');
     for (const p of half.pics) {
       assert.ok(existsSync(`public/games/guysvsgals/pics/${p.img}.png`), p.img);
       assert.ok(existsSync(`tv-app/FamilyGameNight/Assets.xcassets/GvgPic-${p.img}.imageset/${p.img}.png`), p.img);
@@ -357,27 +357,85 @@ test('Our Moves: the reader picks an actor, both act it out, and whoever shouts 
   msg(reader(), { t: 'actor', pid: G[0].id });
   msg(G[0], { t: 'ready' }); msg(reader(), { t: 'ready' });
   wait(T.moves);
+  // Time's up is not the end: the callers get a moment to say who got it at the buzzer.
+  assert.equal(g.phase, 'card');
+  assert.equal(g.card.stage, 'call');
+  assert.equal(room.publicView().game.timer.kind, 'call');
+  assert.equal(view(G[1]).me.canCall, false, 'the Guys at play (not acting) cannot call it');
+  assert.equal(view(G[0]).me.canCall, true, 'their actor can');
+  assert.equal(view(W[1]).me.canCall, true, 'and so can the readers’ team');
+  wait(T.call);
   assert.equal(g.result.timeout, true);
   assert.equal(g.pos, -4);
   wait(T.result);
   assert.equal(g.turn, 'gals');
 });
 
-test('one actor on the team: nobody to pick, straight to getting ready', () => {
-  const { g, room, W, begin, at, msg, reader } = setup({ gals: 1 });
+test('Our Moves at the buzzer: an actor calls who got it after the clock ran out', () => {
+  const { g, W, begin, msg, reader, at, wait } = setup();
   begin();
   at(4);
+  msg(reader(), { t: 'actor', pid: W[0].id });
+  msg(W[0], { t: 'ready' }); msg(reader(), { t: 'ready' });
+  wait(T.moves);
+  assert.equal(g.card.stage, 'call');
+  assert.throws(() => msg(W[1], { t: 'moves', side: 'gals' }), /call this one/);
+  msg(W[0], { t: 'moves', side: 'gals' });
+  assert.equal(g.result.right, true);
+  assert.equal(g.result.timeout, false);
+  assert.equal(g.pos, 5);
+});
+
+test('Our Moves: the actors can swap a charade they don’t know, twice, before the clock starts', () => {
+  const { g, room, W, begin, msg, view, reader, at } = setup();
+  begin();
+  at(4);
+  msg(reader(), { t: 'actor', pid: W[0].id });
+  msg(W[0], { t: 'ready' });
+  const first = g.card.m;
+  assert.equal(view(W[0]).me.canSwap, true);
+  assert.equal(room.publicView().game.card.swapsLeft, MOVE_SWAPS);
+  assert.throws(() => msg(W[1], { t: 'swap' }), /Only the actors/);
+  msg(reader(), { t: 'swap' });
+  assert.notEqual(g.card.m, first);
+  assert.deepEqual(room.publicView().game.card.ready, [], 'both read the new one');
+  msg(W[0], { t: 'swap' });
+  assert.equal(view(W[0]).me.canSwap, false);
+  assert.throws(() => msg(W[0], { t: 'swap' }), /No swaps left/);
+  msg(W[0], { t: 'ready' }); msg(reader(), { t: 'ready' });
+  assert.equal(g.card.stage, 'act');
+  assert.throws(() => msg(W[0], { t: 'swap' }), /before the clock/);
+});
+
+test('Our Moves: one actor ready, the clock starts anyway a little later', () => {
+  const { g, W, begin, msg, reader, at, wait } = setup();
+  begin();
+  at(4);
+  msg(reader(), { t: 'actor', pid: W[0].id });
+  msg(W[0], { t: 'ready' });
+  wait(T.readyGo - 100);
   assert.equal(g.card.stage, 'ready');
-  // An actor who has wandered off is not waited for, and the host can start the clock too.
-  room.setConnected(W[0].id, false);
-  msg(reader(), { t: 'ready' });
+  wait(200);
   assert.equal(g.card.stage, 'act');
 });
 
-test('Our Moves: the host or the TV can start the clock', () => {
-  const { g, room, begin, at } = setup({ gals: 1 });
+test('a team with one player here gets a question instead of a charade (nobody would be left to guess)', () => {
+  const { g, begin, at } = setup({ gals: 1 });
   begin();
   at(4);
+  assert.equal(g.card.deck, 'facts');
+});
+
+test('Our Moves: an actor who wandered off is not waited for, and the host or the TV can start the clock', () => {
+  const { g, room, W, begin, at, msg, reader } = setup({ gals: 3 });
+  begin();
+  at(4);
+  msg(reader(), { t: 'actor', pid: W[0].id });
+  room.setConnected(W[0].id, false);
+  msg(reader(), { t: 'ready' });
+  assert.equal(g.card.stage, 'act');
+  at(4);
+  msg(reader(), { t: 'actor', pid: W[1].id });
   room.act('advance');
   assert.equal(g.card.stage, 'act');
 });
@@ -761,14 +819,63 @@ test('the Grown-Ups set is valid, is where new games start, and the first player
   assert.throws(() => msg(G[0], { t: 'set', id: 'nope' }), /No such question set/);
 });
 
-test('P1: nobody can be removed once the game has started (no empty team, no blank reader)', () => {
-  const s = setup({ guys: 2, gals: 2 });
-  s.room.removePlayer(s.G[1].id);                                     // lobby: fine
+test('someone leaves mid-game: the host can remove them, and a teammate takes over reading', () => {
+  const s = setup({ guys: 3, gals: 2 });
   s.begin();
-  assert.throws(() => s.room.removePlayer(s.G[0].id), /before the game starts/);
-  assert.throws(() => s.room.act('removePlayer', { id: s.W[0].id }), /before the game starts/);
-  assert.match(s.room.hostView().room.removeBlocked, /before the game starts/);
-  assert.equal(s.room.players.length, 3);
+  assert.equal(s.room.hostView().room.removeBlocked, null);
+  const gone = s.reader();
+  s.room.act('removePlayer', { id: gone.id });
+  s.wait(50);
+  assert.notEqual(s.g.card.reader, gone.id);
+  assert.ok(s.G.some((p) => p.id === s.g.card.reader), 'another Guy reads');
+  assert.ok(s.view(s.reader()).me.canJudge);
+  s.judge(true);
+  assert.equal(s.g.pos, 1);
+});
+
+test('a reader whose phone dies hands the card to a teammate after a few seconds', () => {
+  const s = setup({ guys: 2, gals: 2 });
+  s.begin();
+  const first = s.reader();
+  s.room.setConnected(first.id, false);
+  s.wait(10);
+  s.wait(T.away - 100);
+  assert.equal(s.g.card.reader, first.id, 'a quick blip is not enough');
+  s.wait(200);
+  const next = s.reader();
+  assert.notEqual(next.id, first.id);
+  assert.equal(s.view(next).me.answer, s.g.card.a);
+  assert.match(s.room.publicView().game.log.at(-1), /takes over reading/);
+});
+
+test('a whole side leaves: the TV says so, someone switches over, and play goes on', () => {
+  const s = setup({ guys: 2, gals: 1 });
+  s.begin();   // the Gals answer, the Guys read
+  s.room.setConnected(s.W[0].id, false);
+  s.wait(10);
+  s.wait(T.away + 100);
+  assert.equal(s.room.publicView().game.away, 'gals');
+  // Sides are fixed, except to fill a side nobody is left on.
+  s.msg(s.G[1], { t: 'side', side: 'gals' });
+  s.wait(50);
+  assert.equal(s.room.publicView().game.away, undefined);
+  assert.ok(s.G[0].id === s.g.card.reader, 'the Guy left on the Guys reads');
+  // With the Gals back to one here and the Guys to one, nobody else may hop sides.
+  s.room.setConnected(s.W[0].id, true);
+  assert.throws(() => s.msg(s.W[0], { t: 'side', side: 'guys' }), /fixed/);
+});
+
+test('a player who joins mid-game picks their own side once', () => {
+  const s = setup({ guys: 1, gals: 1 });
+  s.room.setRoomSettings({ lateJoin: true });
+  s.begin();
+  const late = s.room.join({ name: 'Late' });
+  s.room.setConnected(late.id, true);
+  assert.equal(s.view(late).me.picked, false);
+  s.msg(late, { t: 'side', side: 'gals' });
+  assert.equal(s.view(late).me.side, 'gals');
+  assert.equal(s.view(late).me.picked, true);
+  assert.throws(() => s.msg(late, { t: 'side', side: 'guys' }), /fixed/);
 });
 
 test('P1: a card waiting for a reader who has gone away can be skipped by anyone who is here', () => {
@@ -812,4 +919,24 @@ test('P2: a small Our Pics deck is not dealt twice while the big decks still hav
   assert.ok(pics >= 10, `Our Pics still come up (${pics})`);
   assert.ok(repeats <= 2, `${repeats} repeated Our Pics in ${pics} pictures`);
   assert.ok(pics < 40, 'the other decks were dealt once the pictures had been seen');
+});
+
+test('a charade not started yet becomes a question when the team at play is down to one', () => {
+  const s = setup({ guys: 2, gals: 2 });
+  s.begin();
+  s.at(4);
+  assert.equal(s.g.card.deck, 'moves');
+  s.room.setConnected(s.W[1].id, false);
+  s.wait(10);
+  s.wait(T.away + 10);
+  assert.equal(s.g.card.deck, 'facts');
+  assert.equal(s.g.turn, 'gals');
+});
+
+test('every charade is short and broad: four words at most (Jason: "the charades are so specific")', () => {
+  for (const set of Object.values(SETS)) {
+    for (const half of [set.guyStuff, set.galStuff]) {
+      for (const { m } of half.moves) assert.ok(m.split(/\s+/).length <= 4 && m.length <= 26, `too specific to act: ${m}`);
+    }
+  }
 });

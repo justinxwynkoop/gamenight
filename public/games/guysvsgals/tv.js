@@ -160,14 +160,14 @@ function deckCard(g) {
     h('span', { class: `gv-chip ${c.about}` }, aboutText(c.about)),
     c.cat && !race ? h('span', { class: 'gv-chip ghost' }, c.cat) : null,
     c.of ? h('span', { class: 'gv-chip gv-qcount' }, `QUESTION ${c.q} OF ${c.of}`) : null);
-  const top = h('div', { class: 'gv-card-top' }, chips, c.deck === 'moves' && !result && c.stage === 'act' ? ring(g.timer) : null);
+  const top = h('div', { class: 'gv-card-top' }, chips, c.deck === 'moves' && !result && ['act', 'call'].includes(c.stage) ? ring(g.timer) : null);
   const stamp = c.challenged && !result ? h('div', { class: 'gv-stamp' }, 'CHALLENGE!') : null;
   let middle;
   let foot;
   const reader = c.reader?.name ?? '';
   if (c.deck === 'moves') {
     middle = h('div', { class: 'gv-moves' },
-      result ? h('div', { class: 'gv-q big' }, r.answer) : h('div', { class: 'gv-q big' }, c.stage === 'pick' ? 'CHARADES!' : c.stage === 'ready' ? 'GET READY!' : 'ACT IT OUT!'),
+      result ? h('div', { class: 'gv-q big' }, r.answer) : h('div', { class: 'gv-q big' }, c.stage === 'pick' ? 'CHARADES!' : c.stage === 'ready' ? 'GET READY!' : c.stage === 'call' ? 'TIME! WHO GOT IT?' : 'ACT IT OUT!'),
       h('div', { class: 'gv-actors' },
         h('span', { style: { '--c': teamOf(g, c.about)?.color } }, (c.ready ?? []).includes(c.reader?.id) ? '✅ ' : '🎭 ', reader),
         h('b', {}, 'VS'),
@@ -175,7 +175,8 @@ function deckCard(g) {
     foot = result ? null : c.stage === 'pick'
       ? `${reader} picks someone on the ${nameOf(g, g.turn)} to act with`
       : c.stage === 'ready' ? `${reader} and ${c.actor?.name ?? ''} are reading what to act out. The clock starts when both press Start on their phones`
-      : 'Both act out the same thing. Each team shouts at their own actor. First to say it wins!';
+      : c.stage === 'call' ? 'Did anyone get it right at the buzzer? Call it on a phone'
+      : 'Both act out the same thing. Each team shouts at their own actor. Close counts: first to say it wins!';
   } else {
     const parts = [];
     if (c.img) parts.push(pic(c.img));
@@ -335,11 +336,15 @@ export function render(v) {
   celebrate(champs ? `gv-${g.phase}-${champs}-${g.teams.map((x) => x.trophies).join('-')}` : null,
     [teamOf(g, champs)?.color ?? '#ffd23f', '#ffe14d', '#4cc9f0', '#ffffff'], g.phase === 'trophy' ? 'moment' : 'finale');
   if (center) requestAnimationFrame(() => fitCard(center));
-  if (race) return h('div', { class: `gv-tv gv-tv-board phase-${g.phase}` }, raceBoard(g, center), over, floats(g));
+  // A side with nobody left: the game waits, and says how to get going again.
+  const away = g.away ? h('div', { class: 'gv-away', style: { '--c': teamOf(g, g.away)?.color } },
+    h('b', {}, `WAITING FOR THE ${nameOf(g, g.away).toUpperCase()}`),
+    h('span', {}, `Nobody on the ${nameOf(g, g.away)} is here. Come back, or someone tap “Switch me” on their phone.`)) : null;
+  if (race) return h('div', { class: `gv-tv gv-tv-board phase-${g.phase}` }, raceBoard(g, center), away, over, floats(g));
   return h('div', { class: `gv-tv phase-${g.phase}` }, bg(),
     h('div', { class: 'gv-stage' }, teamPanel(g, 'guys'), h('div', { class: 'gv-center' }, center), teamPanel(g, 'gals')),
     strip,
-    over, floats(g));
+    away, over, floats(g));
 }
 
 /** A long question (or a picture, three answers and the answer at once) shrinks its lettering until the card fits
@@ -391,13 +396,15 @@ export function onChange(prev, view, sound) {
     else if (g.card.challenged && !p.card?.challenged) sound.play('dd');
     else if (g.card.stage !== p.card?.stage && ['guess', 'act'].includes(g.card.stage)) sound.play('lock');
     else if (g.card.stage === 'move' && p.card?.stage !== 'move') sound.play('correct');   // right: now pick a space
+    else if (g.card.stage === 'call' && p.card?.stage === 'act') sound.play('timeup');   // the charade clock ran out
   }
   if (g.phase === p.phase) return;
   switch (g.phase) {
     case 'card': if (p.phase === 'lobby') sound.play('roundstart'); break;
     case 'result':
       // (A right answer in the race already rang when the team started picking its space.)
-      if (p.card?.stage !== 'move') sound.play(g.result?.timeout ? 'timeup' : g.result?.moved ? 'correct' : 'wrong');
+      // (A charade that ran out of time already rang when the clock stopped.)
+      if (p.card?.stage !== 'move') sound.play(g.result?.timeout ? (p.card?.stage === 'call' ? 'wrong' : 'timeup') : g.result?.moved ? 'correct' : 'wrong');
       // The race: a wild card, a prisoner, a pawn across.
       if (g.result?.wild) setTimeout(() => sound.play('dd'), 700);
       else if (g.result?.captured) setTimeout(() => sound.play('lock'), 700);

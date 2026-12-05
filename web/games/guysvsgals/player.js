@@ -223,25 +223,30 @@ export function mount(container, { send }) {
       const otherReady = (c.ready ?? []).includes(me.reader ? c.actor?.id : c.reader?.id);
       if (me.canReady) {
         parts.push(h('div', { class: 'gv-pcard accent' }, chips(g, c), h('p', {}, 'You will act this out (no talking, no pointing at things!):'), h('div', { class: 'gv-move' }, me.move),
-          h('p', { class: 'dim' }, `${other} acts the same thing for the ${nameOf(g, me.reader ? g.turn : c.about)}. The clock starts when you have both pressed Start.`)),
+          h('p', { class: 'dim' }, `${other} acts the same thing for the ${nameOf(g, me.reader ? g.turn : c.about)}. Close counts: your team only needs the main word. The clock starts when you have both pressed Start.`)),
         me.ready
           ? h('p', { class: 'gv-ready-wait' }, `✓ You’re ready. Waiting for ${other}…`)
-          : h('button', { type: 'button', class: 'gv-ready', onclick: () => send({ t: 'ready' }) }, otherReady ? `Start! ${other} is ready` : 'I’m ready: Start'));
+          : h('button', { type: 'button', class: 'gv-ready', onclick: () => send({ t: 'ready' }) }, otherReady ? `Start! ${other} is ready` : 'I’m ready: Start'),
+        me.canSwap ? btn(`🔄 Don’t know it? Swap it (${c.swapsLeft ?? 0} left)`, 'gv-swap', () => send({ t: 'swap' })) : null);
       } else {
         parts.push(h('div', { class: 'gv-pcard accent' }, chips(g, c), h('div', { class: 'gv-pq' }, 'Get ready!'),
           h('p', { class: 'dim' }, `${reader} and ${c.actor?.name ?? ''} are reading what to act out. The clock starts when they are both ready.`)));
       }
       return parts;
     }
+    const call = c.stage === 'call';
     if (me.move) {
-      parts.push(h('div', { class: 'gv-pcard accent' }, chips(g, c), h('p', {}, 'Act this out (no talking, no pointing at things!):'), h('div', { class: 'gv-move' }, me.move),
-        h('p', { class: 'dim' }, me.reader ? `${c.actor?.name ?? ''} is acting the same thing for the ${nameOf(g, g.turn)}. Your team guesses yours.` : `${reader} is acting the same thing for the ${nameOf(g, c.about)}. Your team guesses yours.`)));
+      parts.push(h('div', { class: 'gv-pcard accent' }, chips(g, c), h('p', {}, call ? 'Time’s up! You were acting:' : 'Act this out (no talking, no pointing at things!):'), h('div', { class: 'gv-move' }, me.move),
+        call ? null : h('p', { class: 'dim' }, me.reader ? `${c.actor?.name ?? ''} is acting the same thing for the ${nameOf(g, g.turn)}. Your team guesses yours.` : `${reader} is acting the same thing for the ${nameOf(g, c.about)}. Your team guesses yours.`)));
+    } else if (call) {
+      parts.push(h('div', { class: 'gv-pcard accent' }, chips(g, c), h('div', { class: 'gv-pq' }, 'Time’s up!'),
+        h('p', { class: 'dim' }, me.canCall ? 'Did anyone get it right at the buzzer?' : 'Waiting for the call: did anyone get it at the buzzer?')));
     } else {
       parts.push(h('div', { class: 'gv-pcard accent' }, chips(g, c), h('div', { class: 'gv-pq' }, 'Shout it out!'),
         h('p', { class: 'dim' }, me.side === c.about ? `Guess what ${reader} is acting!` : `Guess what ${c.actor?.name ?? ''} is acting!`)));
     }
     if (me.canCall) {
-      parts.push(h('p', { class: 'dim' }, 'Who said it first?'), h('div', { class: 'gv-judge three' },
+      parts.push(h('p', { class: 'dim' }, `Who said it first? Close counts: the main word is enough.${me.move ? '' : ' Tap as soon as you hear it.'}`), h('div', { class: 'gv-judge three' },
         ['guys', 'gals'].map((s) => h('button', { type: 'button', 'data-side': s, style: { '--c': teamOf(g, s)?.color }, onclick: () => send({ t: 'moves', side: s }) }, `The ${nameOf(g, s)} got it`)),
         h('button', { type: 'button', class: 'nobody', onclick: () => send({ t: 'moves', side: null }) }, 'Nobody got it')));
     }
@@ -290,6 +295,22 @@ export function mount(container, { send }) {
     ];
   }
 
+  /** Mid-game: someone who came in late picks their side; and when a side has nobody left, anyone can go over. */
+  function sideNotice(g) {
+    if (['lobby', 'gameover'].includes(g.phase)) return null;
+    if (!g.me?.picked) {
+      return card(h('h2', {}, 'Which side are you on?'), h('p', { class: 'dim' }, 'You joined mid-game. Pick your side and you’re in.'), sidePicker(g));
+    }
+    if (g.away && g.away !== g.me?.side) {
+      const t = teamOf(g, g.away);
+      return h('div', { class: 'gv-pcard accent gv-away' },
+        h('h2', {}, `Nobody on the ${t?.name ?? ''} is here`),
+        h('p', { class: 'dim' }, 'The game waits for them. Or someone can switch sides to keep it going.'),
+        btn(`Switch me to the ${t?.name ?? ''}`, '', () => send({ t: 'side', side: g.away }), { 'data-side': g.away }));
+    }
+    return null;
+  }
+
   function waiting(g) {
     return card(h('h2', {}, g.line.text), g.line.next ? h('p', { class: 'dim' }, g.line.next) : null);
   }
@@ -305,8 +326,9 @@ export function mount(container, { send }) {
     const guessing = g.phase === 'card' && g.card?.stage === 'guess';
     const starting = g.phase === 'card' && g.card?.stage === 'ready';
     const stepping = g.phase === 'card' && g.card?.stage === 'move';
+    const calling = g.phase === 'card' && g.card?.stage === 'call';
     const newCard = g.phase === 'card' && (stuck || (g.me?.canStart && ['read', 'secret', 'pick'].includes(g.card?.stage)));
-    if (g.phase === 'card' && !guessing && !starting && !stepping && !newCard) return null;
+    if (g.phase === 'card' && !guessing && !starting && !stepping && !calling && !newCard) return null;
     if (newCard) {
       return h('details', { class: 'gv-pcard', open: stuck }, h('summary', {}, 'Someone gone quiet?'),
         h('p', { class: 'dim' }, stuck ? 'Nobody who can read this card is here. Skip it and the same team gets another.' : 'The reader is taking a while. You can skip this card and deal another.'),
@@ -314,7 +336,7 @@ export function mount(container, { send }) {
     }
     return h('details', { class: 'gv-pcard' }, h('summary', {}, 'Someone gone quiet?'),
       h('p', { class: 'dim' }, 'You started the game, so you can keep it moving.'),
-      btn(guessing ? 'Lock in their guesses now' : starting ? 'Start the clock now' : stepping ? 'Move the pawn for them' : 'Move on', '', () => send({ t: 'advance' })));
+      btn(guessing ? 'Lock in their guesses now' : starting ? 'Start the clock now' : stepping ? 'Move the pawn for them' : calling ? 'Nobody got it: move on' : 'Move on', '', () => send({ t: 'advance' })));
   }
 
   function refresh() {
@@ -328,7 +350,7 @@ export function mount(container, { send }) {
     else if (g.phase === 'trophy') body = trophyWon(g);
     else if (g.phase === 'gameover') body = gameover(g);
     else body = waiting(g);
-    setKids(container, h('div', { class: 'gv', style: g.card && (g.phase === 'card' || g.phase === 'result') ? { '--a': deckOf(g, g.card.deck).color, '--back': teamOf(g, g.card.about)?.color } : {} }, header(g), body,
+    setKids(container, h('div', { class: 'gv', style: g.card && (g.phase === 'card' || g.phase === 'result') ? { '--a': deckOf(g, g.card.deck).color, '--back': teamOf(g, g.card.about)?.color } : {} }, header(g), sideNotice(g), body,
       g.phase === 'lobby' || (g.phase === 'card' && g.card?.stage === 'move') ? null : h('div', { class: 'gv-pcard gv-ppath' }, isRace(g) ? miniBoard(g) : path(g, { compact: true })),
       helper(g), g.phase !== 'lobby' ? rules(g) : null, reacts(g)));
   }

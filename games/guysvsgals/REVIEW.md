@@ -14,7 +14,9 @@ Guys vs Gals was one of the nine games that felt flat. Every change here is chec
 
 ## Keep
 - Only the reader's phone (and the host) shows the answer.
-- Sides are fixed once the game starts.
+- Sides are fixed once the game starts, except: a late joiner picks theirs, anyone can fill a side with nobody left, and the host can move anyone.
+- Nobody leaving stops the game: a reader or actor gone for `T.away` hands the card to a teammate (`#seats()`), and `publicView().away` names a side with nobody here.
+- Charades are short and broad (four words at most, `test/guysvsgals.test.js` checks), and time running out asks who got it at the buzzer (stage `call`).
 - Clocks and pauses run from `tick()` and `room.now()`, never `setTimeout`, so the Apple TV, the browser TV and server mode agree.
 - Show moments come from the rules (`this.room.show?.say`, `crown`, `finalRound`, `show.lead` in `games/show.js`), never from a screen deciding on its own.
 

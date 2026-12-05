@@ -5827,9 +5827,18 @@
     // a trophy is won, before the next one goes on START
     moves: 6e4,
     // the clock on a charade
+    // Jason (Dec 5): "the flow when the timer runs out sucks". Time's up is not the end of a charade: someone shouted it at the
+    // buzzer more often than not, so the callers get a moment to say who.
+    call: 2e4,
+    // after the charade clock: who got it at the buzzer, before nobody did
+    readyGo: 15e3,
+    // one actor has pressed Start: the other has this long before the clock starts anyway
+    away: 8e3,
+    // a reader or actor whose phone has dropped this long hands their job to a teammate
     move: 2e4
     // the race: picking the space to step onto, before the pawn steps by itself
   };
+  var MOVE_SWAPS = 2;
   var MAX_SEEN3 = 4e3;
   var REACTIONS2 = ["\u{1F602}", "\u{1F525}", "\u{1F631}", "\u{1F44F}", "\u{1F644}", "\u{1F4AA}"];
   var REACTION_MS = 4500;
@@ -5871,7 +5880,7 @@
   }
   var keyOf2 = (s) => String(s).trim().toLowerCase().slice(0, 120);
   var cardKey = (deck, x) => `${deck}:${keyOf2(x.q ?? x.m ?? "")}`;
-  var _GuysVsGalsGame_instances, reset_fn3, isRace_fn, changed_fn6, now_fn4, setTimer_fn4, note_fn2, team_fn, sideOfTeam_fn, sideOf_fn, members_fn3, here_fn, name_fn2, pname_fn, dress_fn, stuck_fn, sets_fn2, buildDeck_fn2, draw_fn2, hasLives_fn, path_fn, deckFor_fn, unseen_fn, score_fn, nextReader_fn, deal_fn, act_fn, actors_fn, startMoves_fn, guessers_fn, judges_fn, judgeSide_fn, mayJudge_fn, lockGuess_fn, movesDone_fn, answered_fn, rightChoice_fn, outcome_fn, next_fn, winTrophy_fn, newTrophy_fn, crowd_fn, end_fn3, newRace_fn, pawn_fn, steps_fn, defaultStep_fn, dealRace_fn, raceQuestion_fn, movePawn_fn, raceWon_fn, wild_fn, capture_fn, raceAnswered_fn, raceResolve_fn, raceAfter_fn, raceView_fn, lobby_fn, starter_fn3, timerView_fn3, line_fn3, teamsView_fn, cardView_fn;
+  var _GuysVsGalsGame_instances, reset_fn3, isRace_fn, changed_fn6, now_fn4, setTimer_fn4, note_fn2, team_fn, sideOfTeam_fn, sideOf_fn, members_fn3, here_fn, name_fn2, pname_fn, dress_fn, gone_fn, sideAway_fn, standIn_fn, seats_fn, stuck_fn, sets_fn2, buildDeck_fn2, draw_fn2, hasLives_fn, path_fn, deckFor_fn, unseen_fn, score_fn, nextReader_fn, deal_fn, act_fn, actors_fn, startMoves_fn, timeUp_fn2, guessers_fn, judges_fn, judgeSide_fn, mayJudge_fn, lockGuess_fn, mayCall_fn, movesDone_fn, answered_fn, rightChoice_fn, outcome_fn, next_fn, winTrophy_fn, newTrophy_fn, crowd_fn, end_fn3, newRace_fn, pawn_fn, steps_fn, defaultStep_fn, dealRace_fn, raceQuestion_fn, movePawn_fn, raceWon_fn, wild_fn, capture_fn, raceAnswered_fn, raceResolve_fn, raceAfter_fn, raceView_fn, lobby_fn, starter_fn3, timerView_fn3, line_fn3, teamsView_fn, cardView_fn;
   var GuysVsGalsGame = class {
     constructor(room) {
       __privateAdd(this, _GuysVsGalsGame_instances);
@@ -5881,6 +5890,7 @@
       this.reactions = [];
       this.reactionN = 0;
       this.lastReact = {};
+      this.awayAt = {};
       __privateMethod(this, _GuysVsGalsGame_instances, reset_fn3).call(this);
     }
     // ---------- the room's side of the contract ----------
@@ -5910,6 +5920,7 @@
         t.fire();
         return;
       }
+      __privateMethod(this, _GuysVsGalsGame_instances, seats_fn).call(this);
       const c = this.card;
       if (this.phase === "card" && c?.stage === "guess") {
         const here = __privateMethod(this, _GuysVsGalsGame_instances, guessers_fn).call(this).filter((id) => this.room.connected.has(id));
@@ -5920,12 +5931,18 @@
         __privateMethod(this, _GuysVsGalsGame_instances, changed_fn6).call(this);
       }
     }
-    /** The reader, the actor and the two teams are all dealt in, so nobody can be removed once the game has started. */
+    /** Anyone can be removed, even mid-game (Jason: "if someone leaves it's hard to keep going"): a teammate takes over their
+     *  job on the card at the next tick (see #seats). */
     removeBlocked() {
-      return this.phase === "lobby" ? null : "Players can only be removed before the game starts (end the game first, or skip the card)";
+      return null;
+    }
+    awaySide() {
+      if (this.phase === "lobby" || this.phase === "gameover") return null;
+      return SIDE_ORDER.find((s) => __privateMethod(this, _GuysVsGalsGame_instances, sideAway_fn).call(this, s)) ?? null;
     }
     playerRemoved(id) {
       delete this.picked[id];
+      delete this.awayAt[id];
       if (this.card) {
         delete this.card.votes[id];
         this.card.voteOrder = this.card.voteOrder.filter((x) => x !== id);
@@ -5966,9 +5983,11 @@
       }
       __privateMethod(this, _GuysVsGalsGame_instances, deal_fn).call(this);
     }
-    /** An actor has read the card and is ready. The clock starts once both are (someone who wandered off is not waited for). */
+    /** An actor has read the card and is ready. The clock starts once both are (someone who wandered off is not waited
+     *  for), or T.readyGo after the first one is, so one slow phone does not hold the room up. */
     movesReady(by) {
       const c = this.card;
+      if (this.phase === "card" && c?.stage === "act" && (by === "host" || __privateMethod(this, _GuysVsGalsGame_instances, actors_fn).call(this).includes(by?.id))) return;
       if (this.phase !== "card" || c?.stage !== "ready") fail("No charade to start right now");
       if (by !== "host") {
         if (!__privateMethod(this, _GuysVsGalsGame_instances, actors_fn).call(this).includes(by.id)) fail("Only the two actors can start the clock");
@@ -5976,6 +5995,28 @@
       }
       const waiting = __privateMethod(this, _GuysVsGalsGame_instances, actors_fn).call(this).filter((id) => !c.ready?.[id] && this.room.connected.has(id));
       if (by === "host" || !waiting.length) __privateMethod(this, _GuysVsGalsGame_instances, startMoves_fn).call(this);
+      else if (!this.timer) __privateMethod(this, _GuysVsGalsGame_instances, setTimer_fn4).call(this, T4.readyGo, () => {
+        if (this.card?.stage === "ready") {
+          __privateMethod(this, _GuysVsGalsGame_instances, startMoves_fn).call(this);
+          __privateMethod(this, _GuysVsGalsGame_instances, changed_fn6).call(this);
+        }
+      });
+      __privateMethod(this, _GuysVsGalsGame_instances, changed_fn6).call(this);
+    }
+    /** An actor doesn't know the charade (or can't act it): another from the same deck, before the clock starts. */
+    swapMove(by) {
+      const c = this.card;
+      if (this.phase !== "card" || c?.deck !== "moves" || c.stage !== "ready") fail("You can only swap a charade before the clock starts");
+      if (by !== "host" && !__privateMethod(this, _GuysVsGalsGame_instances, actors_fn).call(this).includes(by.id)) fail("Only the actors can swap it");
+      if ((c.swaps ?? 0) >= MOVE_SWAPS) fail("No swaps left on this one");
+      const pile = this.deck[SIDES[this.turn].asks].moves;
+      let item = null;
+      for (let i = 0; i < 6 && (!item || item.m === c.m); i++) item = __privateMethod(this, _GuysVsGalsGame_instances, draw_fn2).call(this, "moves", pile);
+      if (!item || item.m === c.m) fail("No other charades in this set");
+      c.m = item.m;
+      c.swaps = (c.swaps ?? 0) + 1;
+      c.ready = {};
+      this.timer = null;
       __privateMethod(this, _GuysVsGalsGame_instances, changed_fn6).call(this);
     }
     /** Right or wrong, for an Our Facts, Stuff or Pics card (the reader's phone, or the host). */
@@ -6032,11 +6073,11 @@
       __privateMethod(this, _GuysVsGalsGame_instances, act_fn).call(this, id);
       __privateMethod(this, _GuysVsGalsGame_instances, changed_fn6).call(this);
     }
-    /** Who shouted the charade first: a side, or nobody. */
+    /** Who shouted the charade first: a side, or nobody (while it is being acted, or at the buzzer). */
     movesWinner(by, side) {
       const c = this.card;
-      if (this.phase !== "card" || c?.stage !== "act") fail("No charade right now");
-      if (by !== "host" && __privateMethod(this, _GuysVsGalsGame_instances, sideOf_fn).call(this, by) !== c.about) fail(`The ${__privateMethod(this, _GuysVsGalsGame_instances, name_fn2).call(this, c.about)} call this one`);
+      if (this.phase !== "card" || !["act", "call"].includes(c?.stage)) fail("No charade right now");
+      if (!__privateMethod(this, _GuysVsGalsGame_instances, mayCall_fn).call(this, by)) fail(`The ${__privateMethod(this, _GuysVsGalsGame_instances, name_fn2).call(this, c.about)} call this one`);
       if (side && !SIDES[side]) fail("Pick the Guys, the Gals or nobody");
       __privateMethod(this, _GuysVsGalsGame_instances, movesDone_fn).call(this, side || null, false);
     }
@@ -6081,6 +6122,10 @@
       }
       if (this.phase === "card" && this.card?.stage === "ready") {
         this.movesReady("host");
+        return;
+      }
+      if (this.phase === "card" && this.card?.stage === "call") {
+        __privateMethod(this, _GuysVsGalsGame_instances, movesDone_fn).call(this, null, true);
         return;
       }
       if (this.phase === "card" && this.card?.stage === "move") {
@@ -6179,13 +6224,24 @@
       this.settings.pawns = v;
       __privateMethod(this, _GuysVsGalsGame_instances, changed_fn6).call(this);
     }
-    /** A player picks their side (in the lobby; the host can also move people between teams). */
-    setSide(player, side) {
+    /** A player picks their side. In the lobby, any time. Once the game is on: someone who came in late (the room put them
+     *  on a team, they never picked), anyone moving over to a side with nobody left, or the host moving anybody. */
+    setSide(player, side, host = false) {
       if (!SIDES[side]) fail("Pick the Guys or the Gals");
-      if (this.phase !== "lobby" && __privateMethod(this, _GuysVsGalsGame_instances, sideOf_fn).call(this, player)) fail("Sides are fixed once the game starts");
       const t = __privateMethod(this, _GuysVsGalsGame_instances, team_fn).call(this, side) ?? fail("No such team");
-      this.room.setPlayerTeam(player.id, t.id);
+      if (this.phase === "lobby" || !player.teamId) this.room.setPlayerTeam(player.id, t.id);
+      else {
+        const mine = __privateMethod(this, _GuysVsGalsGame_instances, sideOf_fn).call(this, player);
+        if (mine !== side && !host && this.picked[player.id] && !__privateMethod(this, _GuysVsGalsGame_instances, sideAway_fn).call(this, side)) fail("Sides are fixed once the game starts");
+        player.teamId = t.id;
+        if (this.card) {
+          delete this.card.votes[player.id];
+          this.card.voteOrder = this.card.voteOrder.filter((x) => x !== player.id);
+        }
+        if (mine !== side) __privateMethod(this, _GuysVsGalsGame_instances, note_fn2).call(this, `${player.name} joins the ${__privateMethod(this, _GuysVsGalsGame_instances, name_fn2).call(this, side)}`);
+      }
       this.picked[player.id] = true;
+      __privateMethod(this, _GuysVsGalsGame_instances, seats_fn).call(this);
       __privateMethod(this, _GuysVsGalsGame_instances, changed_fn6).call(this);
     }
     /** Emoji from any phone, floating up on the TV for a few seconds. */
@@ -6218,6 +6274,8 @@
           return this.pickActor("host", a.pid);
         case "movesReady":
           return this.movesReady("host");
+        case "swap":
+          return this.swapMove("host");
         case "space":
           return this.pickSpace("host", a.k);
         case "nudge":
@@ -6236,9 +6294,8 @@
         case "setPawns":
           return this.setPawns(a.n);
         case "setSide":
-          return this.setSide(this.room.player(String(a.pid ?? "")), String(a.side ?? ""));
+          return this.setSide(this.room.player(String(a.pid ?? "")), String(a.side ?? ""), true);
         case "kick":
-          if (this.phase !== "lobby") fail("Players can only be removed before the game starts");
           return this.room.removePlayer(String(a.pid ?? a.id ?? ""));
         default:
           throw new GameError(`Unknown action ${action}`);
@@ -6281,6 +6338,9 @@
           return void 0;
         case "ready":
           this.movesReady(player);
+          return void 0;
+        case "swap":
+          this.swapMove(player);
           return void 0;
         case "space":
           this.pickSpace(player, msg.k);
@@ -6326,6 +6386,8 @@
         log: this.log.slice()
       };
       if (this.lastMove) v.lastMove = { ...this.lastMove };
+      const away = this.awaySide();
+      if (away) v.away = away;
       if (this.race && this.phase !== "lobby") v.race = __privateMethod(this, _GuysVsGalsGame_instances, raceView_fn).call(this);
       if (this.phase === "lobby") {
         v.sets = this.room.listContent(GAME6).map((s) => ({ id: s.id, title: s.title })).slice(0, 40);
@@ -6365,10 +6427,11 @@
           me.move = c.m;
           me.canReady = true;
           me.ready = !!c.ready?.[player.id];
+          me.canSwap = (c.swaps ?? 0) < MOVE_SWAPS;
         }
         if (c.stage === "move") me.canMove = side === this.turn;
-        if (c.stage === "act") {
-          me.canCall = side === reading;
+        if (c.stage === "act" || c.stage === "call") {
+          me.canCall = __privateMethod(this, _GuysVsGalsGame_instances, mayCall_fn).call(this, player);
           if (me.reader || me.actor) me.move = c.m;
         }
         me.canChallenge = !!(!__privateMethod(this, _GuysVsGalsGame_instances, isRace_fn).call(this) && this.settings.challenges && side === this.turn && !c.challenged && c.deck !== "moves" && (c.stage === "read" || c.stage === "guess") && this.tokens[side] > 0 && __privateMethod(this, _GuysVsGalsGame_instances, members_fn3).call(this, reading).some((p) => p.id !== c.reader));
@@ -6450,7 +6513,8 @@
       }
       if (this.phase === "card") {
         if (!this.card || !DECKS[this.card.deck]) __privateMethod(this, _GuysVsGalsGame_instances, deal_fn).call(this);
-        else if (this.card.stage === "act") __privateMethod(this, _GuysVsGalsGame_instances, setTimer_fn4).call(this, T4.moves, () => __privateMethod(this, _GuysVsGalsGame_instances, movesDone_fn).call(this, null, true), "moves");
+        else if (this.card.stage === "act") __privateMethod(this, _GuysVsGalsGame_instances, setTimer_fn4).call(this, T4.moves, () => __privateMethod(this, _GuysVsGalsGame_instances, timeUp_fn2).call(this), "moves");
+        else if (this.card.stage === "call") __privateMethod(this, _GuysVsGalsGame_instances, setTimer_fn4).call(this, T4.call, () => __privateMethod(this, _GuysVsGalsGame_instances, movesDone_fn).call(this, null, true), "call");
         else if (this.card.stage === "move") {
           const steps = this.card.moves?.length ? this.card.moves : __privateMethod(this, _GuysVsGalsGame_instances, steps_fn).call(this, this.turn);
           this.card.moves = steps;
@@ -6537,6 +6601,66 @@
       t.color = SIDES[side].color;
     }
   };
+  // ---------- people coming and going ----------
+  /** True when a player has left the room, is on another side now, or their phone has been gone for T.away. */
+  gone_fn = function(id, side = null) {
+    const p = id ? this.room.players.find((x) => x.id === id) : null;
+    if (!p) return true;
+    if (side && __privateMethod(this, _GuysVsGalsGame_instances, sideOf_fn).call(this, p) !== side) return true;
+    if (this.room.connected.has(id)) return false;
+    return this.awayAt[id] !== void 0 && __privateMethod(this, _GuysVsGalsGame_instances, now_fn4).call(this) - this.awayAt[id] >= T4.away;
+  };
+  /** A side with nobody here: the game waits on the TV until someone comes back or switches over. */
+  sideAway_fn = function(side) {
+    return !__privateMethod(this, _GuysVsGalsGame_instances, members_fn3).call(this, side).some((p) => !__privateMethod(this, _GuysVsGalsGame_instances, gone_fn).call(this, p.id, side));
+  };
+  /** Someone else on `side` who is here, taking turns like readers do (null when nobody is). */
+  standIn_fn = function(side, not = []) {
+    const pool = __privateMethod(this, _GuysVsGalsGame_instances, here_fn).call(this, side).filter((p2) => !not.includes(p2.id));
+    if (!pool.length) return null;
+    const p = pool[this.readerN[side] % pool.length];
+    this.readerN[side] += 1;
+    return p.id;
+  };
+  /** Keeps every job on the card filled: a reader or actor who left (or whose phone died) hands it to a teammate. */
+  seats_fn = function() {
+    const now = __privateMethod(this, _GuysVsGalsGame_instances, now_fn4).call(this);
+    for (const p of this.room.players) {
+      if (this.room.connected.has(p.id)) delete this.awayAt[p.id];
+      else if (this.awayAt[p.id] === void 0) this.awayAt[p.id] = now;
+    }
+    const away = this.awaySide();
+    let changed = away !== this.lastAway;
+    this.lastAway = away;
+    const c = this.card;
+    if (this.phase !== "card" || !c) {
+      if (changed) __privateMethod(this, _GuysVsGalsGame_instances, changed_fn6).call(this);
+      return;
+    }
+    if (["read", "secret", "pick", "ready"].includes(c.stage) && !c.challenged && __privateMethod(this, _GuysVsGalsGame_instances, gone_fn).call(this, c.reader, c.about)) {
+      const id = __privateMethod(this, _GuysVsGalsGame_instances, standIn_fn).call(this, c.about, [c.reader, c.actor]);
+      if (id) {
+        if (c.ready) delete c.ready[c.reader];
+        c.reader = id;
+        __privateMethod(this, _GuysVsGalsGame_instances, note_fn2).call(this, `${__privateMethod(this, _GuysVsGalsGame_instances, pname_fn).call(this, id)} takes over reading`);
+        changed = true;
+      }
+    }
+    if (c.deck === "moves" && c.stage === "ready" && __privateMethod(this, _GuysVsGalsGame_instances, gone_fn).call(this, c.actor, this.turn)) {
+      const id = __privateMethod(this, _GuysVsGalsGame_instances, standIn_fn).call(this, this.turn, [c.actor]);
+      if (id) {
+        if (c.ready) delete c.ready[c.actor];
+        c.actor = id;
+        changed = true;
+      }
+    }
+    if (c.deck === "moves" && ["pick", "ready"].includes(c.stage) && !away && __privateMethod(this, _GuysVsGalsGame_instances, members_fn3).call(this, this.turn).filter((p) => !__privateMethod(this, _GuysVsGalsGame_instances, gone_fn).call(this, p.id, this.turn)).length < 2) {
+      this.readerN[c.about] = Math.max(0, this.readerN[c.about] - 1);
+      __privateMethod(this, _GuysVsGalsGame_instances, deal_fn).call(this);
+      return;
+    }
+    if (changed) __privateMethod(this, _GuysVsGalsGame_instances, changed_fn6).call(this);
+  };
   /** The card is waiting for someone who is not here (the reader and everyone who could stand in for them): then
    *  anyone who is here may throw the card out and deal another. */
   stuck_fn = function() {
@@ -6618,6 +6742,7 @@
       const other = ["facts", "stuff", "pics"].find((d) => d !== want && piles[d]?.length && __privateMethod(this, _GuysVsGalsGame_instances, unseen_fn).call(this, d, piles[d]));
       if (other) return other;
     }
+    if (want === "moves" && __privateMethod(this, _GuysVsGalsGame_instances, here_fn).call(this, side).length < 2) want = "facts";
     for (const d of [want, "facts", "stuff"]) if (piles[d]?.length) return d;
     return "facts";
   };
@@ -6665,8 +6790,10 @@
       pick: null,
       actor: null
     };
-    if (d === "moves") c.m = item.m;
-    else {
+    if (d === "moves") {
+      c.m = item.m;
+      c.swaps = 0;
+    } else {
       c.q = item.q;
       if (item.choices) c.choices = item.choices.slice();
       if (d !== "lives") c.a = item.a;
@@ -6700,7 +6827,15 @@
   };
   startMoves_fn = function() {
     this.card.stage = "act";
-    __privateMethod(this, _GuysVsGalsGame_instances, setTimer_fn4).call(this, T4.moves, () => __privateMethod(this, _GuysVsGalsGame_instances, movesDone_fn).call(this, null, true), "moves");
+    __privateMethod(this, _GuysVsGalsGame_instances, setTimer_fn4).call(this, T4.moves, () => __privateMethod(this, _GuysVsGalsGame_instances, timeUp_fn2).call(this), "moves");
+  };
+  /** The charade clock ran out: the callers say who got it at the buzzer, or that nobody did. */
+  timeUp_fn2 = function() {
+    const c = this.card;
+    if (this.phase !== "card" || c?.stage !== "act") return;
+    c.stage = "call";
+    __privateMethod(this, _GuysVsGalsGame_instances, setTimer_fn4).call(this, T4.call, () => __privateMethod(this, _GuysVsGalsGame_instances, movesDone_fn).call(this, null, true), "call");
+    __privateMethod(this, _GuysVsGalsGame_instances, changed_fn6).call(this);
   };
   /** Who guesses an Our Lives card: the team at play, or, on a challenge, the reader's teammates. */
   guessers_fn = function() {
@@ -6730,8 +6865,16 @@
     c.pick = this.teamPick();
     __privateMethod(this, _GuysVsGalsGame_instances, answered_fn).call(this, c.pick !== null && c.pick === c.secret);
   };
+  /** Who may say who got a charade: the readers' team (their own actor is the reader, so they are watching both), either
+   *  actor, or the host. */
+  mayCall_fn = function(by) {
+    if (by === "host") return true;
+    const c = this.card;
+    return __privateMethod(this, _GuysVsGalsGame_instances, sideOf_fn).call(this, by) === c.about || __privateMethod(this, _GuysVsGalsGame_instances, actors_fn).call(this).includes(by?.id);
+  };
   movesDone_fn = function(side, timeout) {
     const at = this.turn;
+    this.timer = null;
     if (side === at) __privateMethod(this, _GuysVsGalsGame_instances, outcome_fn).call(this, { right: true, moveSide: at, next: at, timeout });
     else if (side) __privateMethod(this, _GuysVsGalsGame_instances, outcome_fn).call(this, { right: false, moveSide: side, next: side, timeout, stolen: true });
     else __privateMethod(this, _GuysVsGalsGame_instances, outcome_fn).call(this, { right: false, moveSide: null, next: SIDES[at].other, timeout });
@@ -7071,6 +7214,7 @@
         if (c.deck === "moves") {
           if (c.stage === "pick") return { text: `${who}: Our Moves`, next: `${reader} picks someone on the ${__privateMethod(this, _GuysVsGalsGame_instances, name_fn2).call(this, this.turn)} to act with` };
           if (c.stage === "ready") return { text: "Get ready!", next: `${reader} and ${__privateMethod(this, _GuysVsGalsGame_instances, pname_fn).call(this, c.actor)} read what to act out. The clock starts when both press Start` };
+          if (c.stage === "call") return { text: "Time\u2019s up!", next: "Did anyone get it at the buzzer? Call it on a phone" };
           return { text: "Act it out!", next: `${reader} and ${__privateMethod(this, _GuysVsGalsGame_instances, pname_fn).call(this, c.actor)} act out the same thing. Shout it first!` };
         }
         if (c.challenged) {
@@ -7133,6 +7277,7 @@
     };
     if (c.actor) v.actor = { id: c.actor, name: __privateMethod(this, _GuysVsGalsGame_instances, pname_fn).call(this, c.actor) };
     if (c.stage === "ready") v.ready = Object.keys(c.ready ?? {});
+    if (c.deck === "moves" && c.stage === "ready") v.swapsLeft = Math.max(0, MOVE_SWAPS - (c.swaps ?? 0));
     if (c.stage === "move") {
       v.moves = (c.moves ?? []).map((s) => ({ ...s }));
       v.answer = c.a;
