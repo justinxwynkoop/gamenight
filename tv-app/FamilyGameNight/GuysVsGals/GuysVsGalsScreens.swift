@@ -883,8 +883,13 @@ private struct GvgDeckCard: View {
                       font: result ? nil : GV.bangers(96))
                 HStack(spacing: 30) {
                     actor("\(c.isReady(c.reader) ? "✅" : "🎭") \(c.reader.name)", side: c.about)
-                    Text("VS").font(GV.bangers(60)).foregroundStyle(GV.ink)
-                    actor("\(c.isReady(c.actor) ? "✅" : "🎭") \(c.actor?.name ?? "?")", side: game.turn ?? GuysVsGalsState.otherSide(c.about))
+                    if c.solo == true {
+                        Text("FOR THE").font(GV.bangers(60)).foregroundStyle(GV.ink)
+                        actor(game.name(game.turn), side: game.turn ?? GuysVsGalsState.otherSide(c.about))
+                    } else {
+                        Text("VS").font(GV.bangers(60)).foregroundStyle(GV.ink)
+                        actor("\(c.isReady(c.actor) ? "✅" : "🎭") \(c.actor?.name ?? "?")", side: game.turn ?? GuysVsGalsState.otherSide(c.about))
+                    }
                 }
             }
         } else {
@@ -984,6 +989,8 @@ private struct GvgDeckCard: View {
         case "moves":
             if c.stage == "ready" { return "\(reader) and \(c.actor?.name ?? "") are reading what to act out. The clock starts when both press Start on their phones" }
             if c.stage == "call" { return "Did anyone get it right at the buzzer? Call it on a phone" }
+            if c.solo == true, c.stage == "ready" { return "\(reader) is reading what to act out for the \(turn). The clock starts when they press Start" }
+            if c.solo == true { return "\(reader) acts it out. The \(turn) shout the answer! Close counts" }
             return c.stage == "pick" ? "\(reader) picks someone on the \(turn) to act with"
                 : "Both act out the same thing. Each team shouts at their own actor. Close counts: first to say it wins!"
         case "lives":

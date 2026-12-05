@@ -330,8 +330,8 @@ Gals), and readers take turns. The space the trophy is on picks the deck:
   the main word is enough. Either actor can **Swap** a charade they don't know (twice) before pressing Start; the
   one-minute clock starts when both have pressed Start, or 15 seconds after the first one did. The reader's team or
   either actor taps who said it first. When time runs out it's **Time! Who got it?**: 20 more seconds to call someone who
-  got it at the buzzer, else nobody did. A team with only one player here gets a question instead (nobody would be left
-  to guess).
+  got it at the buzzer, else nobody did. With only one player here on the answering team, the reader acts on their
+  own and that player guesses (the reader's team stays quiet).
 - **Green**: any deck but Our Moves.
 
 **Right** pulls the trophy one space toward the answering team, and they get another card. **Wrong** hands the turn to

@@ -217,6 +217,20 @@ export function mount(container, { send }) {
       } else parts.push(h('div', { class: 'gv-pcard accent' }, chips(g, c), h('div', { class: 'gv-pq' }, 'Charades!'), h('p', { class: 'dim' }, `${reader} is picking someone on your team to act with.`)));
       return parts;
     }
+    const turn = nameOf(g, g.turn);
+    if (c.solo && c.stage === 'ready') {
+      // One player on the team at play: the reader acts on their own and that player guesses.
+      if (me.canReady) {
+        parts.push(h('div', { class: 'gv-pcard accent' }, chips(g, c), h('p', {}, `You act this out for the ${turn} to guess (no talking, no pointing at things!):`), h('div', { class: 'gv-move' }, me.move),
+          h('p', { class: 'dim' }, 'Your own team stays quiet this time. Close counts: they only need the main word. The clock starts when you press Start.')),
+        h('button', { type: 'button', class: 'gv-ready', onclick: () => send({ t: 'ready' }) }, 'I’m ready: Start'),
+        me.canSwap ? btn(`🔄 Don’t know it? Swap it (${c.swapsLeft ?? 0} left)`, 'gv-swap', () => send({ t: 'swap' })) : null);
+      } else {
+        parts.push(h('div', { class: 'gv-pcard accent' }, chips(g, c), h('div', { class: 'gv-pq' }, 'Get ready!'),
+          h('p', { class: 'dim' }, me.side === g.turn ? `${reader} is going to act something out for you. Shout it out!` : `${reader} is reading what to act out for the ${turn}.`)));
+      }
+      return parts;
+    }
     if (c.stage === 'ready') {
       // Both actors read the card first. The clock only starts once both have pressed Start.
       const other = me.reader ? c.actor?.name ?? '' : reader;
@@ -237,17 +251,18 @@ export function mount(container, { send }) {
     const call = c.stage === 'call';
     if (me.move) {
       parts.push(h('div', { class: 'gv-pcard accent' }, chips(g, c), h('p', {}, call ? 'Time’s up! You were acting:' : 'Act this out (no talking, no pointing at things!):'), h('div', { class: 'gv-move' }, me.move),
-        call ? null : h('p', { class: 'dim' }, me.reader ? `${c.actor?.name ?? ''} is acting the same thing for the ${nameOf(g, g.turn)}. Your team guesses yours.` : `${reader} is acting the same thing for the ${nameOf(g, c.about)}. Your team guesses yours.`)));
+        call ? null : h('p', { class: 'dim' }, c.solo ? `The ${turn} guess. Your own team stays quiet.` : me.reader ? `${c.actor?.name ?? ''} is acting the same thing for the ${turn}. Your team guesses yours.` : `${reader} is acting the same thing for the ${nameOf(g, c.about)}. Your team guesses yours.`)));
     } else if (call) {
       parts.push(h('div', { class: 'gv-pcard accent' }, chips(g, c), h('div', { class: 'gv-pq' }, 'Time’s up!'),
         h('p', { class: 'dim' }, me.canCall ? 'Did anyone get it right at the buzzer?' : 'Waiting for the call: did anyone get it at the buzzer?')));
     } else {
       parts.push(h('div', { class: 'gv-pcard accent' }, chips(g, c), h('div', { class: 'gv-pq' }, 'Shout it out!'),
-        h('p', { class: 'dim' }, me.side === c.about ? `Guess what ${reader} is acting!` : `Guess what ${c.actor?.name ?? ''} is acting!`)));
+        h('p', { class: 'dim' }, c.solo ? (me.side === g.turn ? `Guess what ${reader} is acting!` : `${reader} is acting for the ${turn}. Stay quiet, and tap when they get it.`)
+          : me.side === c.about ? `Guess what ${reader} is acting!` : `Guess what ${c.actor?.name ?? ''} is acting!`)));
     }
     if (me.canCall) {
       parts.push(h('p', { class: 'dim' }, `Who said it first? Close counts: the main word is enough.${me.move ? '' : ' Tap as soon as you hear it.'}`), h('div', { class: 'gv-judge three' },
-        ['guys', 'gals'].map((s) => h('button', { type: 'button', 'data-side': s, style: { '--c': teamOf(g, s)?.color }, onclick: () => send({ t: 'moves', side: s }) }, `The ${nameOf(g, s)} got it`)),
+        (c.solo ? [g.turn] : ['guys', 'gals']).map((s) => h('button', { type: 'button', 'data-side': s, style: { '--c': teamOf(g, s)?.color }, onclick: () => send({ t: 'moves', side: s }) }, `The ${nameOf(g, s)} got it`)),
         h('button', { type: 'button', class: 'nobody', onclick: () => send({ t: 'moves', side: null }) }, 'Nobody got it')));
     }
     return parts;

@@ -87,6 +87,8 @@ struct GvgCard: Decodable, Equatable {
     var reader: GvgPerson
     /// Our Moves: who acts for the answering team.
     var actor: GvgPerson?
+    /// Our Moves with one player on the team at play: only the reader acts, and that player guesses.
+    var solo: Bool?
     /// Our Moves, before the clock starts ("ready"): which of the two actors have pressed Start.
     var ready: [String]?
     /// Whether this actor has pressed Start.

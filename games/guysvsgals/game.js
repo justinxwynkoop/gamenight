@@ -306,21 +306,21 @@ export class GuysVsGalsGame {
         changed = true;
       }
     }
+    // A charade not yet started, and the team at play is down to one here: the reader acts on their own, and that one
+    // player guesses (Jason, Dec 5: "Charade is gone", when a one-player team got questions instead).
+    if (c.deck === 'moves' && ['pick', 'ready'].includes(c.stage) && !c.solo && !away && this.#present(this.turn).length < 2) {
+      if (c.ready && c.actor) delete c.ready[c.actor];
+      this.#solo();
+      changed = true;
+    }
     // The actor on the team at play, before the clock starts.
-    if (c.deck === 'moves' && c.stage === 'ready' && this.#gone(c.actor, this.turn)) {
+    if (c.deck === 'moves' && c.stage === 'ready' && !c.solo && this.#gone(c.actor, this.turn)) {
       const id = this.#standIn(this.turn, [c.actor]);
       if (id) {
         if (c.ready) delete c.ready[c.actor];
         c.actor = id;
         changed = true;
       }
-    }
-    // A charade not yet started, and the team at play is down to one: nobody would be left to guess. A question instead.
-    if (c.deck === 'moves' && ['pick', 'ready'].includes(c.stage) && !away
-      && this.#members(this.turn).filter((p) => !this.#gone(p.id, this.turn)).length < 2) {
-      this.readerN[c.about] = Math.max(0, this.readerN[c.about] - 1);   // the same reader, if they are still here
-      this.#deal();
-      return;
     }
     if (changed) this.#changed();
   }
@@ -418,8 +418,6 @@ export class GuysVsGalsGame {
       const other = ['facts', 'stuff', 'pics'].find((d) => d !== want && piles[d]?.length && this.#unseen(d, piles[d]));
       if (other) return other;
     }
-    // A charade needs someone to act and someone on the same team to guess: a team with one player here gets a question.
-    if (want === 'moves' && this.#here(side).length < 2) want = 'facts';
     for (const d of [want, 'facts', 'stuff']) if (piles[d]?.length) return d;
     return 'facts';
   }
@@ -492,11 +490,20 @@ export class GuysVsGalsGame {
     this.timer = null;
     this.phase = 'card';
     if (d === 'lives') c.stage = 'secret';
-    if (d === 'moves') {
-      const actors = this.#here(side).length ? this.#here(side) : this.#members(side);
-      if (actors.length === 1) this.#act(actors[0].id); else c.stage = 'pick';
-    }
+    // A charade: the reader picks an actor on the team at play. With only one of them here, nobody would be left to
+    // guess, so the reader acts on their own and that player guesses.
+    if (d === 'moves') { if (this.#present(side).length < 2) this.#solo(); else c.stage = 'pick'; }
     this.#changed();
+  }
+  /** Players on a side who are here, or only just dropped (a phone blip is not leaving). */
+  #present(side) { return this.#members(side).filter((p) => !this.#gone(p.id, side)); }
+  /** A one-actor charade: only the reader acts, for the team at play to guess. */
+  #solo() {
+    const c = this.card;
+    c.solo = true;
+    c.actor = null;
+    c.stage = 'ready';
+    c.ready = {};
   }
   /** The two actors are set: both read what to act out on their phones, and the clock waits for them. */
   #act(actorId) {
@@ -1163,6 +1170,8 @@ export class GuysVsGalsGame {
         if (this.#isRace()) return { text: `${who}: question ${c.i + 1} of ${c.qs.length}`, next: `${reader} reads. Say your answer out loud!` };
         if (c.deck === 'moves') {
           if (c.stage === 'pick') return { text: `${who}: Our Moves`, next: `${reader} picks someone on the ${this.#name(this.turn)} to act with` };
+          if (c.solo && c.stage === 'ready') return { text: 'Get ready!', next: `${reader} reads what to act out for the ${this.#name(this.turn)}. The clock starts when they press Start` };
+          if (c.solo && c.stage === 'act') return { text: 'Act it out!', next: `${reader} acts it out. The ${this.#name(this.turn)} shout the answer!` };
           if (c.stage === 'ready') return { text: 'Get ready!', next: `${reader} and ${this.#pname(c.actor)} read what to act out. The clock starts when both press Start` };
           if (c.stage === 'call') return { text: 'Time’s up!', next: 'Did anyone get it at the buzzer? Call it on a phone' };
           return { text: 'Act it out!', next: `${reader} and ${this.#pname(c.actor)} act out the same thing. Shout it first!` };
@@ -1219,6 +1228,7 @@ export class GuysVsGalsGame {
       reader: { id: c.reader, name: this.#pname(c.reader) },
     };
     if (c.actor) v.actor = { id: c.actor, name: this.#pname(c.actor) };
+    if (c.solo) v.solo = true;
     if (c.stage === 'ready') v.ready = Object.keys(c.ready ?? {});
     if (c.deck === 'moves' && c.stage === 'ready') v.swapsLeft = Math.max(0, MOVE_SWAPS - (c.swaps ?? 0));
     if (c.stage === 'move') { v.moves = (c.moves ?? []).map((s) => ({ ...s })); v.answer = c.a; }
