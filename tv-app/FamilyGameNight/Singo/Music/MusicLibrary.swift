@@ -34,7 +34,11 @@ final class MusicLibrary {
         }
     }
 
-    /// Every song in the playlist. Music videos are left out so the screen stays dark.
+    /// Titles of music videos in the last playlist loaded that have no song version to play, so the setup screen can say so.
+    private(set) var leftOut: [String] = []
+
+    /// Every song in the playlist. A music video is swapped for the song version of it from the Apple Music
+    /// catalog (the screen stays dark, and the song plays like any other); one with no song version is left out.
     func songs(in playlist: Playlist) async throws -> [Song] {
         let detailed = try await playlist.with([.tracks])
         guard var batch = detailed.tracks else { return [] }
@@ -43,10 +47,35 @@ final class MusicLibrary {
             tracks += next
             batch = next
         }
-        return tracks.compactMap { track in
-            if case .song(let song) = track { return song }
-            return nil
+        var songs: [Song] = []
+        var missing: [String] = []
+        var seen = Set<MusicItemID>()
+        for track in tracks {
+            var song: Song?
+            switch track {
+            case .song(let s): song = s
+            case .musicVideo(let video):
+                song = await songVersion(of: video)
+                if song == nil { missing.append(video.title) }
+            default: break
+            }
+            if let song, seen.insert(song.id).inserted { songs.append(song) }
         }
+        leftOut = missing
+        return songs
+    }
+
+    /// The catalog song with the same title and artist as a music video.
+    private func songVersion(of video: MusicVideo) async -> Song? {
+        var search = MusicCatalogSearchRequest(term: "\(video.title) \(video.artistName)", types: [Song.self])
+        search.limit = 10
+        guard let results = try? await search.response().songs else { return nil }
+        func same(_ a: String, _ b: String) -> Bool { a.caseInsensitiveCompare(b) == .orderedSame }
+        // Video titles often add "(Official Video)" and the like: match on the part before the bracket too.
+        let bare = video.title.split(separator: "(").first.map { $0.trimmingCharacters(in: .whitespaces) } ?? video.title
+        return results.first { same($0.title, video.title) && same($0.artistName, video.artistName) }
+            ?? results.first { same($0.title, bare) && same($0.artistName, video.artistName) }
+            ?? results.first { same($0.title, bare) }
     }
 }
 

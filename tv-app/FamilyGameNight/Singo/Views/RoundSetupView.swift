@@ -135,7 +135,10 @@ struct RoundSetupView: View {
     private var songCountText: String {
         if isLoading { return "Loading songs…" }
         if let errorMessage { return errorMessage }
-        return songs.count == 1 ? "1 song" : "\(songs.count) songs"
+        let count = songs.count == 1 ? "1 song" : "\(songs.count) songs"
+        let skipped = library.leftOut.count
+        guard skipped > 0 else { return count }
+        return count + " (\(skipped) music \(skipped == 1 ? "video" : "videos") with no song version left out)"
     }
 
     /// The playlist art, heavily blurred, behind everything.
