@@ -1,9 +1,10 @@
 import SwiftUI
 
-/// Every game on the home screen. To add one:
+/// Every game. The home screen shows them in folders (`GameFolder`). To add one:
 /// 1. add a case here (title, blurb, tile image name, accent colour),
 /// 2. add its tile art to Assets.xcassets,
-/// 3. add its screen to `GameHost`.
+/// 3. add its screen to `GameHost`,
+/// 4. put it in a folder in `GameFolder` (a game in no folder shows on its own at the top, so it is never lost).
 enum FamilyGame: String, CaseIterable, Identifiable {
     case singo
     case jeopardy
@@ -22,8 +23,8 @@ enum FamilyGame: String, CaseIterable, Identifiable {
 
     // MARK: - The menu's layout
     // A tile is just the game's logo art; the name, description and facts (players, host, devices) appear in a pop-up beside
-    // the tile that has focus. The layout is worked out from the number of games and the screen, so adding a game needs no
-    // change here: every way of splitting the games into 1 to 4 rows is tried, the one with the biggest tiles wins (fewer
+    // the tile that has focus. The layout is worked out from the number of tiles and the screen, so adding a game needs no
+    // change here (a folder is laid out the same way from the games in it): every way of splitting the games into 1 to 4 rows is tried, the one with the biggest tiles wins (fewer
     // rows on a tie), and rows of equal length are slid half a tile apart, brick fashion, when that costs little.
 
     /// Space for the tiles on a 1920 x 1080 screen, inside the menu's side padding, between the title and the footer.
@@ -68,25 +69,28 @@ enum FamilyGame: String, CaseIterable, Identifiable {
         return best?.layout ?? MenuLayout(perRow: 1, rowCount: 1, staggered: false, cardWidth: maxCardWidth)
     }
 
-    static var layout: MenuLayout { menuLayout(count: allCases.count) }
-    static var cardWidth: CGFloat { layout.cardWidth }
+    /// The width of a tile when `count` are shown at once.
+    static func cardWidth(count: Int) -> CGFloat { menuLayout(count: count).cardWidth }
 
-    /// The games laid out row by row.
-    static var rows: [[FamilyGame]] {
-        let all = Array(allCases)
-        let perRow = layout.perRow
-        return stride(from: 0, to: all.count, by: perRow).map { Array(all[$0 ..< min($0 + perRow, all.count)]) }
+    /// The tiles laid out row by row.
+    static func rows<T>(of items: [T]) -> [[T]] {
+        let perRow = menuLayout(count: items.count).perRow
+        return stride(from: 0, to: items.count, by: perRow).map { Array(items[$0 ..< min($0 + perRow, items.count)]) }
     }
 
     /// How far a row is slid sideways: even rows left and odd rows right by a quarter of a tile each (half a tile apart).
-    static func rowShift(_ index: Int) -> CGFloat {
+    static func rowShift(_ index: Int, count: Int) -> CGFloat {
+        let layout = menuLayout(count: count)
         guard layout.staggered else { return 0 }
-        let quarter = (cardWidth + cardSpacing) / 4
+        let quarter = (layout.cardWidth + cardSpacing) / 4
         return index % 2 == 0 ? -quarter : quarter
     }
 
     /// True when the pop-up for a tile in this row goes below it (the top half of the screen); otherwise above it.
-    static func tooltipBelow(row index: Int) -> Bool { layout.rowCount == 1 || index < layout.rowCount / 2 }
+    static func tooltipBelow(row index: Int, count: Int) -> Bool {
+        let rowCount = menuLayout(count: count).rowCount
+        return rowCount == 1 || index < rowCount / 2
+    }
 
     var title: String {
         switch self {
@@ -254,4 +258,99 @@ struct GameFacts {
     let devices: Devices
     /// A sentence that explains the phone line.
     let devicesNote: String
+}
+
+
+/// A folder on the home screen: a few games under one tile. Keep this in step with FOLDERS in public/menu-groups.js
+/// (the website's menu); test/menu-groups.test.js checks the two agree, and that every game is in one folder.
+enum GameFolder: String, CaseIterable, Identifiable {
+    case trivia
+    case party
+    case cards
+    case twoPlayer
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .trivia: return "Trivia"
+        case .party: return "Party Games"
+        case .cards: return "Card Games"
+        case .twoPlayer: return "Two Players"
+        }
+    }
+
+    /// The games in it, in order. (One line each, in this form: the web test reads them.)
+    var games: [FamilyGame] {
+        switch self {
+        case .trivia: return [.jeopardy, .feud, .piechase, .nobrainer]
+        case .party: return [.spynight, .guysvsgals, .overunder]
+        case .cards: return [.lastcard, .cardgolf]
+        case .twoPlayer: return [.connectfour, .reversi]
+        }
+    }
+
+    var blurb: String {
+        switch self {
+        case .trivia: return "Questions and answers: Jeopardy, Family Feud, Pie Chase and No-Brainer."
+        case .party: return "The group against each other: secret spies, Guys against Gals and More or Less."
+        case .cards: return "Hands on your phone and the table on the TV: Last Card and Card Golf."
+        case .twoPlayer: return "Head to head: Connect Four and Reversi."
+        }
+    }
+
+    /// Colour the home screen background glows while this folder is highlighted.
+    var accent: Color {
+        switch self {
+        case .trivia: return Color(red: 0.23, green: 0.45, blue: 1.0)
+        case .party: return Color(red: 1.0, green: 0.31, blue: 0.64)
+        case .cards: return Color(red: 0.90, green: 0.22, blue: 0.21)
+        case .twoPlayer: return Color(red: 0.18, green: 0.66, blue: 0.27)
+        }
+    }
+
+    /// The folder a game is in, if any.
+    static func containing(_ game: FamilyGame) -> GameFolder? {
+        allCases.first { $0.games.contains(game) }
+    }
+}
+
+/// One tile on the home screen: a game, or a folder of games.
+enum HomeItem: Hashable, Identifiable {
+    case game(FamilyGame)
+    case folder(GameFolder)
+
+    var id: String {
+        switch self {
+        case .game(let game): return game.rawValue
+        case .folder(let folder): return "folder-" + folder.rawValue
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .game(let game): return game.title
+        case .folder(let folder): return folder.title
+        }
+    }
+
+    var accent: Color {
+        switch self {
+        case .game(let game): return game.accent
+        case .folder(let folder): return folder.accent
+        }
+    }
+
+    /// The top of the menu: games in no folder, then each folder (Singo Night first, as it has the home screen to itself).
+    static var top: [HomeItem] {
+        let loose = FamilyGame.allCases.filter { GameFolder.containing($0) == nil }
+        return loose.map(HomeItem.game) + GameFolder.allCases.map(HomeItem.folder)
+    }
+
+    /// What the CI screenshot job names with GN_HOME_FOCUS: a game's id, or a folder's.
+    init?(name: String) {
+        if let game = FamilyGame(rawValue: name) { self = .game(game) }
+        else if let folder = GameFolder(rawValue: name) { self = .folder(folder) }
+        else { return nil }
+    }
 }

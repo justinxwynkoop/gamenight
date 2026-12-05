@@ -108,3 +108,21 @@
 .mn.enter .mn-spot.first { animation-delay: .35s; }
 @keyframes mn-in { from { opacity: 0; transform: translateY(6vh); } }
 @media (prefers-reduced-motion: reduce) { .mn-glow, .mn .gamecard, .mn-join, .mn-join .av, .mn-spot { animation: none; } }
+
+/* A folder's tile: a collage of the art of the games in it, with the folder's name. */
+.mn .gamecard.folder { background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 55%, #0e0f1a), color-mix(in srgb, var(--accent) 18%, #0e0f1a)); }
+.mn .fold-art { position: absolute; inset: 7% 5% 24% 5%; display: grid; gap: 1.6%; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
+.mn .fold-art.n1 { grid-template-columns: minmax(0, 1fr); }
+.mn .fold-art.n2, .mn .fold-art.n3, .mn .fold-art.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mn .fold-art.n3 img:first-child { grid-column: 1 / -1; }
+.mn .fold-art img { width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: cover; border-radius: .9vh; box-shadow: 0 .4vh 1vh rgba(0, 0, 0, .45); }
+.mn .fold-name { position: absolute; left: 6%; right: 6%; bottom: 4%; display: flex; align-items: baseline; justify-content: space-between; gap: 1vh; color: #fff; text-shadow: 0 .2vh .6vh rgba(0, 0, 0, .6); }
+.mn .fold-name b { font-family: var(--display); font-weight: 900; font-size: 2.6vh; }
+.mn .fold-name i { font-style: normal; font-weight: 700; font-size: 1.9vh; opacity: .85; white-space: nowrap; }
+
+/* Back out of a folder */
+.mn-hints .mn-back { all: unset; cursor: pointer; font-weight: 600; font-size: 2.2vh; color: var(--text); }
+.mn-hints .mn-back:focus-visible { outline: .3vh solid var(--sun); outline-offset: .5vh; border-radius: .6vh; }
+/* Two games: side by side at their own shape, so the names in the art are not cut off. */
+.mn .fold-art.n2 { grid-auto-rows: auto; align-content: center; }
+.mn .fold-art.n2 img { height: auto; aspect-ratio: 5 / 3; }
