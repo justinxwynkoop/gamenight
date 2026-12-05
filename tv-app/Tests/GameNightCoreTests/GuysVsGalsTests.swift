@@ -213,7 +213,7 @@ final class GuysVsGalsSoundTests: XCTestCase {
         XCTAssertEqual(call.phase, .card)
         XCTAssertEqual(call.card?.stage, "call")
         XCTAssertEqual(call.timer?.kind, "call")
-        XCTAssertNotNil(DisplayScreen.guysVsGalsActiveTimer(in: call), "the buzzer clock ticks too")
+        XCTAssertNotNil(SoundPlanner.guysVsGalsActiveTimer(in: call), "the buzzer clock ticks too")
         XCTAssertEqual(try plan("gvg-moves-act", "gvg-moves-call").cues, [.timeup])
         XCTAssertEqual(try plan("gvg-moves-act", "gvg-moves-call").playMusic, false)
         let timeout = try XCTUnwrap(try Fixture.state("gvg-moves-timeout").guysVsGals)
