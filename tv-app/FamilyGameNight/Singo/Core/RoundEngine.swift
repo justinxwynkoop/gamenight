@@ -76,9 +76,10 @@ public struct RoundEngine: Sendable {
     /// Seconds left before the reveal.
     public var remaining: TimeInterval { max(0, revealTime - elapsed) }
 
-    /// Whether a highlight with `secondsLeft` to go should loop back to its start. Only while the guessing time still needs
-    /// music after it ends: once the answer is up (or about to be) the highlight just plays out and fades, instead of the
-    /// song starting over under the answer and then blending into the next song.
+    /// Whether a highlight with `secondsLeft` to go has to start over right away because the guessing time still needs
+    /// music after it ends. When the reveal comes first, the highlight plays out and the music player restarts it
+    /// quietly at its very end instead, so the song keeps going under the answer without starting over in the middle
+    /// of the guessing.
     public func shouldLoopHighlight(secondsLeft: TimeInterval) -> Bool {
         phase == .playing && remaining > secondsLeft + 1
     }

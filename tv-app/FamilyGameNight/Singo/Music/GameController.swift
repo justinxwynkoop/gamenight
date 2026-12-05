@@ -266,8 +266,10 @@ final class GameController: Identifiable {
                 let upNext = engine.songs[next]
                 await lookUpCatalogDetails(for: upNext)
                 // Find the next highlight now so the blend starts on time.
-                if engine.settings.djMix, let song = songsByID[upNext.id] {
-                    _ = await previewURL(for: song, info: upNext)
+                if engine.settings.djMix, let song = songsByID[upNext.id],
+                   let url = await previewURL(for: song, info: upNext) {
+                    // And start loading it, so it plays the moment it is wanted.
+                    mix.preload(url)
                 }
             }
         }
