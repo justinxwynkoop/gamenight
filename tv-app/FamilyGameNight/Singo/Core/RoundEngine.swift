@@ -35,8 +35,9 @@ public struct RoundEngine: Sendable {
 
     /// The shortest guessing time `fitClip` leaves.
     static let shortestFittedClip: TimeInterval = 10
-    /// Highlight seconds left when the next song starts: enough for the 3-second blend to finish before the highlight ends.
-    static let highlightTail: TimeInterval = 3.5
+    /// Highlight seconds to spare when the next song starts: the song fades out before then, and the clock starts a little
+    /// after the music does.
+    static let highlightTail: TimeInterval = 1
 
     public private(set) var settings: RoundSettings
     /// The host's clip length. `settings.clipLength` can be shorter for one song (see `fitClip`).
@@ -95,8 +96,8 @@ public struct RoundEngine: Sendable {
     public var remaining: TimeInterval { max(0, revealTime - elapsed) }
 
     /// What to do with a highlight that has `secondsLeft` to go. It starts over right away only while the guessing time
-    /// still needs music after it ends. Otherwise it plays out: the next song blends in as it ends (see `fitClip`), so
-    /// the song flows into the next one without starting over under the answer. Only when the answer is staying up
+    /// still needs music after it ends. Otherwise it plays out: it fades out before the next song starts (see `fitClip`),
+    /// so the song carries on through the answer without starting over. Only when the answer is staying up
     /// longer than the highlight lasts (wait-for-host, or the host added time) does it start over, quietly.
     public func highlightEnd(secondsLeft: TimeInterval) -> HighlightEnd {
         guard phase != .finished else { return .playOut }

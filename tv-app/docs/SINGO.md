@@ -63,12 +63,13 @@ These are separate and don't affect each other:
    **Round:** clip length, DJ mix, where each song starts, the add-time
    button, and whether the next song starts automatically. **DJ mix** (off by
    default while it is still being sorted out; it can cause problems while
-   playing) plays each song's 30-second Apple Music highlight and blends it
-   into the next over 3 seconds, like a DJ. A highlight is shorter than a
+   playing) plays each song's 30-second Apple Music highlight and fades it
+   out into the next one, like a DJ. A highlight is shorter than a
    30-second clip plus its answer, so the round shortens the guessing time to
-   fit (about 18 seconds with the default 8-second answer; never under 10): the
-   song plays through the answer and the next one blends in as it ends,
-   without the song starting over. A clip longer than the highlight itself
+   fit (about 21 seconds with the default 8-second answer; never under 10): the
+   song plays through the answer, fades out over the last 2 seconds of the
+   countdown, and the next song then comes up from silence over 1.5 seconds;
+   the song never starts over and two songs are never loud together. A clip longer than the highlight itself
    still loops it. The next song's highlight is loaded ahead so it starts at
    once, and the last 2 seconds of every highlight fade out. tvOS lets apps fade only these highlights, not full Apple Music
    songs, so with DJ mix off (or for a song with no highlight) the full song

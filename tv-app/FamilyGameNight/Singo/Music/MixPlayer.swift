@@ -30,6 +30,12 @@ final class MixPlayer {
     static let underAnswerLevel: Float = 0.6
     /// The last seconds of every highlight fade out, so a song never ends with a hard stop.
     static let tailFade: TimeInterval = 2
+    /// The song fades out over this long before the next one starts (see `GameController`), and when a song is
+    /// skipped it fades out over `skipFade`. The next song then comes up from silence over `fadeIn`: songs are
+    /// handed over one after the other, never loud at the same time.
+    static let fadeLead: TimeInterval = 2
+    static let skipFade: TimeInterval = 1
+    static let fadeIn: TimeInterval = 1.5
 
     private final class Deck {
         let url: URL
@@ -104,10 +110,12 @@ final class MixPlayer {
         prepared = Deck(url: url)
     }
 
-    /// Start `url` and blend into it from whatever is playing. `blendIn` is how long the new song takes to come
-    /// up (shorter when the old song was a full Apple Music song that can't fade out and has already stopped).
-    /// `stillWanted` is asked once the highlight is ready; when it says no, the highlight is dropped.
-    func play(_ url: URL, label: String, blendIn: TimeInterval = MixPlayer.blend,
+    /// Start `url` as the new song. Whatever is still playing fades out first and the new song comes up after it
+    /// (when the old song has already faded out, as it does before the next song, it comes up straight away).
+    /// `fadeIn` is how long the new song takes to come up: `MixPlayer.fadeIn` unless the old song was a full Apple
+    /// Music song, which can't fade and has already stopped. `stillWanted` is asked once the highlight is ready;
+    /// when it says no, the highlight is dropped.
+    func play(_ url: URL, label: String, fadeIn: TimeInterval = MixPlayer.fadeIn,
               stillWanted: () -> Bool = { true }) async throws {
         prepareAudioSession()
         self.label = label
@@ -141,7 +149,7 @@ final class MixPlayer {
             deck.stop()
             return
         }
-        crossfade(to: deck, over: blendIn, level: 1)
+        handOver(to: deck, fadeIn: fadeIn)
         log.info("Mixing into a highlight (\(deck.duration ?? 0, format: .fixed(precision: 1))s)")
         startLoopWatch()
         Task {
@@ -198,6 +206,36 @@ final class MixPlayer {
     }
 
     // MARK: - Blending
+
+    /// The new song's deck takes over. The old song, if it is still playing, fades out first (over `skipFade`) and the
+    /// new one comes up after it, so two songs are never loud together.
+    private func handOver(to deck: Deck, fadeIn: TimeInterval) {
+        finishFadeNow()
+        let old = active
+        if let old { outgoing.append(old) }
+        active = deck
+        level = 1
+        let oldStart = old?.player.volume ?? 0
+        let fadeOut = old == nil ? 0 : MixPlayer.skipFade
+        let total = fadeOut + fadeIn
+        guard total > 0 else {
+            deck.player.volume = 1
+            retire()
+            return
+        }
+        fadeTask = Task { [weak self] in
+            await Self.ramp(over: total) { progress in
+                let seconds = progress * total
+                if fadeOut > 0 { old?.player.volume = oldStart * Float(max(0, 1 - seconds / fadeOut)) }
+                let rise = fadeIn > 0 ? min(max((seconds - fadeOut) / fadeIn, 0), 1) : 1
+                deck.player.volume = Float(sin(rise * .pi / 2))
+            }
+            guard let self, !Task.isCancelled else { return }
+            deck.player.volume = 1
+            self.fadeTask = nil
+            self.retire()
+        }
+    }
 
     private func crossfade(to deck: Deck, over seconds: TimeInterval, level target: Float) {
         finishFadeNow()

@@ -271,13 +271,13 @@ final class RoundEngineTests: XCTestCase {
     func testHighlightFitsTheClipAndTheAnswerSoTheNextSongFlowsIn() {
         var round = engine()
         // A 30-second highlight can't cover a 30-second clip plus an 8-second answer, so the guessing time is
-        // cut to what is left once the answer and the blend into the next song are taken off.
+        // cut to what is left once the answer (and a second to spare) are taken off.
         round.fitClip(toMusic: 30)
-        XCTAssertEqual(round.settings.clipLength, 18)
-        XCTAssertEqual(round.revealTime, 18)
-        XCTAssertEqual(round.advanceTime, 26)
+        XCTAssertEqual(round.settings.clipLength, 21)
+        XCTAssertEqual(round.revealTime, 21)
+        XCTAssertEqual(round.advanceTime, 29)
         // Hints spread over the shorter clip.
-        XCTAssertLessThanOrEqual(round.settings.time(of: .artist), 18)
+        XCTAssertLessThanOrEqual(round.settings.time(of: .artist), 21)
         // Full songs (no highlight) and the next song get the host's clip length back.
         round.fitClip(toMusic: nil)
         XCTAssertEqual(round.settings.clipLength, 30)
@@ -300,7 +300,7 @@ final class RoundEngineTests: XCTestCase {
         slow.revealHold = 15
         var slowRound = engine(settings: slow)
         slowRound.fitClip(toMusic: 30)
-        XCTAssertEqual(slowRound.settings.clipLength, 11)
+        XCTAssertEqual(slowRound.settings.clipLength, 14)
         slow.revealHold = 25
         var slowest = engine(settings: slow)
         slowest.fitClip(toMusic: 30)
@@ -310,9 +310,9 @@ final class RoundEngineTests: XCTestCase {
     func testFittedHighlightPlaysOutAndTheNextSongBlendsIn() {
         var round = engine()
         round.fitClip(toMusic: 30)
-        // Guessing (18 s), then the answer (8 s): the next song starts at 26 s, 3.5 seconds before the highlight ends,
-        // so at 23 s the highlight (3.5 s from its end at 26.5 s of its own clock) is left to play out.
-        _ = round.tick(23)
+        // Guessing (21 s), then the answer (8 s): the next song starts at 29 s, so with the highlight 3.5 seconds from
+        // its end at 26.5 s the next song is 2.5 seconds away and the highlight is left to play out.
+        _ = round.tick(26.5)
         XCTAssertEqual(round.phase, .revealed)
         XCTAssertEqual(round.highlightEnd(secondsLeft: 3.5), .playOut)
     }
