@@ -61,8 +61,9 @@ These are separate and don't affect each other:
 1. Pick a playlist. The setup screen shows the playlist on the left with
    **Start Round**, and the settings on the right: click a row to change it.
    **Round:** clip length, DJ mix, where each song starts, the add-time
-   button, and whether the next song starts automatically. **DJ mix** (on by
-   default) plays each song's 30-second Apple Music highlight and blends it
+   button, and whether the next song starts automatically. **DJ mix** (off by
+   default while it is still being sorted out; it can cause problems while
+   playing) plays each song's 30-second Apple Music highlight and blends it
    into the next over 3 seconds, like a DJ. A highlight is shorter than a
    30-second clip plus its answer, so the round shortens the guessing time to
    fit (about 18 seconds with the default 8-second answer; never under 10): the
@@ -72,7 +73,7 @@ These are separate and don't affect each other:
    once. tvOS lets apps fade only these highlights, not full Apple Music
    songs, so with DJ mix off (or for a song with no highlight) the full song
    plays from the start point and cuts to the next. **Music video background**
-   (off by default) shows the music video's 30-second highlight, with no sound
+   (off by default, and also marked as possibly causing problems) shows the music video's 30-second highlight, with no sound
    of its own (the app plays a copy of the video with its sound track removed,
    because a muted video that still has one cuts the song off), behind the game for songs that have a music video (found in
    the Apple Music catalog by title and artist). It is blurred like the album

@@ -254,13 +254,18 @@ final class RoundEngineTests: XCTestCase {
         XCTAssertEqual(settings.clipLength, 20)
     }
 
-    func testDJMixIsOnByDefaultAndOffSurvivesASave() throws {
+    func testDJMixIsOffByDefaultAndOnSurvivesASave() throws {
         let old = try JSONDecoder().decode(RoundSettings.self, from: Data(#"{"clipLength": 30}"#.utf8))
-        XCTAssertTrue(old.djMix)
+        XCTAssertFalse(old.djMix)
+        // A save made when DJ mix was on by default (and a video background turned on) starts off again.
+        let before = try JSONDecoder().decode(RoundSettings.self,
+                                              from: Data(#"{"clipLength": 30, "djMix": true, "videoBackground": true}"#.utf8))
+        XCTAssertFalse(before.djMix)
+        XCTAssertFalse(before.videoBackground)
         var settings = RoundSettings()
-        settings.djMix = false
+        settings.djMix = true
         let saved = try JSONDecoder().decode(RoundSettings.self, from: JSONEncoder().encode(settings))
-        XCTAssertFalse(saved.djMix)
+        XCTAssertTrue(saved.djMix)
     }
 
     func testHighlightFitsTheClipAndTheAnswerSoTheNextSongFlowsIn() {
