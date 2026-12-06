@@ -23,7 +23,24 @@ public struct RoundEngine: Sendable {
         case finished
     }
 
+    /// What to do when a DJ-mix highlight is about to end.
+    public enum HighlightEnd: Equatable, Sendable {
+        /// The guessing still needs music: start the song over now, blending its end into its start.
+        case restartNow
+        /// The next song (or the end of the round) takes over about when it ends: let it play out.
+        case playOut
+        /// The answer is staying up longer than the highlight lasts: start it over quietly at its end.
+        case restartQuietly
+    }
+
+    /// The shortest guessing time `fitClip` leaves.
+    static let shortestFittedClip: TimeInterval = 10
+    /// Highlight seconds left when the next song starts: enough for the 3-second blend to finish before the highlight ends.
+    static let highlightTail: TimeInterval = 3.5
+
     public private(set) var settings: RoundSettings
+    /// The host's clip length. `settings.clipLength` can be shorter for one song (see `fitClip`).
+    private var chosenClipLength: TimeInterval
     /// Songs in play order (already shuffled).
     public private(set) var songs: [SongInfo]
     public private(set) var index = 0
@@ -50,6 +67,7 @@ public struct RoundEngine: Sendable {
         let unique = songs.filter { seen.insert($0.id).inserted }
         self.songs = unique.shuffled(using: &generator)
         self.settings = settings
+        chosenClipLength = settings.clipLength
         if self.songs.isEmpty { phase = .finished }
     }
 
@@ -76,12 +94,29 @@ public struct RoundEngine: Sendable {
     /// Seconds left before the reveal.
     public var remaining: TimeInterval { max(0, revealTime - elapsed) }
 
-    /// Whether a highlight with `secondsLeft` to go has to start over right away because the guessing time still needs
-    /// music after it ends. When the reveal comes first, the highlight plays out and the music player restarts it
-    /// quietly at its very end instead, so the song keeps going under the answer without starting over in the middle
-    /// of the guessing.
-    public func shouldLoopHighlight(secondsLeft: TimeInterval) -> Bool {
-        phase == .playing && remaining > secondsLeft + 1
+    /// What to do with a highlight that has `secondsLeft` to go. It starts over right away only while the guessing time
+    /// still needs music after it ends. Otherwise it plays out: the next song blends in as it ends (see `fitClip`), so
+    /// the song flows into the next one without starting over under the answer. Only when the answer is staying up
+    /// longer than the highlight lasts (wait-for-host, or the host added time) does it start over, quietly.
+    public func highlightEnd(secondsLeft: TimeInterval) -> HighlightEnd {
+        guard phase != .finished else { return .playOut }
+        if phase == .playing, remaining > secondsLeft + 1 { return .restartNow }
+        if settings.autoAdvance, advanceTime - elapsed <= secondsLeft + 1.5 { return .playOut }
+        return .restartQuietly
+    }
+
+    /// A DJ-mix highlight is the only music a song has: `seconds` long, or nil for a song that plays in full. When the
+    /// host's clip plus the answer is longer than the highlight, the guessing time is shortened so the highlight covers
+    /// the clip and the answer, and the next song comes in as it ends, instead of the song starting over under the
+    /// answer. A clip longer than the highlight itself is left alone: that song restarts during the guessing, as DJ mix
+    /// always has. Call it when a song's music starts, before its clock runs.
+    public mutating func fitClip(toMusic seconds: TimeInterval?) {
+        var clip = chosenClipLength
+        if let seconds, clip < seconds + RoundEngine.highlightTail {
+            let room = (seconds - settings.revealHold - RoundEngine.highlightTail).rounded(.down)
+            clip = min(clip, max(room, RoundEngine.shortestFittedClip))
+        }
+        settings.clipLength = clip
     }
 
     /// Countdown ring fill, 0 at the start of the clip to 1 at the reveal.
@@ -196,6 +231,7 @@ public struct RoundEngine: Sendable {
     }
 
     private mutating func nextSong() -> [Event] {
+        settings.clipLength = chosenClipLength
         elapsed = 0
         hintClock = 0
         extraClipTime = 0

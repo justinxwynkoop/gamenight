@@ -173,11 +173,11 @@ struct RoundSetupView: View {
                              detail: "How long each song plays before the answer",
                              options: clipLengths.map { Choice($0, seconds($0)) },
                              selection: $store.settings.clipLength)
-            ToggleSettingRow(icon: "dial.medium", title: "DJ mix",
-                             detail: settings.djMix ? "Each song's 30-second highlight, blended into the next"
-                                 : "Full songs from the start point below, with hard cuts",
+            ToggleSettingRow(icon: "dial.medium", title: "DJ mix (may cause issues while playing)",
+                             detail: settings.djMix ? "30-second highlights blended into each other. The clip is cut to fit the highlight and the answer"
+                                 : "Off. Full songs from the start point below, with hard cuts",
                              isOn: $store.settings.djMix)
-            ToggleSettingRow(icon: "play.rectangle", title: "Music video background",
+            ToggleSettingRow(icon: "play.rectangle", title: "Music video background (may cause issues while playing)",
                              detail: settings.videoBackground
                                  ? "Songs that have a music video show its highlight behind the game, blurred until the answer is near"
                                  : "Off. The usual background",

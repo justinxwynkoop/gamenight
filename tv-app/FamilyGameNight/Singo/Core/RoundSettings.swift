@@ -82,12 +82,14 @@ public struct RoundSettings: Codable, Equatable, Sendable {
     public var background: BackgroundStyle = .black
     /// Whether players get a bingo card on their phones (the QR code and join card are shown). Off for printed sheets.
     public var phoneCards: Bool = true
-    /// DJ mix: each song plays its 30-second Apple Music highlight (looped if the clip runs longer) and blends into
-    /// the next like a DJ would. tvOS can't fade full Apple Music songs, so with this off songs play from
-    /// `startOffset` and cut from one to the next.
-    public var djMix: Bool = true
+    /// DJ mix: each song plays its 30-second Apple Music highlight and blends into the next like a DJ would. The
+    /// round shortens the clip to fit the highlight plus the answer (see `RoundEngine.fitClip`); a clip longer than the
+    /// highlight itself loops it. tvOS can't fade full Apple Music songs, so with this off songs play from
+    /// `startOffset` and cut from one to the next. Off by default while it can still cause problems while playing.
+    public var djMix: Bool = false
     /// Plays the music video's 30-second highlight, with no sound of its own, behind the round screen for songs
-    /// that have a music video. It is blurred until the album art sharpens, so it doesn't give the song away.
+    /// that have a music video. It is blurred until the album art sharpens, so it doesn't give the song away. Off by
+    /// default while it can still cause problems while playing.
     public var videoBackground: Bool = false
 
     public init() {}
@@ -104,8 +106,12 @@ public struct RoundSettings: Codable, Equatable, Sendable {
         // Saved under a new name so older saves (which stored 5 seconds
         // without a way to change it) pick up the new 8-second default.
         case revealHold = "answerSeconds"
+        // The same for the two switches that are now off by default: an earlier save that turned them on (DJ mix was
+        // on by default) is not carried over.
+        case djMix = "djMixOptIn"
+        case videoBackground = "videoBackgroundOptIn"
         case clipLength, startOffset, addTimeStep, titleHintStyle,
-             autoAdvance, enabledHints, background, phoneCards, djMix, videoBackground
+             autoAdvance, enabledHints, background, phoneCards
     }
 
     public init(from decoder: Decoder) throws {
