@@ -193,6 +193,16 @@ final class GameController: Identifiable {
     private func tick(_ seconds: TimeInterval) {
         guard !isBuffering else { return }
         handle(engine.tick(seconds))
+        fadeOutBeforeNextSong()
+    }
+
+    /// With DJ mix, the song fades out over the last seconds of the countdown to the next one, so the next song comes
+    /// up from silence instead of playing over it.
+    private func fadeOutBeforeNextSong() {
+        guard engine.settings.djMix, engine.settings.autoAdvance, engine.phase == .revealed, !engine.isPaused,
+              !fullSongPlaying, mix.isActive else { return }
+        let left = engine.advanceTime - engine.elapsed
+        if left <= MixPlayer.fadeLead { mix.fadeOut(over: max(left, 0.3)) }
     }
 
     // MARK: - Events
@@ -286,7 +296,7 @@ final class GameController: Identifiable {
                 let wasFullSong = fullSongPlaying
                 if wasFullSong { player.stop() }
                 fullSongPlaying = false
-                try await mix.play(url, label: label, blendIn: wasFullSong ? 0.5 : MixPlayer.blend) { [weak self] in
+                try await mix.play(url, label: label, fadeIn: wasFullSong ? 0.5 : MixPlayer.fadeIn) { [weak self] in
                     // Skipped again while this highlight loaded: don't blend into it.
                     self?.playGeneration == generation
                 }

@@ -174,7 +174,7 @@ struct RoundSetupView: View {
                              options: clipLengths.map { Choice($0, seconds($0)) },
                              selection: $store.settings.clipLength)
             ToggleSettingRow(icon: "dial.medium", title: "DJ mix (may cause issues while playing)",
-                             detail: settings.djMix ? "30-second highlights blended into each other. The clip is cut to fit the highlight and the answer"
+                             detail: settings.djMix ? "30-second highlights, each fading out into the next. The clip is cut to fit the highlight and the answer"
                                  : "Off. Full songs from the start point below, with hard cuts",
                              isOn: $store.settings.djMix)
             ToggleSettingRow(icon: "play.rectangle", title: "Music video background (may cause issues while playing)",

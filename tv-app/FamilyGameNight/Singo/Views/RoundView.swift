@@ -116,6 +116,10 @@ struct RoundView: View {
     private var stage: some View {
         let song = controller.currentSong
         let revealed = engine.phase == .revealed
+        // Waiting for the host with a music video playing: the album art steps aside to the upper right corner so the
+        // video behind it can be seen.
+        let showVideo = revealed && !engine.settings.autoAdvance && controller.backdrop.player != nil
+        let artwork = song.flatMap { controller.artwork(for: $0.id) }
         return VStack(spacing: 0) {
             titleArea
                 // Leave the top corners for "Paused" and the playlist.
@@ -134,14 +138,19 @@ struct RoundView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .trailing)
 
-                ArtFrame(
-                    progress: engine.progress,
-                    artwork: song.flatMap { controller.artwork(for: $0.id) },
-                    showArt: engine.isShowing(.art),
-                    sharpness: engine.artSharpness,
-                    dimmed: engine.isPaused,
-                    revealed: revealed
-                )
+                if showVideo {
+                    // Leave the middle empty: the video shows through.
+                    Color.clear.frame(width: 560, height: 560)
+                } else {
+                    ArtFrame(
+                        progress: engine.progress,
+                        artwork: artwork,
+                        showArt: engine.isShowing(.art),
+                        sharpness: engine.artSharpness,
+                        dimmed: engine.isPaused,
+                        revealed: revealed
+                    )
+                }
 
                 HintLine(label: "Artist", alignment: .leading, visible: engine.isShowing(.artist)) {
                     HintText(song?.artistName ?? "", alignment: .leading)
@@ -181,10 +190,17 @@ struct RoundView: View {
             }
         }
         .overlay(alignment: .topTrailing) {
-            PlaylistBadge(name: controller.playlistName,
-                          artwork: controller.playlistArtwork)
+            VStack(alignment: .trailing, spacing: 28) {
+                PlaylistBadge(name: controller.playlistName,
+                              artwork: controller.playlistArtwork)
+                if showVideo {
+                    CornerArt(artwork: artwork)
+                        .transition(.opacity)
+                }
+            }
         }
         .animation(.easeInOut(duration: 0.6), value: engine.phase)
+        .animation(.easeInOut(duration: 0.6), value: showVideo)
     }
 
     /// The title hint while playing; the real title (big) after the reveal.
@@ -333,6 +349,30 @@ private struct PlaylistBadge: View {
             }
         }
         .frame(maxWidth: 340, alignment: .trailing)
+    }
+}
+
+/// The album art, small, in the upper right corner while a music video plays behind the answer.
+private struct CornerArt: View {
+    let artwork: Artwork?
+    private let size: CGFloat = 260
+
+    var body: some View {
+        Group {
+            if let artwork {
+                ArtworkImage(artwork, width: size, height: size)
+            } else {
+                ZStack {
+                    Color.white.opacity(0.1)
+                    Image(systemName: "music.note")
+                        .font(.system(size: 80))
+                        .foregroundStyle(.white.opacity(0.4))
+                }
+            }
+        }
+        .frame(width: size, height: size)
+        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .shadow(color: .black.opacity(0.5), radius: 20, y: 8)
     }
 }
 
