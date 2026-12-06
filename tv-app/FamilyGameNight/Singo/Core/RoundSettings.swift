@@ -91,6 +91,9 @@ public struct RoundSettings: Codable, Equatable, Sendable {
     /// that have a music video. It is blurred until the album art sharpens, so it doesn't give the song away. Off by
     /// default while it can still cause problems while playing.
     public var videoBackground: Bool = false
+    /// Whether that video is blurred until the answer is near. Off shows it sharp from the start, which can give the
+    /// song away.
+    public var videoBlur: Bool = true
 
     public init() {}
 
@@ -111,7 +114,7 @@ public struct RoundSettings: Codable, Equatable, Sendable {
         case djMix = "djMixOptIn"
         case videoBackground = "videoBackgroundOptIn"
         case clipLength, startOffset, addTimeStep, titleHintStyle,
-             autoAdvance, enabledHints, background, phoneCards
+             autoAdvance, enabledHints, background, phoneCards, videoBlur
     }
 
     public init(from decoder: Decoder) throws {
@@ -128,6 +131,7 @@ public struct RoundSettings: Codable, Equatable, Sendable {
         phoneCards = (try? c.decodeIfPresent(Bool.self, forKey: .phoneCards)) ?? phoneCards
         djMix = (try? c.decodeIfPresent(Bool.self, forKey: .djMix)) ?? djMix
         videoBackground = (try? c.decodeIfPresent(Bool.self, forKey: .videoBackground)) ?? videoBackground
+        videoBlur = (try? c.decodeIfPresent(Bool.self, forKey: .videoBlur)) ?? videoBlur
     }
 
     /// The hints that are on, in the order they appear. Genre and year share

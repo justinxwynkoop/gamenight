@@ -70,14 +70,15 @@ These are separate and don't affect each other:
    song plays through the answer and the next one blends in as it ends,
    without the song starting over. A clip longer than the highlight itself
    still loops it. The next song's highlight is loaded ahead so it starts at
-   once. tvOS lets apps fade only these highlights, not full Apple Music
+   once, and the last 2 seconds of every highlight fade out. tvOS lets apps fade only these highlights, not full Apple Music
    songs, so with DJ mix off (or for a song with no highlight) the full song
    plays from the start point and cuts to the next. **Music video background**
    (off by default, and also marked as possibly causing problems) shows the music video's 30-second highlight, with no sound
    of its own (the app plays a copy of the video with its sound track removed,
    because a muted video that still has one cuts the song off), behind the game for songs that have a music video (found in
    the Apple Music catalog by title and artist). It is blurred like the album
-   art and clears as the answer nears; songs with no video keep the normal
+   art and clears as the answer nears (**Blur the video** turns that off, for
+   a sharp picture from the start); songs with no video keep the normal
    background. **Hints:** genre, release
    year, title, album art and artist, each of which can be turned off. A
    timeline under the hints shows when each one appears. Choices are
