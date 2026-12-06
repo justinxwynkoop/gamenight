@@ -24,10 +24,6 @@ enum MixPlayerError: LocalizedError {
 final class MixPlayer {
     /// How long one song blends into the next.
     static let blend: TimeInterval = 3
-    /// The short blend of a highlight that starts over under the answer, once the guessing is done.
-    static let restartBlend: TimeInterval = 1
-    /// How loud that restarted highlight is: background music under the answer, not the song again.
-    static let underAnswerLevel: Float = 0.6
     /// The last seconds of every highlight fade out, so a song never ends with a hard stop.
     static let tailFade: TimeInterval = 2
     /// The song fades out over this long before the next one starts (see `GameController`), and when a song is
@@ -82,8 +78,6 @@ final class MixPlayer {
     private var outgoing: [Deck] = []
     /// The next song's highlight, loading ahead of time so it starts the moment it is wanted.
     private var prepared: Deck?
-    /// How loud the active deck plays when no fade is under way.
-    private var level: Float = 1
     private var fadeTask: Task<Void, Never>?
     private var loopTask: Task<Void, Never>?
     private var isPaused = false
@@ -93,8 +87,7 @@ final class MixPlayer {
     private var label = ""
     private var audioSessionReady = false
     /// Asked when a highlight is about to end, with the seconds it has left: start over now (the guessing still needs
-    /// music), let it play out (the next song takes over about then), or start over quietly at its end (the answer
-    /// is staying up longer).
+    /// music) or let it play out (it fades out at its end and nothing starts over).
     var highlightEnd: (TimeInterval) -> RoundEngine.HighlightEnd = { _ in .restartNow }
 
     /// The length of the highlight that is playing.
@@ -214,7 +207,6 @@ final class MixPlayer {
         let old = active
         if let old { outgoing.append(old) }
         active = deck
-        level = 1
         let oldStart = old?.player.volume ?? 0
         let fadeOut = old == nil ? 0 : MixPlayer.skipFade
         let total = fadeOut + fadeIn
@@ -237,26 +229,25 @@ final class MixPlayer {
         }
     }
 
-    private func crossfade(to deck: Deck, over seconds: TimeInterval, level target: Float) {
+    private func crossfade(to deck: Deck, over seconds: TimeInterval) {
         finishFadeNow()
         let old = active
         if let old { outgoing.append(old) }
         active = deck
-        level = target
         let oldStart = old?.player.volume ?? 0
         guard seconds > 0 else {
-            deck.player.volume = target
+            deck.player.volume = 1
             retire()
             return
         }
         fadeTask = Task { [weak self] in
             // Equal-power curves keep the loudness steady through the middle of the blend.
             await Self.ramp(over: seconds) { progress in
-                deck.player.volume = target * Float(sin(progress * .pi / 2))
+                deck.player.volume = Float(sin(progress * .pi / 2))
                 old?.player.volume = oldStart * Float(cos(progress * .pi / 2))
             }
             guard let self, !Task.isCancelled else { return }
-            deck.player.volume = target
+            deck.player.volume = 1
             self.fadeTask = nil
             self.retire()
         }
@@ -266,7 +257,7 @@ final class MixPlayer {
     private func finishFadeNow() {
         fadeTask?.cancel()
         fadeTask = nil
-        active?.player.volume = level
+        active?.player.volume = 1
         retire()
     }
 
@@ -275,10 +266,10 @@ final class MixPlayer {
         outgoing.removeAll()
     }
 
-    /// A highlight runs about 30 seconds. Normally it plays out and the next song blends in as it ends (the round
-    /// shortens the guessing time to fit, see `RoundEngine.fitClip`). When the guessing time itself is longer (a long
-    /// clip, or added time) it starts over: a blend of its end into a fresh copy of itself, with the full blend. When
-    /// the answer stays up longer than the highlight lasts, the copy comes in quietly at the very end.
+    /// A highlight runs about 30 seconds. Normally it plays out, fading out at its end, and the next song comes up after
+    /// it (the round shortens the guessing time to fit, see `RoundEngine.fitClip`). Only when the guessing time itself is
+    /// longer (a long clip, or added time) does it start over: a blend of its end into a fresh copy of itself. Once the
+    /// answer is up nothing starts over, even if the host takes a long time to move on.
     private func startLoopWatch() {
         loopTask?.cancel()
         loopTask = Task { [weak self] in
@@ -291,9 +282,7 @@ final class MixPlayer {
                 guard !self.isPaused, !self.isStarting, let deck = self.active, self.fadeTask == nil,
                       let duration = deck.duration else { continue }
                 let left = max(duration - deck.time, 0)
-                guard left <= MixPlayer.blend + 0.5 else { continue }
-                let plan = self.highlightEnd(left)
-                if plan == .playOut { continue }
+                guard left <= MixPlayer.blend + 0.5, self.highlightEnd(left) == .restartNow else { continue }
                 if copy?.player.currentItem?.status == .failed {
                     copy?.stop()
                     copy = nil
@@ -304,13 +293,9 @@ final class MixPlayer {
                 // Things may have moved on while the fade was being set up.
                 guard !Task.isCancelled, !self.isPaused, !self.isStarting, self.active === deck,
                       self.fadeTask == nil else { continue }
-                let now = plan == .restartNow
-                if !now && left > MixPlayer.restartBlend { continue }
                 copy = nil
                 next.player.play()
-                self.crossfade(to: next,
-                               over: now ? MixPlayer.blend : MixPlayer.restartBlend,
-                               level: now ? 1 : MixPlayer.underAnswerLevel)
+                self.crossfade(to: next, over: MixPlayer.blend)
                 self.hideSongDetails()
             }
             copy?.stop()

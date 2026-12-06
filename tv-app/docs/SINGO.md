@@ -70,7 +70,7 @@ These are separate and don't affect each other:
    song plays through the answer, fades out over the last 2 seconds of the
    countdown, and the next song then comes up from silence over 1.5 seconds;
    the song never starts over and two songs are never loud together. A clip longer than the highlight itself
-   still loops it. The next song's highlight is loaded ahead so it starts at
+   still loops it, but once the answer is up nothing starts over, even if the host takes a long time. The next song's highlight is loaded ahead so it starts at
    once, and the last 2 seconds of every highlight fade out. tvOS lets apps fade only these highlights, not full Apple Music
    songs, so with DJ mix off (or for a song with no highlight) the full song
    plays from the start point and cuts to the next. **Music video background**
@@ -80,7 +80,10 @@ These are separate and don't affect each other:
    the Apple Music catalog by title and artist). It is blurred like the album
    art and clears as the answer nears (**Blur the video** turns that off, for
    a sharp picture from the start); songs with no video keep the normal
-   background. **Hints:** genre, release
+   background. The video is only Apple's 30-second preview, so it loops while
+   the guessing needs it, then plays to its end after the reveal and holds the
+   last picture. When the next song waits for the host, the album art moves
+   to the upper right corner at the reveal so the video can be seen. **Hints:** genre, release
    year, title, album art and artist, each of which can be turned off. A
    timeline under the hints shows when each one appears. Choices are
    remembered.

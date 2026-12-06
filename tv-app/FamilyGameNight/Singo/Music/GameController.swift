@@ -213,6 +213,7 @@ final class GameController: Identifiable {
             case .play(let song, let startTime):
                 startPlayback(of: song, at: startTime)
             case .revealed(let called):
+                backdrop.stopLooping()
                 phones?.called(called.song)
             case .finished:
                 playGeneration += 1

@@ -27,10 +27,8 @@ public struct RoundEngine: Sendable {
     public enum HighlightEnd: Equatable, Sendable {
         /// The guessing still needs music: start the song over now, blending its end into its start.
         case restartNow
-        /// The next song (or the end of the round) takes over about when it ends: let it play out.
+        /// Let it play out, fading out at its end. Nothing starts over.
         case playOut
-        /// The answer is staying up longer than the highlight lasts: start it over quietly at its end.
-        case restartQuietly
     }
 
     /// The shortest guessing time `fitClip` leaves.
@@ -95,15 +93,12 @@ public struct RoundEngine: Sendable {
     /// Seconds left before the reveal.
     public var remaining: TimeInterval { max(0, revealTime - elapsed) }
 
-    /// What to do with a highlight that has `secondsLeft` to go. It starts over right away only while the guessing time
-    /// still needs music after it ends. Otherwise it plays out: it fades out before the next song starts (see `fitClip`),
-    /// so the song carries on through the answer without starting over. Only when the answer is staying up
-    /// longer than the highlight lasts (wait-for-host, or the host added time) does it start over, quietly.
+    /// What to do with a highlight that has `secondsLeft` to go. It starts over only while the guessing time still needs
+    /// music after it ends. Otherwise it plays out: it fades out at its end (before the next song starts, see
+    /// `fitClip`) and the song carries on through the answer without starting over. Once the answer is up nothing
+    /// starts over, even if the host takes a long time to move on.
     public func highlightEnd(secondsLeft: TimeInterval) -> HighlightEnd {
-        guard phase != .finished else { return .playOut }
-        if phase == .playing, remaining > secondsLeft + 1 { return .restartNow }
-        if settings.autoAdvance, advanceTime - elapsed <= secondsLeft + 1.5 { return .playOut }
-        return .restartQuietly
+        phase == .playing && remaining > secondsLeft + 1 ? .restartNow : .playOut
     }
 
     /// A DJ-mix highlight is the only music a song has: `seconds` long, or nil for a song that plays in full. When the
