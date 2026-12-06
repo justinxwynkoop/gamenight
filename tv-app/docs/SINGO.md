@@ -80,9 +80,9 @@ These are separate and don't affect each other:
    the Apple Music catalog by title and artist). It is blurred like the album
    art and clears as the answer nears (**Blur the video** turns that off, for
    a sharp picture from the start); songs with no video keep the normal
-   background. The video is only Apple's 30-second preview, so it loops while
-   the guessing needs it, then plays to its end after the reveal and holds the
-   last picture. When the next song waits for the host, the album art moves
+   background. The video is only Apple's 30-second preview, so it keeps
+   looping for as long as the song is up, while the song itself never starts
+   over. When the next song waits for the host, the album art moves
    to the upper right corner at the reveal so the video can be seen. **Hints:** genre, release
    year, title, album art and artist, each of which can be turned off. A
    timeline under the hints shows when each one appears. Choices are

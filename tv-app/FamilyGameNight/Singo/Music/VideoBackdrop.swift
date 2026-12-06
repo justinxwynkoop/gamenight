@@ -60,10 +60,6 @@ final class VideoBackdrop {
         }
     }
 
-    /// Lets the video play to its end and hold the last picture instead of starting over. Called when the answer is
-    /// revealed: the guessing is over, so there is no reason for the picture to keep looping.
-    func stopLooping() { looper?.disableLooping() }
-
     /// Take the video away (next song, end of round).
     func clear() {
         generation += 1
