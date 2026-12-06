@@ -352,6 +352,15 @@ final class RoundEngineTests: XCTestCase {
         XCTAssertTrue(saved.videoBackground)
     }
 
+    func testVideoIsBlurredByDefaultAndSharpSurvivesASave() throws {
+        let old = try JSONDecoder().decode(RoundSettings.self, from: Data(#"{"clipLength": 30}"#.utf8))
+        XCTAssertTrue(old.videoBlur)
+        var settings = RoundSettings()
+        settings.videoBlur = false
+        let saved = try JSONDecoder().decode(RoundSettings.self, from: JSONEncoder().encode(settings))
+        XCTAssertFalse(saved.videoBlur)
+    }
+
     func testPhoneCardsAreOnByDefaultAndOffSurvivesASave() throws {
         // Settings saved before the switch existed still get phone cards.
         let old = try JSONDecoder().decode(RoundSettings.self, from: Data(#"{"clipLength": 30}"#.utf8))

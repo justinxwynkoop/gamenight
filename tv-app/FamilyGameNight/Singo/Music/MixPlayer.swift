@@ -28,6 +28,8 @@ final class MixPlayer {
     static let restartBlend: TimeInterval = 1
     /// How loud that restarted highlight is: background music under the answer, not the song again.
     static let underAnswerLevel: Float = 0.6
+    /// The last seconds of every highlight fade out, so a song never ends with a hard stop.
+    static let tailFade: TimeInterval = 2
 
     private final class Deck {
         let url: URL
@@ -44,6 +46,25 @@ final class MixPlayer {
             return seconds.isFinite && seconds > 0 ? seconds : nil
         }
         var time: TimeInterval { player.currentTime().seconds }
+        private var hasTailFade = false
+
+        /// Fades the last `MixPlayer.tailFade` seconds out, on the item itself (a volume ramp in an audio mix), so it
+        /// holds whatever else is going on and a highlight never ends with a hard stop. Needs the item to be ready.
+        @MainActor func addTailFade() async {
+            guard !hasTailFade, let item = player.currentItem, let length = duration,
+                  length > MixPlayer.tailFade * 2,
+                  let track = try? await item.asset.loadTracks(withMediaType: .audio).first else { return }
+            hasTailFade = true
+            let timescale: CMTimeScale = 600
+            let ramp = AVMutableAudioMixInputParameters(track: track)
+            ramp.setVolumeRamp(fromStartVolume: 1, toEndVolume: 0,
+                               timeRange: CMTimeRange(start: CMTime(seconds: length - MixPlayer.tailFade, preferredTimescale: timescale),
+                                                      duration: CMTime(seconds: MixPlayer.tailFade, preferredTimescale: timescale)))
+            let mix = AVMutableAudioMix()
+            mix.inputParameters = [ramp]
+            item.audioMix = mix
+        }
+
         func stop() {
             player.pause()
             player.replaceCurrentItem(with: nil)
@@ -101,6 +122,7 @@ final class MixPlayer {
             deck = Deck(url: url)
         }
         try await waitUntilReady(deck)
+        await deck.addTailFade()
         guard stillWanted() else {
             deck.stop()
             return
@@ -240,6 +262,10 @@ final class MixPlayer {
                 }
                 if copy == nil { copy = Deck(url: deck.url) }
                 guard let next = copy, next.player.currentItem?.status == .readyToPlay else { continue }
+                await next.addTailFade()
+                // Things may have moved on while the fade was being set up.
+                guard !Task.isCancelled, !self.isPaused, !self.isStarting, self.active === deck,
+                      self.fadeTask == nil else { continue }
                 let now = plan == .restartNow
                 if !now && left > MixPlayer.restartBlend { continue }
                 copy = nil

@@ -20,8 +20,10 @@ struct RoundView: View {
 
     private var engine: RoundEngine { controller.engine }
 
-    /// The video is blurred like the album art: it sharpens as the answer nears and is clear at the reveal.
+    /// The video is blurred like the album art: it sharpens as the answer nears and is clear at the reveal. (Not at
+    /// all when the host turned the blur off.)
     private var videoBlur: CGFloat {
+        guard engine.settings.videoBlur else { return 0 }
         let sharpness = engine.settings.isEnabled(.art) ? engine.artSharpness : (engine.phase == .revealed ? 1 : 0)
         return CGFloat(1 - sharpness) * 50
     }

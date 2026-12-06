@@ -182,6 +182,11 @@ struct RoundSetupView: View {
                                  ? "Songs that have a music video show its highlight behind the game, blurred until the answer is near"
                                  : "Off. The usual background",
                              isOn: $store.settings.videoBackground)
+            ToggleSettingRow(icon: "drop", title: "Blur the video",
+                             detail: settings.videoBlur
+                                 ? "Blurred until the answer is near, so it doesn't give the song away"
+                                 : "Sharp from the start. The picture may give the song away",
+                             isOn: $store.settings.videoBlur)
             ChoiceSettingRow(icon: "forward.end", title: "Start each song at",
                              detail: "Skip past long intros",
                              options: startOffsets.map { Choice($0, $0 == 0 ? "Beginning" : seconds($0)) },
