@@ -60,12 +60,18 @@ final class MixPlayer {
     private var fadeTask: Task<Void, Never>?
     private var loopTask: Task<Void, Never>?
     private var isPaused = false
+    /// True while `play` is bringing in a new song. A highlight that is ending then must not start over: the new
+    /// song is about to blend into it.
+    private var isStarting = false
     private var label = ""
     private var audioSessionReady = false
-    /// Asked when a highlight is about to end, with the seconds it has left: true when the guessing time still needs
-    /// music after that, so the song starts over now with the full blend. False lets it play to its end first and
-    /// start over quietly there, under the answer.
-    var shouldLoop: (TimeInterval) -> Bool = { _ in true }
+    /// Asked when a highlight is about to end, with the seconds it has left: start over now (the guessing still needs
+    /// music), let it play out (the next song takes over about then), or start over quietly at its end (the answer
+    /// is staying up longer).
+    var highlightEnd: (TimeInterval) -> RoundEngine.HighlightEnd = { _ in .restartNow }
+
+    /// The length of the highlight that is playing.
+    var highlightLength: TimeInterval? { active?.duration }
 
     /// True while a highlight is playing (or paused) on a deck.
     var isActive: Bool { active != nil }
@@ -85,6 +91,8 @@ final class MixPlayer {
         prepareAudioSession()
         self.label = label
         isPaused = false
+        isStarting = true
+        defer { isStarting = false }
         let deck: Deck
         if let ahead = prepared, ahead.url == url, ahead.player.currentItem?.status != .failed {
             deck = ahead
@@ -207,10 +215,10 @@ final class MixPlayer {
         outgoing.removeAll()
     }
 
-    /// A highlight runs about 30 seconds, less than a song's clip plus its answer, so it starts over: a blend of its end
-    /// into a fresh copy of itself. While the guessing time still needs music (see `shouldLoop`) that happens with the
-    /// full blend. Otherwise the highlight plays out and the copy comes in quietly at its very end, so the song keeps
-    /// going under the answer until the next one blends in.
+    /// A highlight runs about 30 seconds. Normally it plays out and the next song blends in as it ends (the round
+    /// shortens the guessing time to fit, see `RoundEngine.fitClip`). When the guessing time itself is longer (a long
+    /// clip, or added time) it starts over: a blend of its end into a fresh copy of itself, with the full blend. When
+    /// the answer stays up longer than the highlight lasts, the copy comes in quietly at the very end.
     private func startLoopWatch() {
         loopTask?.cancel()
         loopTask = Task { [weak self] in
@@ -220,23 +228,25 @@ final class MixPlayer {
                 try? await Task.sleep(for: .milliseconds(250))
                 guard let self else { return }
                 if Task.isCancelled { break }
-                guard !self.isPaused, let deck = self.active, self.fadeTask == nil,
+                guard !self.isPaused, !self.isStarting, let deck = self.active, self.fadeTask == nil,
                       let duration = deck.duration else { continue }
                 let left = max(duration - deck.time, 0)
                 guard left <= MixPlayer.blend + 0.5 else { continue }
+                let plan = self.highlightEnd(left)
+                if plan == .playOut { continue }
                 if copy?.player.currentItem?.status == .failed {
                     copy?.stop()
                     copy = nil
                 }
                 if copy == nil { copy = Deck(url: deck.url) }
                 guard let next = copy, next.player.currentItem?.status == .readyToPlay else { continue }
-                let needed = self.shouldLoop(left)
-                if !needed && left > MixPlayer.restartBlend { continue }
+                let now = plan == .restartNow
+                if !now && left > MixPlayer.restartBlend { continue }
                 copy = nil
                 next.player.play()
                 self.crossfade(to: next,
-                               over: needed ? MixPlayer.blend : MixPlayer.restartBlend,
-                               level: needed ? 1 : MixPlayer.underAnswerLevel)
+                               over: now ? MixPlayer.blend : MixPlayer.restartBlend,
+                               level: now ? 1 : MixPlayer.underAnswerLevel)
                 self.hideSongDetails()
             }
             copy?.stop()

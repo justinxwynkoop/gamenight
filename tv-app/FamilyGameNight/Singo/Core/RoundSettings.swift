@@ -82,8 +82,9 @@ public struct RoundSettings: Codable, Equatable, Sendable {
     public var background: BackgroundStyle = .black
     /// Whether players get a bingo card on their phones (the QR code and join card are shown). Off for printed sheets.
     public var phoneCards: Bool = true
-    /// DJ mix: each song plays its 30-second Apple Music highlight (looped if the clip runs longer) and blends into
-    /// the next like a DJ would. tvOS can't fade full Apple Music songs, so with this off songs play from
+    /// DJ mix: each song plays its 30-second Apple Music highlight and blends into the next like a DJ would. The
+    /// round shortens the clip to fit the highlight plus the answer (see `RoundEngine.fitClip`); a clip longer than the
+    /// highlight itself loops it. tvOS can't fade full Apple Music songs, so with this off songs play from
     /// `startOffset` and cut from one to the next.
     public var djMix: Bool = true
     /// Plays the music video's 30-second highlight, with no sound of its own, behind the round screen for songs

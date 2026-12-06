@@ -85,7 +85,7 @@ final class GameController: Identifiable {
     func begin() {
         guard !hasBegun else { return }
         hasBegun = true
-        mix.shouldLoop = { [weak self] left in self?.engine.shouldLoopHighlight(secondsLeft: left) ?? false }
+        mix.highlightEnd = { [weak self] left in self?.engine.highlightEnd(secondsLeft: left) ?? .playOut }
         UIApplication.shared.isIdleTimerDisabled = true
         phones?.deal(engine.songs, playlist: playlistName)
         Task { await checkSubscription() }
@@ -229,6 +229,8 @@ final class GameController: Identifiable {
             do {
                 try await play(song, info: info, from: startTime, generation: generation)
                 guard generation == playGeneration else { return }
+                // A highlight is all the music a DJ-mix song has: fit the guessing time to it, before the clock runs.
+                engine.fitClip(toMusic: fullSongPlaying ? nil : mix.highlightLength)
                 isBuffering = false
                 failuresInARow = 0
                 // The music is playing, so the song now counts as called.

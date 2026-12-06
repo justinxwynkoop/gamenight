@@ -63,10 +63,13 @@ These are separate and don't affect each other:
    **Round:** clip length, DJ mix, where each song starts, the add-time
    button, and whether the next song starts automatically. **DJ mix** (on by
    default) plays each song's 30-second Apple Music highlight and blends it
-   into the next over 3 seconds, like a DJ. A highlight is shorter than a clip
-   plus its answer, so it plays out and then starts over: with the full blend
-   if the guessing still needs music, otherwise quietly under the answer. The
-   next song's highlight is loaded ahead so it starts at once. tvOS lets apps fade only these highlights, not full Apple Music
+   into the next over 3 seconds, like a DJ. A highlight is shorter than a
+   30-second clip plus its answer, so the round shortens the guessing time to
+   fit (about 18 seconds with the default 8-second answer; never under 10): the
+   song plays through the answer and the next one blends in as it ends,
+   without the song starting over. A clip longer than the highlight itself
+   still loops it. The next song's highlight is loaded ahead so it starts at
+   once. tvOS lets apps fade only these highlights, not full Apple Music
    songs, so with DJ mix off (or for a song with no highlight) the full song
    plays from the start point and cuts to the next. **Music video background**
    (off by default) shows the music video's 30-second highlight, with no sound

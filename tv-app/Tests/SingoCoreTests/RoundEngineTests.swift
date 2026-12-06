@@ -263,19 +263,79 @@ final class RoundEngineTests: XCTestCase {
         XCTAssertFalse(saved.djMix)
     }
 
-    func testHighlightRestartsEarlyOnlyWhileTheGuessingTimeNeedsMusic() {
+    func testHighlightFitsTheClipAndTheAnswerSoTheNextSongFlowsIn() {
         var round = engine()
-        // A 30-second clip with a 30-second highlight: 3.5 seconds before its end the reveal is 3.5 seconds away, so the
-        // song must not start over in the middle of the guessing.
-        _ = round.tick(26.5)
-        XCTAssertFalse(round.shouldLoopHighlight(secondsLeft: 3.5))
-        // A longer clip (here, add-time pushes the reveal back) still needs the music.
-        round.addTime()
-        XCTAssertTrue(round.shouldLoopHighlight(secondsLeft: 3.5))
-        // After the reveal the highlight never restarts early, whatever is left of it.
-        _ = round.tick(20)
+        // A 30-second highlight can't cover a 30-second clip plus an 8-second answer, so the guessing time is
+        // cut to what is left once the answer and the blend into the next song are taken off.
+        round.fitClip(toMusic: 30)
+        XCTAssertEqual(round.settings.clipLength, 18)
+        XCTAssertEqual(round.revealTime, 18)
+        XCTAssertEqual(round.advanceTime, 26)
+        // Hints spread over the shorter clip.
+        XCTAssertLessThanOrEqual(round.settings.time(of: .artist), 18)
+        // Full songs (no highlight) and the next song get the host's clip length back.
+        round.fitClip(toMusic: nil)
+        XCTAssertEqual(round.settings.clipLength, 30)
+        round.fitClip(toMusic: 30)
+        _ = round.skip()
+        XCTAssertEqual(round.settings.clipLength, 30)
+        // A shorter chosen clip is never lengthened, and a clip longer than the highlight is left alone.
+        var short = RoundSettings()
+        short.clipLength = 10
+        var shortRound = engine(settings: short)
+        shortRound.fitClip(toMusic: 30)
+        XCTAssertEqual(shortRound.settings.clipLength, 10)
+        var long = RoundSettings()
+        long.clipLength = 45
+        var longRound = engine(settings: long)
+        longRound.fitClip(toMusic: 30)
+        XCTAssertEqual(longRound.settings.clipLength, 45)
+        // A longer answer leaves less guessing time, but never less than 10 seconds.
+        var slow = RoundSettings()
+        slow.revealHold = 15
+        var slowRound = engine(settings: slow)
+        slowRound.fitClip(toMusic: 30)
+        XCTAssertEqual(slowRound.settings.clipLength, 11)
+        slow.revealHold = 25
+        var slowest = engine(settings: slow)
+        slowest.fitClip(toMusic: 30)
+        XCTAssertEqual(slowest.settings.clipLength, 10)
+    }
+
+    func testFittedHighlightPlaysOutAndTheNextSongBlendsIn() {
+        var round = engine()
+        round.fitClip(toMusic: 30)
+        // Guessing (18 s), then the answer (8 s): the next song starts at 26 s, 3.5 seconds before the highlight ends,
+        // so at 23 s the highlight (3.5 s from its end at 26.5 s of its own clock) is left to play out.
+        _ = round.tick(23)
         XCTAssertEqual(round.phase, .revealed)
-        XCTAssertFalse(round.shouldLoopHighlight(secondsLeft: 3.5))
+        XCTAssertEqual(round.highlightEnd(secondsLeft: 3.5), .playOut)
+    }
+
+    func testHighlightStartsOverOnlyWhereTheMusicIsStillNeeded() {
+        var round = engine()
+        // Guessing still needs music after the highlight ends (a long clip, or added time): start over now.
+        _ = round.tick(26.5)
+        round.addTime()
+        XCTAssertEqual(round.phase, .playing)
+        XCTAssertEqual(round.highlightEnd(secondsLeft: 3.5), .restartNow)
+        // The reveal comes before the highlight ends, and the answer stays up for a while: quietly.
+        var waiting = RoundSettings()
+        waiting.autoAdvance = false
+        var host = engine(settings: waiting)
+        _ = host.tick(35)
+        XCTAssertEqual(host.phase, .revealed)
+        XCTAssertEqual(host.highlightEnd(secondsLeft: 3.5), .restartQuietly)
+        // With the next song coming up about when the highlight ends, it plays out.
+        var auto = engine()
+        _ = auto.tick(35)
+        XCTAssertEqual(auto.highlightEnd(secondsLeft: 3.5), .playOut)
+        // And when the round is over.
+        _ = auto.skip()
+        _ = auto.skip()
+        _ = auto.skip()
+        XCTAssertEqual(auto.phase, .finished)
+        XCTAssertEqual(auto.highlightEnd(secondsLeft: 3.5), .playOut)
     }
 
     func testVideoBackgroundIsOffByDefaultAndOnSurvivesASave() throws {
