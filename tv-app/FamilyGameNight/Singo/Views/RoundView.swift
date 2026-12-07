@@ -116,32 +116,32 @@ struct RoundView: View {
     private var stage: some View {
         let song = controller.currentSong
         let revealed = engine.phase == .revealed
-        // Waiting for the host with a music video playing: the album art steps aside to the upper right corner so the
-        // video behind it can be seen.
+        // Waiting for the host with a music video playing: the album art and the genre, year and artist move together
+        // into a card in the upper right corner, so the whole screen is left for the video.
         let showVideo = revealed && !engine.settings.autoAdvance && controller.backdrop.player != nil
         let artwork = song.flatMap { controller.artwork(for: $0.id) }
         return VStack(spacing: 0) {
             titleArea
-                // Leave the top corners for "Paused" and the playlist.
-                .padding(.horizontal, 370)
+                // Leave the top corners for "Paused" and the playlist (and the song card over a video).
+                .padding(.horizontal, showVideo ? 560 : 370)
                 .frame(maxWidth: .infinity)
                 .frame(height: 200)
 
-            HStack(alignment: .center, spacing: 70) {
-                VStack(alignment: .trailing, spacing: 90) {
-                    HintLine(label: "Genre", alignment: .trailing, visible: engine.isShowing(.genre)) {
-                        HintText(song?.genre ?? "Not listed", alignment: .trailing)
+            if showVideo {
+                // Leave the middle empty: the video shows through.
+                Color.clear.frame(maxWidth: .infinity).frame(height: 560)
+            } else {
+                HStack(alignment: .center, spacing: 70) {
+                    VStack(alignment: .trailing, spacing: 90) {
+                        HintLine(label: "Genre", alignment: .trailing, visible: engine.isShowing(.genre)) {
+                            HintText(song?.genre ?? "Not listed", alignment: .trailing)
+                        }
+                        HintLine(label: "Year", alignment: .trailing, visible: engine.isShowing(.year)) {
+                            HintText(song?.releaseYear.map(String.init) ?? "Not listed", alignment: .trailing)
+                        }
                     }
-                    HintLine(label: "Year", alignment: .trailing, visible: engine.isShowing(.year)) {
-                        HintText(song?.releaseYear.map(String.init) ?? "Not listed", alignment: .trailing)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .trailing)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
 
-                if showVideo {
-                    // Leave the middle empty: the video shows through.
-                    Color.clear.frame(width: 560, height: 560)
-                } else {
                     ArtFrame(
                         progress: engine.progress,
                         artwork: artwork,
@@ -150,12 +150,12 @@ struct RoundView: View {
                         dimmed: engine.isPaused,
                         revealed: revealed
                     )
-                }
 
-                HintLine(label: "Artist", alignment: .leading, visible: engine.isShowing(.artist)) {
-                    HintText(song?.artistName ?? "", alignment: .leading)
+                    HintLine(label: "Artist", alignment: .leading, visible: engine.isShowing(.artist)) {
+                        HintText(song?.artistName ?? "", alignment: .leading)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
 
             Text(statusLine)
@@ -194,7 +194,10 @@ struct RoundView: View {
                 PlaylistBadge(name: controller.playlistName,
                               artwork: controller.playlistArtwork)
                 if showVideo {
-                    CornerArt(artwork: artwork)
+                    SongCard(artwork: artwork,
+                             artist: song?.artistName ?? "",
+                             year: song?.releaseYear.map(String.init),
+                             genre: song?.genre)
                         .transition(.opacity)
                 }
             }
@@ -352,12 +355,46 @@ private struct PlaylistBadge: View {
     }
 }
 
-/// The album art, small, in the upper right corner while a music video plays behind the answer.
-private struct CornerArt: View {
+/// The album art with the artist, year and genre beside it, in the upper right corner while a music video plays
+/// behind the answer: everything about the song in one place, and the rest of the screen left for the video.
+private struct SongCard: View {
     let artwork: Artwork?
-    private let size: CGFloat = 260
+    let artist: String
+    let year: String?
+    let genre: String?
 
     var body: some View {
+        HStack(alignment: .top, spacing: 24) {
+            VStack(alignment: .trailing, spacing: 18) {
+                line("Artist", artist)
+                if let year { line("Year", year) }
+                if let genre { line("Genre", genre) }
+            }
+            .frame(maxWidth: 300, alignment: .trailing)
+            art
+        }
+        .padding(.top, 4)
+    }
+
+    private func line(_ label: String, _ value: String) -> some View {
+        VStack(alignment: .trailing, spacing: 2) {
+            Text(label.uppercased())
+                .font(.system(size: 18, weight: .semibold))
+                .tracking(2)
+                .foregroundStyle(.white.opacity(0.55))
+            Text(value)
+                .font(.system(size: 34, weight: .bold))
+                .foregroundStyle(.white)
+                .multilineTextAlignment(.trailing)
+                .lineLimit(2)
+                .minimumScaleFactor(0.6)
+        }
+        .shadow(color: .black.opacity(0.6), radius: 8)
+    }
+
+    private let size: CGFloat = 240
+
+    private var art: some View {
         Group {
             if let artwork {
                 ArtworkImage(artwork, width: size, height: size)
