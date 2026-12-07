@@ -170,12 +170,16 @@ struct RoundSetupView: View {
     private var roundGroup: some View {
         SettingsGroup("Round") {
             ChoiceSettingRow(icon: "timer", title: "Clip length",
-                             detail: "How long each song plays before the answer",
+                             detail: settings.autoAdvance
+                                 ? "How long each song plays before the answer"
+                                 : "How long the hints take to arrive before the answer. The song keeps playing until you press Next",
                              options: clipLengths.map { Choice($0, seconds($0)) },
                              selection: $store.settings.clipLength)
             ToggleSettingRow(icon: "dial.medium", title: "DJ mix (may cause issues while playing)",
-                             detail: settings.djMix ? "30-second highlights, each fading out into the next. The clip is cut to fit the highlight and the answer"
-                                 : "Off. Full songs from the start point below, with hard cuts",
+                             detail: !settings.djMix ? "Off. Full songs from the start point below, with hard cuts"
+                                 : settings.autoAdvance
+                                 ? "30-second highlights, each fading out into the next. The clip is cut to fit the highlight and the answer"
+                                 : "Only with automatic next song. When the host moves on, the full song plays until Next",
                              isOn: $store.settings.djMix)
             ToggleSettingRow(icon: "play.rectangle", title: "Music video background (may cause issues while playing)",
                              detail: settings.videoBackground

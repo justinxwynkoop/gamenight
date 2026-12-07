@@ -278,7 +278,7 @@ final class GameController: Identifiable {
                 let upNext = engine.songs[next]
                 await lookUpCatalogDetails(for: upNext)
                 // Find the next highlight now so the blend starts on time.
-                if engine.settings.djMix, let song = songsByID[upNext.id],
+                if usesMix, let song = songsByID[upNext.id],
                    let url = await previewURL(for: song, info: upNext) {
                     // And start loading it, so it plays the moment it is wanted.
                     mix.preload(url)
@@ -287,10 +287,15 @@ final class GameController: Identifiable {
         }
     }
 
-    /// With DJ mix on, blends into the song's highlight; otherwise (or when it has none) plays the full song.
+    /// DJ mix only makes sense when the next song follows by itself. When the host moves on by hand the full song plays,
+    /// so the music carries on for as long as the host takes, with no 30-second highlight starting over.
+    private var usesMix: Bool { engine.settings.djMix && engine.settings.autoAdvance }
+
+    /// With DJ mix on (and the next song automatic), blends into the song's highlight; otherwise (or when it has none)
+    /// plays the full song.
     private func play(_ song: Song, info: SongInfo, from startTime: TimeInterval, generation: Int) async throws {
         let label = "Song \(engine.songNumber) of \(engine.songs.count)"
-        if engine.settings.djMix, let url = await previewURL(for: song, info: info) {
+        if usesMix, let url = await previewURL(for: song, info: info) {
             do {
                 // A full song can't fade out, so it stops and the highlight comes up quickly instead.
                 let wasFullSong = fullSongPlaying
