@@ -32,8 +32,8 @@ struct RoundView: View {
         ZStack {
             GameBackground(style: engine.settings.background,
                            playlistArtwork: controller.playlistArtwork)
-            if let video = controller.backdrop.player, controller.countdown == nil, engine.phase != .finished {
-                VideoBackdropView(player: video)
+            if controller.backdrop.isShowing, controller.countdown == nil, engine.phase != .finished {
+                VideoBackdropView(layer: controller.backdrop.layer)
                     .ignoresSafeArea()
                     .blur(radius: videoBlur)
                     .overlay(Color.black.opacity(0.5))
@@ -118,7 +118,7 @@ struct RoundView: View {
         let revealed = engine.phase == .revealed
         // Once the answer is up over a music video, the album art and the genre, year and artist move together into a
         // card in the upper right corner, so the whole screen is left for the video.
-        let showVideo = revealed && controller.backdrop.player != nil
+        let showVideo = revealed && controller.backdrop.isShowing
         let artwork = song.flatMap { controller.artwork(for: $0.id) }
         return VStack(spacing: 0) {
             titleArea

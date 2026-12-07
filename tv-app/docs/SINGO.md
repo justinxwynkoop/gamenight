@@ -72,17 +72,15 @@ These are separate and don't affect each other:
    the song never starts over and two songs are never loud together. A clip longer than the highlight itself
    still loops it. DJ mix only applies with **Next song automatically**: when the host moves on by hand
    ("Wait for the host") the full song plays instead, so the music carries on for as long as the host takes
-   and is cut when Next is pressed. (The clip length then only times the hints and the answer.) With **Music
-   video background** on, songs always play as their 30-second highlights (starting over as needed): a full Apple
-   Music song cut out a moment after it started whenever the video was on, while a highlight plays fine next to
-   it. And if a full song ever stops right after it starts, the app notices within a second or two and plays that
-   song's highlight instead, so a round never goes quiet. The next song's highlight is loaded ahead so it starts at
+   and is cut when Next is pressed. (The clip length then only times the hints and the answer.) If a full song
+   ever stops right after it starts, the app notices within a second or two and plays that song's highlight instead
+   (looping while the host takes), for the rest of the round, so a round never goes quiet. The next song's highlight is loaded ahead so it starts at
    once, and the last 2 seconds of every highlight fade out. tvOS lets apps fade only these highlights, not full Apple Music
    songs, so with DJ mix off (or for a song with no highlight) the full song
    plays from the start point and cuts to the next. **Music video background**
    (off by default, and also marked as possibly causing problems) shows the music video's 30-second highlight, with no sound
-   of its own (the app plays a copy of the video with its sound track removed,
-   because a muted video that still has one cuts the song off), behind the game for songs that have a music video (found in
+   of its own (the app downloads the video and draws its frames itself instead of using a video player, because a full
+   Apple Music song stopped when a video player, even a muted one, was running), behind the game for songs that have a music video (found in
    the Apple Music catalog by title and artist). It is blurred like the album
    art and clears as the answer nears (**Blur the video** turns that off, for
    a sharp picture from the start); songs with no video keep the normal
