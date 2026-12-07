@@ -36,6 +36,8 @@ final class GameController: Identifiable {
     let backdrop = VideoBackdrop()
     /// True while `player` (a full Apple Music song) is the one making sound.
     private var fullSongPlaying = false
+    /// A full song stopped by itself this round: use highlights for the rest of it.
+    private var fullSongsFailed = false
     /// Highlight addresses by song ID; nil when the song has none.
     private var previewURLs: [String: URL?] = [:]
     private var clockTask: Task<Void, Never>?
@@ -317,6 +319,7 @@ final class GameController: Identifiable {
             }
             self.player.stop()
             self.fullSongPlaying = false
+            self.fullSongsFailed = true
             do {
                 try await self.mix.play(url, label: "Song \(self.engine.songNumber) of \(self.engine.songs.count)",
                                         fadeIn: 0.5) { [weak self] in self?.playGeneration == generation }
@@ -328,12 +331,11 @@ final class GameController: Identifiable {
         }
     }
 
-    /// Songs play as their 30-second highlights (see MixPlayer) with DJ mix on and the next song automatic, and always
-    /// while a music video is behind the game: a full Apple Music song has cut out a moment after it started whenever the
-    /// video was on, while a highlight, being plain audio, plays fine next to it. Otherwise the full song plays, so with
-    /// the host moving on by hand the music carries on for as long as the host takes.
+    /// Songs play as their 30-second highlights (see MixPlayer) with DJ mix on and the next song automatic. Otherwise the
+    /// full song plays, so with the host moving on by hand the music carries on for as long as the host takes.
+    /// If a full song has stopped on its own this round (see `watchFullSong`), the rest of the round uses highlights.
     private var usesMix: Bool {
-        engine.settings.videoBackground || (engine.settings.djMix && engine.settings.autoAdvance)
+        fullSongsFailed || (engine.settings.djMix && engine.settings.autoAdvance)
     }
 
     /// Blends into the song's highlight (see `usesMix`); otherwise, or when it has none, plays the full song.
