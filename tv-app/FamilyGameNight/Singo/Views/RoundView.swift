@@ -116,9 +116,9 @@ struct RoundView: View {
     private var stage: some View {
         let song = controller.currentSong
         let revealed = engine.phase == .revealed
-        // Waiting for the host with a music video playing: the album art and the genre, year and artist move together
-        // into a card in the upper right corner, so the whole screen is left for the video.
-        let showVideo = revealed && !engine.settings.autoAdvance && controller.backdrop.player != nil
+        // Once the answer is up over a music video, the album art and the genre, year and artist move together into a
+        // card in the upper right corner, so the whole screen is left for the video.
+        let showVideo = revealed && controller.backdrop.player != nil
         let artwork = song.flatMap { controller.artwork(for: $0.id) }
         return VStack(spacing: 0) {
             titleArea
