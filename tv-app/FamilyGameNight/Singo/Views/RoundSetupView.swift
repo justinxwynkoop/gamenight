@@ -48,6 +48,7 @@ struct RoundSetupView: View {
                     VStack(alignment: .leading, spacing: 56) {
                         cardsGroup
                         roundGroup
+                        soundGroup
                         hintsGroup
                     }
                     .padding(.vertical, 30)
@@ -167,48 +168,65 @@ struct RoundSetupView: View {
         }
     }
 
+    /// How a round runs: who moves to the next song comes first, since the rows below depend on it.
     private var roundGroup: some View {
-        SettingsGroup("Round") {
+        SettingsGroup("How the round runs") {
+            ChoiceSettingRow(icon: "arrow.right.circle", title: "Next song",
+                             detail: settings.autoAdvance
+                                 ? "Each song moves on by itself after the answer, so nobody has to run the game"
+                                 : "The song keeps playing and the answer stays up until the host presses Next",
+                             options: [Choice(true, "Automatically"), Choice(false, "Wait for the host")],
+                             selection: $store.settings.autoAdvance)
             ChoiceSettingRow(icon: "timer", title: "Clip length",
                              detail: settings.autoAdvance
                                  ? "How long each song plays before the answer"
-                                 : "How long the hints take to arrive before the answer. The song keeps playing until you press Next",
+                                 : "How long the hints take to arrive before the answer",
                              options: clipLengths.map { Choice($0, seconds($0)) },
                              selection: $store.settings.clipLength)
-            ToggleSettingRow(icon: "dial.medium", title: "DJ mix (may cause issues while playing)",
-                             detail: !settings.djMix ? "Off. Full songs from the start point below, with hard cuts"
-                                 : settings.autoAdvance
-                                 ? "30-second highlights, each fading out into the next. The clip is cut to fit the highlight and the answer"
-                                 : "Only with automatic next song. When the host moves on, the full song plays until Next",
-                             isOn: $store.settings.djMix)
-            ToggleSettingRow(icon: "play.rectangle", title: "Music video background (may cause issues while playing)",
-                             detail: settings.videoBackground
-                                 ? "Songs that have a music video show its highlight behind the game, blurred until the answer is near"
-                                 : "Off. The usual background",
-                             isOn: $store.settings.videoBackground)
-            ToggleSettingRow(icon: "drop", title: "Blur the video",
-                             detail: settings.videoBlur
-                                 ? "Blurred until the answer is near, so it doesn't give the song away"
-                                 : "Sharp from the start. The picture may give the song away",
-                             isOn: $store.settings.videoBlur)
+            if settings.autoAdvance {
+                ChoiceSettingRow(icon: "eye", title: "Answer stays up for",
+                                 detail: "The song keeps playing, then the next one starts",
+                                 options: [5.0, 8, 10, 15].map { Choice($0, seconds($0)) },
+                                 selection: $store.settings.revealHold)
+            }
             ChoiceSettingRow(icon: "forward.end", title: "Start each song at",
                              detail: "Skip past long intros",
                              options: startOffsets.map { Choice($0, $0 == 0 ? "Beginning" : seconds($0)) },
                              selection: $store.settings.startOffset)
-            ChoiceSettingRow(icon: "eye", title: "Answer stays up for",
-                             detail: "The song keeps playing, then the next one starts",
-                             options: [5.0, 8, 10, 15].map { Choice($0, seconds($0)) },
-                             selection: $store.settings.revealHold)
             ChoiceSettingRow(icon: "plus.circle", title: "Add-time button",
                              detail: "Extra time each press gives",
                              options: addTimeSteps.map { Choice($0, "+" + seconds($0)) },
                              selection: $store.settings.addTimeStep)
-            ChoiceSettingRow(icon: "arrow.right.circle", title: "After the answer",
-                             detail: "What happens once the song is revealed",
-                             options: [Choice(true, "Next song automatically"), Choice(false, "Wait for the host")],
-                             selection: $store.settings.autoAdvance)
+        }
+    }
+
+    /// What the TV plays and shows.
+    private var soundGroup: some View {
+        SettingsGroup("Music and picture") {
+            // DJ mix needs the next song to be automatic: with the host moving on, the full song plays.
+            if settings.autoAdvance {
+                ToggleSettingRow(icon: "dial.medium", title: "DJ mix",
+                                 detail: settings.djMix
+                                     ? "30-second highlights, each fading out into the next. The clip is cut to fit the highlight and the answer"
+                                     : "Off. Each song plays in full from its start point and the next one cuts in",
+                                 isOn: $store.settings.djMix)
+            }
+            ToggleSettingRow(icon: "play.rectangle", title: "Music video background",
+                             detail: settings.videoBackground
+                                 ? "Songs that have a music video show its highlight behind the game"
+                                 : "Off. The usual background",
+                             isOn: $store.settings.videoBackground)
+            if settings.videoBackground {
+                ToggleSettingRow(icon: "drop", title: "Blur the video",
+                                 detail: settings.videoBlur
+                                     ? "Blurred until the answer is near, so it doesn't give the song away"
+                                     : "Sharp from the start. The picture may give the song away",
+                                 isOn: $store.settings.videoBlur)
+            }
             ChoiceSettingRow(icon: "paintpalette", title: "Background",
-                             detail: "What's behind the game screen",
+                             detail: settings.videoBackground
+                                 ? "What's behind the game for songs with no music video"
+                                 : "What's behind the game screen",
                              options: BackgroundStyle.allCases.map { Choice($0, $0.label) },
                              selection: $store.settings.background)
         }

@@ -85,11 +85,11 @@ public struct RoundSettings: Codable, Equatable, Sendable {
     /// DJ mix: each song plays its 30-second Apple Music highlight and blends into the next like a DJ would. The
     /// round shortens the clip to fit the highlight plus the answer (see `RoundEngine.fitClip`); a clip longer than the
     /// highlight itself loops it. tvOS can't fade full Apple Music songs, so with this off songs play from
-    /// `startOffset` and cut from one to the next. Off by default while it can still cause problems while playing.
+    /// `startOffset` and cut from one to the next. Off by default.
     public var djMix: Bool = false
     /// Plays the music video's 30-second highlight, with no sound of its own, behind the round screen for songs
     /// that have a music video. It is blurred until the album art sharpens, so it doesn't give the song away. Off by
-    /// default while it can still cause problems while playing.
+    /// default.
     public var videoBackground: Bool = false
     /// Whether that video is blurred until the answer is near. Off shows it sharp from the start, which can give the
     /// song away.
