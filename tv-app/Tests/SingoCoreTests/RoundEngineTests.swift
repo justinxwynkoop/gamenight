@@ -324,13 +324,13 @@ final class RoundEngineTests: XCTestCase {
         round.addTime()
         XCTAssertEqual(round.phase, .playing)
         XCTAssertEqual(round.highlightEnd(secondsLeft: 3.5), .restartNow)
-        // The reveal comes before the highlight ends and the answer stays up for a while: still no restart.
+        // The reveal comes before the highlight ends and the host moves on by hand: the music keeps going.
         var waiting = RoundSettings()
         waiting.autoAdvance = false
         var host = engine(settings: waiting)
         _ = host.tick(35)
         XCTAssertEqual(host.phase, .revealed)
-        XCTAssertEqual(host.highlightEnd(secondsLeft: 3.5), .playOut)
+        XCTAssertEqual(host.highlightEnd(secondsLeft: 3.5), .restartNow)
         // With the next song coming up about when the highlight ends, it plays out.
         var auto = engine()
         _ = auto.tick(35)
