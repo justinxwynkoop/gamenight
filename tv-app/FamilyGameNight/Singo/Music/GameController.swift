@@ -243,6 +243,7 @@ final class GameController: Identifiable {
                 engine.fitClip(toMusic: fullSongPlaying ? nil : mix.highlightLength)
                 isBuffering = false
                 failuresInARow = 0
+                if fullSongPlaying { watchFullSong(song, info: info, generation: generation) }
                 // The music is playing, so the song now counts as called.
                 engine.markCurrentCalled()
                 if let song = engine.currentSong { phones?.called(song) }
@@ -283,6 +284,45 @@ final class GameController: Identifiable {
                     // And start loading it, so it plays the moment it is wanted.
                     mix.preload(url)
                 }
+            }
+        }
+    }
+
+    /// A full Apple Music song has sometimes stopped a moment after it started (the player says "playing", then goes
+    /// quiet). Watch the first few seconds; if it does, play the song's 30-second highlight instead, so there is always
+    /// music, rather than a round with no sound. (The highlight starts over when the guessing still needs music.)
+    private func watchFullSong(_ song: Song, info: SongInfo, generation: Int) {
+        Task { [weak self] in
+            var good = 0
+            var bad = 0
+            for _ in 0..<60 {
+                try? await Task.sleep(for: .milliseconds(250))
+                guard let self, generation == self.playGeneration, self.fullSongPlaying else { return }
+                if self.engine.isPaused { continue }
+                if self.player.isPlaying {
+                    good += 1
+                    bad = 0
+                    if good >= 24 { return }
+                } else {
+                    bad += 1
+                    if bad >= 3 { break }
+                }
+            }
+            guard let self, bad >= 3, generation == self.playGeneration, self.fullSongPlaying else { return }
+            gameLog.error("The full song of \(info.title, privacy: .public) stopped right after it started; playing its highlight instead")
+            guard let url = await self.previewURL(for: song, info: info), generation == self.playGeneration else {
+                self.show("The song stopped playing. Press Replay to try again.")
+                return
+            }
+            self.player.stop()
+            self.fullSongPlaying = false
+            do {
+                try await self.mix.play(url, label: "Song \(self.engine.songNumber) of \(self.engine.songs.count)",
+                                        fadeIn: 0.5) { [weak self] in self?.playGeneration == generation }
+                if self.engine.isPaused { self.pausePlayback() }
+            } catch {
+                gameLog.error("The highlight failed too: \(error.localizedDescription, privacy: .public)")
+                self.show("The song stopped playing. Press Replay to try again.")
             }
         }
     }

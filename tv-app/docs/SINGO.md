@@ -72,7 +72,9 @@ These are separate and don't affect each other:
    the song never starts over and two songs are never loud together. A clip longer than the highlight itself
    still loops it. DJ mix only applies with **Next song automatically**: when the host moves on by hand
    ("Wait for the host") the full song plays instead, so the music carries on for as long as the host takes
-   and is cut when Next is pressed. (The clip length then only times the hints and the answer.) The next song's highlight is loaded ahead so it starts at
+   and is cut when Next is pressed. (The clip length then only times the hints and the answer.) If a full song
+   stops right after it starts, the app notices within a second or two and plays that song's 30-second highlight
+   instead (starting over as needed), so a round never goes quiet. The next song's highlight is loaded ahead so it starts at
    once, and the last 2 seconds of every highlight fade out. tvOS lets apps fade only these highlights, not full Apple Music
    songs, so with DJ mix off (or for a song with no highlight) the full song
    plays from the start point and cuts to the next. **Music video background**
