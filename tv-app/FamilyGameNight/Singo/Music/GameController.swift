@@ -199,7 +199,7 @@ final class GameController: Identifiable {
     /// With DJ mix, the song fades out over the last seconds of the countdown to the next one, so the next song comes
     /// up from silence instead of playing over it.
     private func fadeOutBeforeNextSong() {
-        guard engine.settings.djMix, engine.settings.autoAdvance, engine.phase == .revealed, !engine.isPaused,
+        guard usesMix, engine.settings.autoAdvance, engine.phase == .revealed, !engine.isPaused,
               !fullSongPlaying, mix.isActive else { return }
         let left = engine.advanceTime - engine.elapsed
         if left <= MixPlayer.fadeLead { mix.fadeOut(over: max(left, 0.3)) }
@@ -239,8 +239,9 @@ final class GameController: Identifiable {
             do {
                 try await play(song, info: info, from: startTime, generation: generation)
                 guard generation == playGeneration else { return }
-                // A highlight is all the music a DJ-mix song has: fit the guessing time to it, before the clock runs.
-                engine.fitClip(toMusic: fullSongPlaying ? nil : mix.highlightLength)
+                // A highlight is all the music a DJ-mix song has: fit the guessing time to it, before the clock runs, so the
+                // next song can follow it. With the host moving on by hand nothing follows it, so the clip stays as chosen.
+                engine.fitClip(toMusic: fullSongPlaying || !engine.settings.autoAdvance ? nil : mix.highlightLength)
                 isBuffering = false
                 failuresInARow = 0
                 if fullSongPlaying { watchFullSong(song, info: info, generation: generation) }
@@ -327,12 +328,15 @@ final class GameController: Identifiable {
         }
     }
 
-    /// DJ mix only makes sense when the next song follows by itself. When the host moves on by hand the full song plays,
-    /// so the music carries on for as long as the host takes, with no 30-second highlight starting over.
-    private var usesMix: Bool { engine.settings.djMix && engine.settings.autoAdvance }
+    /// Songs play as their 30-second highlights (see MixPlayer) with DJ mix on and the next song automatic, and always
+    /// while a music video is behind the game: a full Apple Music song has cut out a moment after it started whenever the
+    /// video was on, while a highlight, being plain audio, plays fine next to it. Otherwise the full song plays, so with
+    /// the host moving on by hand the music carries on for as long as the host takes.
+    private var usesMix: Bool {
+        engine.settings.videoBackground || (engine.settings.djMix && engine.settings.autoAdvance)
+    }
 
-    /// With DJ mix on (and the next song automatic), blends into the song's highlight; otherwise (or when it has none)
-    /// plays the full song.
+    /// Blends into the song's highlight (see `usesMix`); otherwise, or when it has none, plays the full song.
     private func play(_ song: Song, info: SongInfo, from startTime: TimeInterval, generation: Int) async throws {
         let label = "Song \(engine.songNumber) of \(engine.songs.count)"
         if usesMix, let url = await previewURL(for: song, info: info) {
