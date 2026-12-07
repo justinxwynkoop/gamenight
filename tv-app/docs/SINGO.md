@@ -61,8 +61,8 @@ These are separate and don't affect each other:
 1. Pick a playlist. The setup screen shows the playlist on the left with
    **Start Round**, and the settings on the right: click a row to change it.
    **How the round runs:** whether the next song starts
-   automatically or waits for the host (listed first, because the rows below follow it: "Answer stays up for" and DJ mix
-   only show with automatic), the clip length, where each song starts, and the add-time button. **Music and picture:**
+   automatically or waits for the host (listed first, because the rows below follow it: "Answer stays up for" only shows with
+   automatic, and DJ mix says it is best left off with Wait for the host), the clip length, where each song starts, and the add-time button. **Music and picture:**
    DJ mix, the music video background (and, with it on, whether it is blurred), and the background. **DJ mix** (off by
    default) plays each song's 30-second Apple Music highlight and fades it
    out into the next one, like a DJ. A highlight is shorter than a
