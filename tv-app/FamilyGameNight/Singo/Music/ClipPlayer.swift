@@ -64,6 +64,14 @@ final class ClipPlayer {
         currentLabel = label
         log.info("Playing \(song.title, privacy: .public) from \(startTime)s")
 
+        // Skipping lands here while the previous song is still playing. Stop it first: otherwise the player's status
+        // still says "playing" for the old song, the check below passes at once, and the new song can be left waiting
+        // on a queue that never starts.
+        if player.state.playbackStatus != .stopped {
+            log.info("Stopping the previous song before \(song.title, privacy: .public)")
+            player.stop()
+        }
+
         player.state.shuffleMode = .off
         player.state.repeatMode = MusicPlayer.RepeatMode.none
         player.queue = ApplicationMusicPlayer.Queue(for: [song])
