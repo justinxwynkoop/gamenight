@@ -114,6 +114,9 @@ final class ClipPlayer {
         }
     }
 
+    /// True while the music player is really playing.
+    var isPlaying: Bool { player.state.playbackStatus == .playing }
+
     func pause() {
         player.pause()
     }
