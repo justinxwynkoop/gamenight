@@ -24,8 +24,8 @@ export const FOLDERS = {
   },
   twoplayer: {
     title: 'Two Players', accent: '#2fa845',
-    games: ['connectfour', 'reversi', 'battleship'],
-    blurb: 'Head to head: Connect Four, Reversi and Battleship.',
+    games: ['connectfour', 'reversi', 'battleship', 'guesswho'],
+    blurb: 'Head to head: Connect Four, Reversi, Battleship and Guess Who.',
   },
 };
 

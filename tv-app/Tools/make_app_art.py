@@ -2,7 +2,7 @@
 screen tiles (Singo Night, Jeopardy, Family Feud, Spy Night, Pie Chase, Guys vs Gals).
 
 `python3 Tools/make_app_art.py <Assets.xcassets> spynight [menu.webp]` draws only the Spy Night tile (and the website's menu picture);
-`... piechase [menu.webp]` the same for Pie Chase, `... guysvsgals [menu.webp]` for Guys vs Gals and `... connectfour [menu.webp]` for Connect Four `... reversi [menu.webp]` for Reversi `... battleship [menu.webp]` for Battleship `... lastcard [menu.webp]` for Last Card and `... cardgolf [menu.webp]` for Card Golf, `... overunder [menu.webp]` for Over Under and `... nobrainer [menu.webp]` for No-Brainer.
+`... piechase [menu.webp]` the same for Pie Chase, `... guysvsgals [menu.webp]` for Guys vs Gals and `... connectfour [menu.webp]` for Connect Four `... reversi [menu.webp]` for Reversi `... battleship [menu.webp]` for Battleship `... guesswho [menu.webp]` for Guess Who `... lastcard [menu.webp]` for Last Card and `... cardgolf [menu.webp]` for Card Golf, `... overunder [menu.webp]` for Over Under and `... nobrainer [menu.webp]` for No-Brainer.
 
 Usage: python3 Tools/make_app_art.py FamilyGameNight/Assets.xcassets
 
@@ -840,6 +840,67 @@ def battleship_tile(w, h):
     return img.convert("RGB")
 
 
+def guesswho_tile(w, h):
+    """Guess Who: a grid of little faces in cards (some flipped down) over a purple table, and the title."""
+    from PIL import ImageChops
+    ss = 3
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (22, 10, 42, 255))
+    img.alpha_composite(radial(W, H, W * 0.5, H * 0.3, H * 0.9, (140, 80, 230), 0.5))
+    skins = [(246, 210, 181), (232, 181, 138), (201, 138, 94), (141, 90, 59), (90, 58, 40)]
+    hairs = [(29, 27, 31), (91, 58, 34), (232, 195, 90), (194, 80, 31), (154, 160, 168), (236, 239, 244)]
+    shirts = [(59, 130, 214), (236, 111, 166), (63, 154, 88), (240, 160, 48), (138, 90, 214), (214, 87, 59)]
+    cols, rows = 5, 3
+    cw, ch = W * 0.15, H * 0.19
+    gx, gy = W * 0.02, H * 0.028
+    total = cols * cw + (cols - 1) * gx
+    x0, y0 = (W - total) / 2, H * 0.05
+    k = 0
+    for r in range(rows):
+        for c in range(cols):
+            x, y = x0 + c * (cw + gx), y0 + r * (ch + gy)
+            down = (r, c) in ((0, 1), (1, 3), (2, 0), (2, 4))
+            sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            ImageDraw.Draw(sh).rounded_rectangle([x, y + H * 0.008, x + cw, y + ch + H * 0.008], radius=cw * 0.1, fill=(0, 0, 0, 150))
+            img.alpha_composite(sh)
+            face = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            fd = ImageDraw.Draw(face)
+            fd.rounded_rectangle([x, y, x + cw, y + ch], radius=cw * 0.1, fill=(86, 54, 150, 255))
+            skin, hair, shirt = skins[(r + c * 2) % 5], hairs[(r * 2 + c) % 6], shirts[(r + c) % 6]
+            fx, fy, fw = x + cw / 2, y + ch * 0.47, cw * 0.42
+            fd.ellipse([fx - fw * 0.62, fy + fw * 0.5, fx + fw * 0.62, fy + fw * 1.3], fill=shirt + (255,))
+            fd.ellipse([fx - fw * 0.5, fy - fw * 0.55, fx + fw * 0.5, fy + fw * 0.55], fill=skin + (255,))
+            fd.ellipse([fx - fw * 0.52, fy - fw * 0.66, fx + fw * 0.52, fy - fw * 0.05], fill=hair + (255,))
+            fd.ellipse([fx - fw * 0.3, fy - fw * 0.02, fx - fw * 0.14, fy + fw * 0.14], fill=(40, 30, 40, 255))
+            fd.ellipse([fx + fw * 0.14, fy - fw * 0.02, fx + fw * 0.3, fy + fw * 0.14], fill=(40, 30, 40, 255))
+            if k % 3 == 0:
+                for ex in (fx - fw * 0.22, fx + fw * 0.22):
+                    fd.ellipse([ex - fw * 0.2, fy - fw * 0.1, ex + fw * 0.2, fy + fw * 0.22], outline=(37, 35, 43, 255), width=max(2, int(cw * 0.02)))
+            mask = Image.new("L", (W, H), 0)
+            ImageDraw.Draw(mask).rounded_rectangle([x, y, x + cw, y + ch], radius=cw * 0.1, fill=255)
+            face.putalpha(ImageChops.multiply(face.getchannel("A"), mask))
+            fd = ImageDraw.Draw(face)
+            fd.rounded_rectangle([x + cw * 0.14, y + ch * 0.84, x + cw * 0.86, y + ch * 0.92], radius=cw * 0.03, fill=(235, 225, 255, 235))
+            fd.rounded_rectangle([x, y, x + cw, y + ch], radius=cw * 0.1, outline=(255, 176, 32, 255) if (r, c) == (1, 2) else (150, 110, 220, 255), width=max(2, int(cw * 0.025)))
+            if down:
+                fd.rounded_rectangle([x, y, x + cw, y + ch], radius=cw * 0.1, fill=(20, 10, 36, 130))
+                fd.line([x + cw * 0.28, y + ch * 0.18, x + cw * 0.72, y + ch * 0.66], fill=(255, 255, 255, 230), width=max(3, int(cw * 0.04)))
+                fd.line([x + cw * 0.72, y + ch * 0.18, x + cw * 0.28, y + ch * 0.66], fill=(255, 255, 255, 230), width=max(3, int(cw * 0.04)))
+            img.alpha_composite(face)
+            k += 1
+    img = img.resize((w, h), Image.LANCZOS)
+    shade = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ImageDraw.Draw(shade).rounded_rectangle([-w * 0.02, h * 0.72, w * 1.02, h * 1.02], radius=h * 0.1, fill=(14, 6, 28, 232))
+    img.alpha_composite(shade.filter(ImageFilter.GaussianBlur(radius=h * 0.04)))
+    front = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    title = ImageFont.truetype(os.path.join(APP_FONTS, "Unbounded-Black.ttf"), int(h * 0.125))
+    gradient_text(front, (w / 2, h * 0.835), "GUESS WHO?", title, (255, 255, 255), (255, 214, 120), stroke=int(h * 0.008), stroke_fill=(40, 16, 70, 255), shadow=0.04, glow=(255, 176, 32, 130))
+    tag = ImageFont.truetype(os.path.join(APP_FONTS, "Outfit-ExtraBold.ttf"), int(h * 0.055))
+    gradient_text(front, (w / 2, h * 0.94), "TWO PLAYERS · NAME THEIR FACE", tag, (255, 236, 140), (255, 190, 50), shadow=0.06, spacing=h * 0.01)
+    img.alpha_composite(front)
+    return img.convert("RGB")
+
+
 def lastcard_tile(w, h):
     """Last Card: a fan of five cards (red 7, yellow skip, green +2, blue 9, wild) over a dark table, and the title."""
     ss = 3
@@ -1228,6 +1289,12 @@ def main():
         save_tile(assets, "Tile-Battleship", battleship_tile)
         if len(sys.argv) > 3:
             battleship_tile(840, 504).save(sys.argv[3], quality=88)
+        return
+    if len(sys.argv) > 2 and sys.argv[2] == "guesswho":
+        # Only the Guess Who tile (and its picture for the website's menu).
+        save_tile(assets, "Tile-GuessWho", guesswho_tile)
+        if len(sys.argv) > 3:
+            guesswho_tile(840, 504).save(sys.argv[3], quality=88)
         return
     if len(sys.argv) > 2 and sys.argv[2] == "lastcard":
         # Only the Last Card tile (and its picture for the website's menu).

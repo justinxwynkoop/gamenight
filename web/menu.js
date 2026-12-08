@@ -44,6 +44,11 @@ const CARDS = {
     tags: [['👥', '2 players'], ['🚢', 'Sink their fleet']],
     blurb: 'Hide your fleet, then take turns firing at theirs. Aim on your phone; both seas are on the TV.',
   },
+  guesswho: {
+    title: 'Guess Who', art: '/menu/guesswho.webp', accent: '#ffb020',
+    tags: [['👥', '2 players'], ['🕵️', 'Secret faces']],
+    blurb: 'Ask yes or no questions out loud and flip down the faces. Be first to name their face. Your secret face is on your phone; the board is on the TV.',
+  },
   lastcard: {
     title: 'Last Card', art: '/menu/lastcard.webp', accent: '#e53935',
     tags: [['👥', '2–10 players'], ['🃏', 'Secret hands']],

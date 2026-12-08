@@ -461,6 +461,31 @@ counted until the game is ended. Either player can press **Play again** (the oth
 (two taps) to go back to the lobby, which also clears the win counts. A host page, if there is one, can start, end and
 play again too. Nobody can be removed from the room while a game is under way.
 
+## Guess Who
+
+Two players, each on their own phone, no host needed. The board on the TV has **24 faces** (all original drawings, each with
+its own name and look: hair, eyes, glasses, hats, beards). Each player is secretly dealt one of them; it shows at the top of
+their phone. The aim is to be first to name the other player's face.
+
+**Starting.** The two players join with the room code (a third is told the game is full). Either one taps **Start game**
+once both are in. The first player to join asks first.
+
+**Asking.** The players are in the same room, so questions are asked **out loud**: "Do they wear glasses?" The other player
+answers yes or no, truthfully. Then, on their own phone, the asker taps the faces the answer rules out to flip them down
+(tap again to bring one back; **Flip every face back up** starts over). **Question ideas** lists some. Flipping is private:
+the TV only shows how many faces each player has left, never which. When the asker is done they press **End my turn**.
+
+**Guessing.** On your turn, once you think you know, press **Make my guess**, tap the face, and confirm with **Final
+answer**. A right guess wins the game; a wrong guess loses it (the other player wins).
+
+**On the TV.** The whole board with the two players either side, the player whose turn it is to ask lit up, and each
+player's faces-left count. When the game ends both secret faces light up in their owners' colours. A gentle music loop plays
+under the game; switch it off (or on) from the TV's menu (**Music**, or the N key in a browser).
+
+**Winning.** Wins are counted until the game is ended. Either player can press **Play again** (the other player asks first)
+or **End game** (two taps) to go back to the lobby, which also clears the win counts. A host page, if there is one, can
+start, end and play again too. Nobody can be removed from the room while a game is under way.
+
 ## Last Card
 
 A card game for **2 to 10 players**, each with a secret hand on their own phone and the table on the TV. No host

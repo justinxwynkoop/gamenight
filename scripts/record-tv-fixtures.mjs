@@ -501,6 +501,26 @@ save('host-answering');
   saveB('win');
 }
 
+// Guess Who: what the Apple TV reads at each step (gw-*.json): the lobby, a game under way (a few faces flipped down, the second
+// player to ask) and a finished game (Maya guesses wrong, so Dad wins). The secret faces are only in the last one.
+{
+  const groom = new Room({ games: GAMES, now: () => 1000, random: () => 0.5 });
+  groom.chooseGame('guesswho');
+  const dad = groom.join({ name: 'Dad' }); groom.setConnected(dad.id, true);
+  const maya = groom.join({ name: 'Maya' }); groom.setConnected(maya.id, true);
+  const gg = groom.game;
+  const saveG = (name) => { writeFileSync(path.join(out, `gw-${name}.json`), JSON.stringify(groom.publicView(), null, 2)); console.log('recorded gw', name); };
+  saveG('lobby');
+  groom.playerMessage(maya.id, { t: 'start' });
+  for (const id of [0, 1, 2]) groom.playerMessage(dad.id, { t: 'flip', id });
+  groom.playerMessage(maya.id, { t: 'flip', id: 20 });
+  groom.playerMessage(dad.id, { t: 'end-turn' });
+  saveG('play');
+  const wrong = [0, 1, 2, 3].find((id) => id !== gg.secret[1]);
+  groom.playerMessage(maya.id, { t: 'guess', id: wrong === gg.secret[0] ? 23 : wrong });
+  saveG('win');
+}
+
 // Last Card: what the Apple TV reads at each step (lc-*.json): the lobby, a game after a few turns, and a finished game.
 // Three players always play their first playable card (a Wild picks red), and draw when they cannot.
 {

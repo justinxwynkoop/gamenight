@@ -15,6 +15,7 @@ enum FamilyGame: String, CaseIterable, Identifiable {
     case connectfour
     case reversi
     case battleship
+    case guesswho
     case lastcard
     case cardgolf
     case overunder
@@ -104,6 +105,7 @@ enum FamilyGame: String, CaseIterable, Identifiable {
         case .connectfour: return "Connect Four"
         case .reversi: return "Reversi"
         case .battleship: return "Battleship"
+        case .guesswho: return "Guess Who"
         case .lastcard: return "Last Card"
         case .cardgolf: return "Card Golf"
         case .overunder: return "Over Under"
@@ -123,6 +125,7 @@ enum FamilyGame: String, CaseIterable, Identifiable {
         case .connectfour: return "Drop your discs and get four in a row. Pick a column on your phone; the board is on the TV."
         case .reversi: return "Trap their discs between yours and flip them. Pick a square on your phone; the board is on the TV."
         case .battleship: return "Hide your fleet, then take turns firing at theirs. Aim on your phone; both seas are on the TV."
+        case .guesswho: return "Ask yes or no questions out loud and flip down the faces. Be first to name their face. Your secret face is on your phone; the board is on the TV."
         case .lastcard: return "Match the top card by colour or number and be first out. Your hand is on your phone; the table is on the TV."
         case .cardgolf: return "Nine holes of golf with cards: swap, match columns, keep your score low. Play on your phone; the table is on the TV."
         case .overunder: return "Is the real number more or less than the line? Pick on your phone, then watch the TV count up to the truth."
@@ -160,6 +163,9 @@ enum FamilyGame: String, CaseIterable, Identifiable {
         case .battleship:
             return GameFacts(players: "2 players", host: .notNeeded, devices: .each,
                              devicesNote: "Each player hides their fleet and aims on their own phone")
+        case .guesswho:
+            return GameFacts(players: "2 players", host: .notNeeded, devices: .each,
+                             devicesNote: "Each player keeps their secret face and flips faces on their own phone")
         case .lastcard:
             return GameFacts(players: "2–10 players", host: .notNeeded, devices: .each,
                              devicesNote: "Everyone holds their hand on their own phone")
@@ -187,6 +193,7 @@ enum FamilyGame: String, CaseIterable, Identifiable {
         case .connectfour: return "Tile-ConnectFour"
         case .reversi: return "Tile-Reversi"
         case .battleship: return "Tile-Battleship"
+        case .guesswho: return "Tile-GuessWho"
         case .lastcard: return "Tile-LastCard"
         case .cardgolf: return "Tile-CardGolf"
         case .overunder: return "Tile-OverUnder"
@@ -206,6 +213,7 @@ enum FamilyGame: String, CaseIterable, Identifiable {
         case .connectfour: return Color(red: 0.98, green: 0.80, blue: 0.08)
         case .reversi: return Color(red: 0.18, green: 0.66, blue: 0.27)
         case .battleship: return Color(red: 0.12, green: 0.53, blue: 0.90)
+        case .guesswho: return Color(red: 1.0, green: 0.69, blue: 0.13)
         case .lastcard: return Color(red: 0.90, green: 0.22, blue: 0.21)
         case .cardgolf: return Color(red: 0.25, green: 0.64, blue: 0.30)
         case .overunder: return Color(red: 1.0, green: 0.48, blue: 0.10)
@@ -294,7 +302,7 @@ enum GameFolder: String, CaseIterable, Identifiable {
         case .trivia: return [.jeopardy, .feud, .piechase, .nobrainer]
         case .party: return [.spynight, .guysvsgals, .overunder]
         case .cards: return [.lastcard, .cardgolf]
-        case .twoPlayer: return [.connectfour, .reversi, .battleship]
+        case .twoPlayer: return [.connectfour, .reversi, .battleship, .guesswho]
         }
     }
 
@@ -303,7 +311,7 @@ enum GameFolder: String, CaseIterable, Identifiable {
         case .trivia: return "Questions and answers: Jeopardy, Family Feud, Pie Chase and No-Brainer."
         case .party: return "The group against each other: secret spies, Guys against Gals and More or Less."
         case .cards: return "Hands on your phone and the table on the TV: Last Card and Card Golf."
-        case .twoPlayer: return "Head to head: Connect Four, Reversi and Battleship."
+        case .twoPlayer: return "Head to head: Connect Four, Reversi, Battleship and Guess Who."
         }
     }
 
