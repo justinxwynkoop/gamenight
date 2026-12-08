@@ -92,7 +92,7 @@ jobs:
           BUNDLE=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")
           xcrun simctl install "$UDID" "$APP"
           mkdir -p shots
-          for g in trivia party cards twoPlayer jeopardy feud singo spynight piechase guysvsgals connectfour reversi battleship lastcard cardgolf overunder nobrainer; do
+          for g in trivia party cards twoPlayer jeopardy feud singo spynight piechase guysvsgals connectfour reversi battleship guesswho lastcard cardgolf overunder nobrainer; do
             xcrun simctl terminate "$UDID" "$BUNDLE" 2>/dev/null || true
             SIMCTL_CHILD_GN_HOME_FOCUS=$g xcrun simctl launch "$UDID" "$BUNDLE"
             sleep 10

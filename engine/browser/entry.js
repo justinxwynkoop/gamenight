@@ -44,7 +44,7 @@ async function onlyTv(onWaiting) {
 
 /**
  * config     { url, key }: the Supabase project and its publishable key
- * game       'jeopardy', 'feud', 'spynight', 'piechase', 'guysvsgals', 'connectfour', 'reversi', 'battleship', 'lastcard', 'cardgolf', 'overunder' or 'nobrainer' to start that game (null: the host picks)
+ * game       'jeopardy', 'feud', 'spynight', 'piechase', 'guysvsgals', 'connectfour', 'reversi', 'battleship', 'guesswho', 'lastcard', 'cardgolf', 'overunder' or 'nobrainer' to start that game (null: the host picks)
  * onState    (view) => void, what the TV shows
  * onStatus   (phonesConnected: boolean, issue: string | null) => void
  * onWaiting  () => void, the game is already open in another tab; this page takes over when that one closes

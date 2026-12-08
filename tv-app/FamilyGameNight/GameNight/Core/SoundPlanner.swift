@@ -58,6 +58,10 @@ enum SoundPlanner {
             battleshipPlan(from: before, to: after, into: &plan)   // GameNight/Core/BattleshipState.swift
             return plan
         }
+        if let before = previous.guessWho, let after = next.guessWho {
+            guessWhoPlan(from: before, to: after, into: &plan)   // GameNight/Core/GuessWhoState.swift
+            return plan
+        }
         if let before = previous.overUnder, let after = next.overUnder {
             overUnderPlan(from: before, to: after, into: &plan)   // GameNight/Core/OverUnderState.swift
             return plan
@@ -202,11 +206,11 @@ enum SoundPlanner {
         return timer
     }
 
-    /// Which music file plays under the game itself: the tabletop games (Connect Four, Reversi, Battleship) have their own gentle loop,
+    /// Which music file plays under the game itself: the tabletop games (Connect Four, Reversi, Battleship, Guess Who) have their own gentle loop,
     /// the others use their "think" track. (public/games/<game>/tv.js asks for the same.)
     static func playMusicNames(for game: String?) -> [String] {
         switch game {
-        case "connectfour", "reversi", "battleship": return ["tabletop"]
+        case "connectfour", "reversi", "battleship", "guesswho": return ["tabletop"]
         default: return ["think"]
         }
     }
@@ -217,6 +221,7 @@ enum SoundPlanner {
         if let game = state.connectFour { return game.phase == "playing" }
         if let game = state.reversi { return game.phase == "playing" }
         if let game = state.battleship { return game.phase == "playing" }
+        if let game = state.guessWho { return game.phase == "playing" }
         if let game = state.overUnder { return game.phase == "vote" }
         if let game = state.noBrainer { return game.phase == "question" }
         if let game = state.pieChase { return game.phase == .question }

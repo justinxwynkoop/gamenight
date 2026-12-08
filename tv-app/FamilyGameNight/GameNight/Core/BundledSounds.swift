@@ -8,7 +8,7 @@ enum BundledSounds {
     static let extensions = ["mp3", "m4a", "wav"]
     /// The folders a file can belong to: every game with sounds of its own, "shared" (every game) and "show" (the show layer).
     static let games: Set<String> = ["shared", "show", "jeopardy", "feud", "spynight", "piechase", "guysvsgals", "overunder",
-                                     "nobrainer", "lastcard", "cardgolf", "connectfour", "reversi", "battleship"]
+                                     "nobrainer", "lastcard", "cardgolf", "connectfour", "reversi", "battleship", "guesswho"]
 
     /// Whether the app knows a sound of this name in this folder (the show layer has names of its own).
     static func known(game: String?, name: String) -> Bool {

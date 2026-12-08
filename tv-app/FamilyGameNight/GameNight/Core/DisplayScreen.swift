@@ -18,6 +18,7 @@ enum DisplayScreen: Equatable {
     case connectFour
     case reversi
     case battleship
+    case guessWho
     case lastCard
     case cardGolf
     case overUnder
@@ -44,6 +45,8 @@ enum DisplayScreen: Equatable {
             return reversiScreen(for: game, inProgress: state.room.inProgress)   // GameNight/Core/ReversiState.swift
         case .battleship(let game):
             return battleshipScreen(for: game, inProgress: state.room.inProgress)   // GameNight/Core/BattleshipState.swift
+        case .guessWho(let game):
+            return guessWhoScreen(for: game, inProgress: state.room.inProgress)   // GameNight/Core/GuessWhoState.swift
         case .lastCard(let game):
             return lastCardScreen(for: game, inProgress: state.room.inProgress)   // GameNight/Core/LastCardState.swift
         case .cardGolf(let game):
