@@ -1,0 +1,3 @@
+bomb.mp3 is Battleship's hit sound: a shell landing on a ship. It was made for this project, synthesized from noise and a
+falling sine thump by tv-app/Tools/make_spynight_sounds.py (run it again to remake it). It is original and dedicated to the
+public domain (CC0), free for any use. A miss uses the shared "drop" splash.

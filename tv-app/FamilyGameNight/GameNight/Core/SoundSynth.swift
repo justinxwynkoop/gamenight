@@ -31,6 +31,7 @@ enum SoundCue: String, CaseIterable, Hashable {
     case chip        // Connect Four and Reversi: a chip is tapped on the board
     case drop        // Connect Four: a chip lands at the bottom of its column
     case flip        // Reversi: the trapped discs turn over, one after another
+    case bomb        // Battleship: a shot hits a ship
 
     /// Every file name the server may supply: the cues above plus the music tracks. (The server keeps each game's files in their own folder.)
     static var customNames: Set<String> {
@@ -162,6 +163,12 @@ enum SoundSynth {
             return (0 ..< 5).map { k in
                 ToneSpec(frequency: 900 + Double(k) * 70, start: 0.05 + Double(k) * 0.085, duration: 0.045, wave: .square, gain: 0.16 - Double(k) * 0.012, slideTo: 500)
             }
+        case .bomb:
+            return [
+                ToneSpec(frequency: 120, start: 0, duration: 0.55, gain: 0.5, slideTo: 32),
+                ToneSpec(frequency: 90, start: 0, duration: 0.5, wave: .sawtooth, gain: 0.25, slideTo: 30),
+                ToneSpec(frequency: 1500, start: 0, duration: 0.06, wave: .square, gain: 0.12, slideTo: 300),
+            ]
         case .ding, .strike, .strikeout, .faceoff, .roundstart, .winner, .zero, .fmpoints, .fastmoney:
             return feudTones(for: cue)   // Feud/Core/FeudSounds.swift
         }

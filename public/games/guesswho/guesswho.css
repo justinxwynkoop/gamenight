@@ -3,7 +3,7 @@
 .gw-face { display: block; width: 100%; aspect-ratio: 100 / 120; }
 .gw-face svg { display: block; width: 100%; height: 100%; }
 .gw-board { display: grid; grid-template-columns: repeat(var(--cols, 6), 1fr); gap: var(--gap, 1vmin); width: 100%; }
-.gw-card { all: unset; box-sizing: border-box; position: relative; display: grid; gap: .3em; align-content: start; text-align: center; padding: 6% 6% 5%; border-radius: 12px;
+.gw-card { all: unset; box-sizing: border-box; position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: .3em; align-content: start; text-align: center; padding: 6% 6% 5%; border-radius: 12px;
   background: linear-gradient(180deg, #5b3a96, #37216a); border: 3px solid transparent; font-family: 'Outfit', system-ui, sans-serif; font-weight: 800; color: #fff; transition: transform .2s, opacity .25s, filter .25s, border-color .2s; -webkit-tap-highlight-color: transparent; }
 button.gw-card { cursor: pointer; }
 .gw-card .gw-face { background: #f4e9ff22; border-radius: 8px; overflow: hidden; }
@@ -82,13 +82,13 @@ button.gw-card { cursor: pointer; }
 .gw-cap { font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: 13px; color: #b7a3d9; margin: 2px 2px -6px; }
 .gw-p .gw-board { --cols: 4; --gap: 8px; --name: 13px; }
 .gw-secret { display: flex; align-items: center; gap: 14px; }
-.gw-secret .gw-card { width: 96px; flex: none; }
+.gw-secret .gw-card { width: 96px; flex: none; padding: 6px 6px 5px; }   /* a percentage padding would be of the whole box this sits in, not of the card */
 .gw-secret b { font-size: 26px; display: block; }
 .gw-secret small { color: #dccdf5; font-size: 14px; font-weight: 600; }
 .gw-ideas { display: grid; gap: 6px; font-size: 16px; }
 .gw-ideas summary { cursor: pointer; font-weight: 800; padding: 4px 0; }
 .gw-ideas li { margin-left: 18px; color: #dccdf5; }
 .gw-reveal { display: flex; justify-content: space-around; gap: 10px; }
-.gw-reveal .gw-card { width: 120px; }
+.gw-reveal .gw-card { width: 120px; padding: 7px 7px 6px; }
 .gw-reveal .who { text-align: center; font-weight: 700; font-size: 15px; }
 .gw-tv .gw-board { width: min(100%, calc((100vh - 26vmin) / 5.9 * 6 + 6vmin)); margin: 0 auto; }

@@ -64,6 +64,8 @@ const BUILTIN = {
   spynight: ['lobby', 'think', 'roundstart', 'pick', 'open', 'correct', 'wrong', 'lock', 'ding', 'strike', 'fanfare', 'winner', 'join'],
   // Guys vs Gals' own, from other people (CC0: SFX Kit effects and HoliznaCC0 music, see builtin-sounds/guysvsgals/CREDITS.txt).
   guysvsgals: ['lobby', 'think', 'open', 'lock', 'correct', 'wrong', 'timeup', 'pick', 'dd', 'ding', 'strike', 'roundstart', 'fanfare', 'applause', 'join'],
+  // Battleship's own: the bomb for a shot that hits a ship (made by tv-app/Tools/make_spynight_sounds.py, CC0: see builtin-sounds/battleship/CREDITS.txt).
+  battleship: ['bomb'],
   // Each of these has its own theme and the music under its play; the card games have real card sounds (tv-app/Tools/make_show_sounds.py).
   overunder: ['lobby', 'think'],
   nobrainer: ['lobby', 'think'],
@@ -173,6 +175,8 @@ const SOUNDS = {
   // Connect Four and Reversi: a chip tapped on the board, a chip landing (with a bounce), and a run of discs turning over.
   chip: () => { tone(1700, 0, 0.04, { type: 'square', gain: 0.18, to: 900 }); tone(600, 0, 0.07, { type: 'sine', gain: 0.4, to: 380 }); },
   drop: () => { tone(420, 0, 0.09, { type: 'sine', gain: 0.5, to: 220 }); tone(520, 0.11, 0.05, { type: 'sine', gain: 0.25, to: 300 }); tone(600, 0.19, 0.04, { type: 'sine', gain: 0.12, to: 380 }); },
+  // Battleship: a shell lands on a ship (the stand-in for the bomb recording): a low thump and a dark blast.
+  bomb: () => { tone(120, 0, 0.55, { type: 'sine', gain: 0.55, to: 32 }); tone(90, 0, 0.5, { type: 'sawtooth', gain: 0.3, to: 30 }); tone(1500, 0, 0.06, { type: 'square', gain: 0.15, to: 300 }); },
   flip: () => [0, 1, 2, 3, 4].forEach((k) => tone(900 + k * 70, 0.05 + k * 0.085, 0.045, { type: 'square', gain: 0.16 - k * 0.012, to: 500 })),
   pick: () => { tone(1046, 0, 0.08, { type: 'triangle', gain: 0.4 }); tone(1318, 0.06, 0.16, { type: 'triangle', gain: 0.35 }); },
   board: () => [523, 587, 659, 698, 784, 880].forEach((f, i) => tone(f, i * 0.07, 0.08, { type: 'triangle', gain: 0.3 })),

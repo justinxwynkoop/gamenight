@@ -3,11 +3,11 @@
 Everything is synthesized here from plain waves, so it is original (CC0, like the rest of the built-in sounds) and there
 is nothing to license. Usage, from the repository root (needs ffmpeg):
 
-    python3 tv-app/Tools/make_spynight_sounds.py [spynight|feud] [names...]
+    python3 tv-app/Tools/make_spynight_sounds.py [spynight|feud|battleship] [names...]
 
 It writes public/builtin-sounds/<game>/<name>.mp3 (the website's TV page) and
 tv-app/FamilyGameNight/GameNight/Sounds/<game>__<name>.m4a (the Apple TV app). The two copies are the same sounds.
-Family Feud gets three: lobby (its theme tune), ding (a right answer) and faceoff (the buzzer).
+Battleship gets one: bomb (a shot hits a ship). Family Feud gets three: lobby (its theme tune), ding (a right answer) and faceoff (the buzzer).
 Spy Night's names are the ones the game's cues use (the same as the other games' files, see games/spynight/ and docs/PLAYING.md):
   lobby       music loop while players join          roundstart  the roles are dealt
   think       the music under the game itself (a quieter, tenser loop)
@@ -519,6 +519,18 @@ def feud_buzzer():
     return normalize(room(lowpass(t.x, 0.7), 0.2), 0.88)
 
 
+def bomb():
+    """Battleship: a shell lands on a ship. A sharp crack, a dark rolling blast, a low thump and a little debris falling after."""
+    t = Track(1.6)
+    t.add(0.0, noise(0.09, 11, 0.001, 0.05, highpass=0.6), 0.55)            # the crack
+    t.add(0.0, noise(1.0, 12, 0.004, 0.42, lowpass=0.09), 1.0)             # the blast, a dark roar
+    t.add(0.0, noise(0.5, 13, 0.003, 0.2, lowpass=0.3), 0.5)               # its brighter body
+    t.add(0.0, kick(0.8, 95, 26), 1.1)                                       # the thump in the chest
+    for k, (at, seed) in enumerate(((0.32, 21), (0.46, 22), (0.61, 23), (0.8, 24))):
+        t.add(at, noise(0.06, seed, 0.001, 0.04, lowpass=0.35), 0.16 - 0.025 * k)   # bits of ship coming down
+    return normalize(room(lowpass(t.x, 0.6), 0.3), 0.9)
+
+
 def write_wav(path, samples):
     with open(path, "wb") as f:
         data = b"".join(struct.pack("<h", int(max(-1, min(1, s)) * 32767)) for s in samples)
@@ -528,6 +540,7 @@ def write_wav(path, samples):
 
 LIBRARY = {
     "spynight": SOUNDS,
+    "battleship": {"bomb": bomb},
     "feud": {"lobby": feud_theme, "ding": feud_correct, "faceoff": feud_buzzer},
 }
 
