@@ -8702,11 +8702,526 @@
     create: (room) => new GuessWhoGame(room)
   };
 
+  // games/clue/cards.js
+  var KINDS = ["suspect", "weapon", "room"];
+  var CARDS = [
+    { id: 0, kind: "suspect", name: "Captain Teal", icon: "\u2693", color: "#2aa6a0" },
+    { id: 1, kind: "suspect", name: "Doctor Saffron", icon: "\u{1FA7A}", color: "#f2a900" },
+    { id: 2, kind: "suspect", name: "Lady Violet", icon: "\u{1F451}", color: "#8a5bd6" },
+    { id: 3, kind: "suspect", name: "Chef Basil", icon: "\u{1F9D1}\u200D\u{1F373}", color: "#3e9b4f" },
+    { id: 4, kind: "suspect", name: "Mr. Slate", icon: "\u{1F3A9}", color: "#6b7a8f" },
+    { id: 5, kind: "suspect", name: "Miss Coral", icon: "\u{1F33A}", color: "#ee6f5c" },
+    { id: 6, kind: "weapon", name: "Cricket Bat", icon: "\u{1F3CF}", color: "#b8793a" },
+    { id: 7, kind: "weapon", name: "Garden Shears", icon: "\u2702\uFE0F", color: "#7f8c99" },
+    { id: 8, kind: "weapon", name: "Golden Trumpet", icon: "\u{1F3BA}", color: "#d9a21b" },
+    { id: 9, kind: "weapon", name: "Heavy Book", icon: "\u{1F4D5}", color: "#b23a48" },
+    { id: 10, kind: "weapon", name: "Poisoned Teacup", icon: "\u{1F375}", color: "#5a9e6f" },
+    { id: 11, kind: "weapon", name: "Fire Poker", icon: "\u{1F525}", color: "#e2603a" },
+    { id: 12, kind: "room", name: "Greenhouse", icon: "\u{1F33F}", color: "#3a9a55" },
+    { id: 13, kind: "room", name: "Library", icon: "\u{1F4DA}", color: "#8a5a3a" },
+    { id: 14, kind: "room", name: "Kitchen", icon: "\u{1F373}", color: "#d98c3a" },
+    { id: 15, kind: "room", name: "Ballroom", icon: "\u{1F483}", color: "#d9467a" },
+    { id: 16, kind: "room", name: "Wine Cellar", icon: "\u{1F377}", color: "#8e2f4a" },
+    { id: 17, kind: "room", name: "Observatory", icon: "\u{1F52D}", color: "#3f5fb8" },
+    { id: 18, kind: "room", name: "Music Room", icon: "\u{1F3B9}", color: "#6a4fb8" },
+    { id: 19, kind: "room", name: "Boathouse", icon: "\u26F5", color: "#2a8fb8" },
+    { id: 20, kind: "room", name: "Attic", icon: "\u{1F578}\uFE0F", color: "#7a7a8a" }
+  ];
+  var COUNT2 = CARDS.length;
+  var RANGE = { suspect: [0, 6], weapon: [6, 12], room: [12, 21] };
+
+  // games/clue/game.js
+  var GAME11 = "clue";
+  var NAME7 = "Clue";
+  var MIN_PLAYERS2 = 3;
+  var MAX_PLAYERS4 = 6;
+  var LOG_KEEP = 40;
+  var LOG_SHOWN = 12;
+  var cardView = (c) => ({ ...c });
+  var _ClueGame_instances, reset_fn8, changed_fn11, seatOf_fn5, player_fn7, name_fn3, active_fn, shuffle_fn3, begin_fn5, check_fn2, card_fn2, triple_fn, matching_fn, askNext_fn, reveal_fn2, resolve_fn, nextTurn_fn2, finish_fn2, cardName_fn, line_fn8;
+  var ClueGame = class {
+    constructor(room) {
+      __privateAdd(this, _ClueGame_instances);
+      this.room = room;
+      __privateMethod(this, _ClueGame_instances, reset_fn8).call(this);
+    }
+    // ---------- the room's side of the contract ----------
+    inProgress() {
+      return this.phase !== "lobby";
+    }
+    /** The players are the game: nobody can be removed once it has started. */
+    removeBlocked() {
+      return this.phase === "lobby" ? null : "Players can only be removed before the game starts (end the game first)";
+    }
+    playerRemoved() {
+    }
+    // ---------- starting, ending, playing again ----------
+    start() {
+      if (this.phase !== "lobby") fail("The game is already under way");
+      const players = this.room.players;
+      if (players.length < MIN_PLAYERS2) fail(`Clue needs at least ${MIN_PLAYERS2} players (there ${players.length === 1 ? "is 1" : `are ${players.length}`})`);
+      this.seats = players.slice(0, MAX_PLAYERS4).map((p) => p.id);
+      this.wins = this.seats.map(() => 0);
+      this.games = 0;
+      this.firstMover = 0;
+      __privateMethod(this, _ClueGame_instances, begin_fn5).call(this);
+    }
+    /** Back to the lobby: everything is cleared and the wins start from nothing. */
+    endGame() {
+      __privateMethod(this, _ClueGame_instances, reset_fn8).call(this);
+      this.room.resetScores();
+      __privateMethod(this, _ClueGame_instances, changed_fn11).call(this);
+    }
+    /** Another game with the same players. The first to move passes to the next seat. */
+    playAgain() {
+      if (this.phase !== "over") fail("The game is not over yet");
+      this.firstMover = (this.firstMover + 1) % this.seats.length;
+      __privateMethod(this, _ClueGame_instances, begin_fn5).call(this);
+    }
+    /** Your own notebook: tap a card to cycle blank, ruled out, maybe (or set it directly). Private to your phone. */
+    mark(pid, id, mark) {
+      const seat = __privateMethod(this, _ClueGame_instances, check_fn2).call(this, pid);
+      const card = __privateMethod(this, _ClueGame_instances, card_fn2).call(this, id);
+      const next = mark === void 0 ? (this.notes[seat][card] + 1) % 3 : int(mark);
+      if (!Number.isInteger(next) || next < 0 || next > 2) fail("That is not a mark");
+      this.notes[seat][card] = next;
+      __privateMethod(this, _ClueGame_instances, changed_fn11).call(this);
+    }
+    clearNotes(pid) {
+      const seat = __privateMethod(this, _ClueGame_instances, check_fn2).call(this, pid);
+      this.notes[seat] = new Array(COUNT2).fill(0);
+      __privateMethod(this, _ClueGame_instances, changed_fn11).call(this);
+    }
+    /** Suggest a suspect, weapon and room. The next player round the table who holds one of them must show it to you. */
+    suggest(pid, msg) {
+      const seat = __privateMethod(this, _ClueGame_instances, check_fn2).call(this, pid);
+      if (seat !== this.turn) fail("It is not your turn");
+      if (this.stage !== "ask") fail("You have already made your suggestion this turn");
+      const cards = __privateMethod(this, _ClueGame_instances, triple_fn).call(this, msg);
+      this.count += 1;
+      this.current = { n: this.count, seat, cards, passed: [], waiting: null, shownBy: null, options: [] };
+      this.stage = "waiting";
+      __privateMethod(this, _ClueGame_instances, askNext_fn).call(this, 1);
+      __privateMethod(this, _ClueGame_instances, changed_fn11).call(this);
+    }
+    /** The player who has to show a card picks which one of the matching cards. */
+    showCard(pid, id) {
+      const seat = __privateMethod(this, _ClueGame_instances, check_fn2).call(this, pid);
+      const cur = this.current;
+      if (this.stage !== "waiting" || !cur || cur.waiting !== seat) fail("You do not have to show a card right now");
+      const card = __privateMethod(this, _ClueGame_instances, card_fn2).call(this, id);
+      if (!cur.options.includes(card)) fail("Show one of the cards that fit the suggestion");
+      __privateMethod(this, _ClueGame_instances, reveal_fn2).call(this, seat, card);
+      __privateMethod(this, _ClueGame_instances, changed_fn11).call(this);
+    }
+    /** The player who must show a card is away: show their first matching card for them (the host page or any phone may ask). */
+    autoShow() {
+      const cur = this.current;
+      if (this.phase !== "playing" || this.stage !== "waiting" || !cur || cur.waiting === null) fail("Nobody has to show a card right now");
+      if (this.room.connected.has(this.seats[cur.waiting])) fail(`${__privateMethod(this, _ClueGame_instances, name_fn3).call(this, cur.waiting)} is still here: wait for them to choose`);
+      __privateMethod(this, _ClueGame_instances, reveal_fn2).call(this, cur.waiting, cur.options[0]);
+      __privateMethod(this, _ClueGame_instances, changed_fn11).call(this);
+    }
+    /** The turn passes to the next player who is still in. */
+    endTurn(pid) {
+      const seat = __privateMethod(this, _ClueGame_instances, check_fn2).call(this, pid);
+      if (seat !== this.turn) fail("It is not your turn");
+      if (this.stage === "waiting") fail("Wait for the card to be shown first");
+      __privateMethod(this, _ClueGame_instances, nextTurn_fn2).call(this);
+      __privateMethod(this, _ClueGame_instances, changed_fn11).call(this);
+    }
+    /** Name the answer. Right wins the game; wrong and you are out (you still show cards for the others). */
+    accuse(pid, msg) {
+      const seat = __privateMethod(this, _ClueGame_instances, check_fn2).call(this, pid);
+      if (seat !== this.turn) fail("It is not your turn");
+      if (this.stage === "waiting") fail("Wait for the card to be shown first");
+      const cards = __privateMethod(this, _ClueGame_instances, triple_fn).call(this, msg);
+      const correct = cards.every((id, i) => id === this.solution[i]);
+      this.count += 1;
+      const entry = { kind: "accuse", n: this.count, seat, cards, correct };
+      this.log.push(entry);
+      if (this.log.length > LOG_KEEP) this.log.shift();
+      if (correct) {
+        __privateMethod(this, _ClueGame_instances, finish_fn2).call(this, seat, entry, false);
+        __privateMethod(this, _ClueGame_instances, changed_fn11).call(this);
+        return;
+      }
+      this.out[seat] = true;
+      const left = __privateMethod(this, _ClueGame_instances, active_fn).call(this);
+      if (left.length === 1) {
+        __privateMethod(this, _ClueGame_instances, finish_fn2).call(this, left[0], entry, true);
+        __privateMethod(this, _ClueGame_instances, changed_fn11).call(this);
+        return;
+      }
+      const show = this.room.show;
+      const p = __privateMethod(this, _ClueGame_instances, player_fn7).call(this, this.seats[seat]);
+      if (show) show.say("Wrong!", { sub: `**${p?.name ?? "Someone"}** is out of the case`, color: p?.color, tone: "hot", at: 600, sounds: ["slam"] });
+      __privateMethod(this, _ClueGame_instances, nextTurn_fn2).call(this);
+      __privateMethod(this, _ClueGame_instances, changed_fn11).call(this);
+    }
+    // ---------- who may do what ----------
+    /** Host page and TV actions. */
+    act(action) {
+      switch (action) {
+        case "start":
+          return this.start();
+        case "endGame":
+          return this.endGame();
+        case "playAgain":
+          return this.playAgain();
+        case "autoShow":
+          return this.autoShow();
+        default:
+          throw new GameError(`Unknown action ${action}`);
+      }
+    }
+    /** A message from a phone: any player may start, end and play again (no host to ask). */
+    onPlayer(player, msg) {
+      const pid = player.id;
+      switch (msg.t) {
+        case "start":
+          this.start();
+          return void 0;
+        case "end-game":
+          this.endGame();
+          return void 0;
+        case "play-again":
+          this.playAgain();
+          return void 0;
+        case "mark":
+          this.mark(pid, msg.id, msg.mark);
+          return void 0;
+        case "clear-notes":
+          this.clearNotes(pid);
+          return void 0;
+        case "suggest":
+          this.suggest(pid, msg);
+          return { t: "ack", what: "suggest" };
+        case "show":
+          this.showCard(pid, msg.id);
+          return { t: "ack", what: "show" };
+        case "auto-show":
+          this.autoShow();
+          return void 0;
+        case "end-turn":
+          this.endTurn(pid);
+          return { t: "ack", what: "end-turn" };
+        case "accuse":
+          this.accuse(pid, msg);
+          return { t: "ack", what: "accuse" };
+        default:
+          return void 0;
+      }
+    }
+    /** Everything the TV and the host page may see: the case (face down), the table, and the public record. */
+    publicView() {
+      const lobby = this.phase === "lobby";
+      const list = lobby ? this.room.players.map((p, i) => ({ p, seat: i })) : this.seats.map((id, seat) => ({ p: __privateMethod(this, _ClueGame_instances, player_fn7).call(this, id), seat }));
+      const over = this.phase === "over";
+      const cur = this.current;
+      return {
+        game: GAME11,
+        scoreFormat: "none",
+        lobbyTitle: NAME7,
+        phase: this.phase,
+        status: this.phase,
+        minPlayers: MIN_PLAYERS2,
+        maxPlayers: MAX_PLAYERS4,
+        hosted: this.room.hosts > 0,
+        cards: CARDS.map(cardView),
+        players: list.filter((x) => x.p).map(({ p, seat }) => ({ id: p.id, name: p.name, color: p.color, seat, connected: this.room.connected.has(p.id), wins: this.wins[seat] ?? 0, cards: lobby ? 0 : this.hands[seat]?.length ?? 0, out: lobby ? false : !!this.out[seat] })),
+        turn: this.phase === "playing" ? this.turn : null,
+        stage: this.phase === "playing" ? this.stage : null,
+        suggestion: this.phase === "playing" && cur ? { n: cur.n, seat: cur.seat, cards: [...cur.cards], passed: [...cur.passed], waiting: cur.waiting, shownBy: cur.shownBy } : null,
+        log: this.log.slice(-LOG_SHOWN).map((e) => ({ ...e, cards: [...e.cards], passed: e.passed ? [...e.passed] : void 0 })),
+        firstMover: lobby ? null : this.firstMover,
+        games: this.games,
+        count: this.count,
+        // Once the game is over the case file is opened.
+        solution: over ? [...this.solution] : null,
+        last: over && this.last ? { ...this.last } : null,
+        winner: over ? this.winner : null,
+        lineText: __privateMethod(this, _ClueGame_instances, line_fn8).call(this)
+      };
+    }
+    /** A phone: the shared view plus this player's own hand, the cards shown to them, their notebook and what they may do now. */
+    playerView(player) {
+      const v = this.publicView();
+      const seat = __privateMethod(this, _ClueGame_instances, seatOf_fn5).call(this, player.id);
+      const playing = this.phase !== "lobby" && seat >= 0;
+      const cur = this.current;
+      const myTurn = this.phase === "playing" && seat === this.turn;
+      v.me = {
+        id: player.id,
+        seat: this.phase === "lobby" ? this.room.players.findIndex((p) => p.id === player.id) : seat,
+        playing: this.phase === "lobby" || seat >= 0,
+        myTurn,
+        out: playing ? !!this.out[seat] : false,
+        hand: playing ? [...this.hands[seat]] : [],
+        notes: playing ? [...this.notes[seat]] : new Array(COUNT2).fill(0),
+        seen: playing ? this.shown[seat].map((s) => ({ ...s })) : [],
+        mustShow: this.phase === "playing" && this.stage === "waiting" && cur && cur.waiting === seat ? { options: [...cur.options], cards: [...cur.cards], seat: cur.seat } : null,
+        canSuggest: myTurn && this.stage === "ask",
+        canAccuse: myTurn && this.stage !== "waiting"
+      };
+      return v;
+    }
+    hostView() {
+      return this.publicView();
+    }
+    // ---------- saving ----------
+    toJSON() {
+      return {
+        phase: this.phase,
+        seats: this.seats,
+        hands: this.hands,
+        solution: this.solution,
+        notes: this.notes,
+        shown: this.shown,
+        out: this.out,
+        turn: this.turn,
+        firstMover: this.firstMover,
+        stage: this.stage,
+        current: this.current,
+        log: this.log,
+        count: this.count,
+        last: this.last,
+        winner: this.winner,
+        games: this.games,
+        wins: this.wins
+      };
+    }
+    restore(data) {
+      __privateMethod(this, _ClueGame_instances, reset_fn8).call(this);
+      const card = (n2) => Number.isInteger(n2) && n2 >= 0 && n2 < COUNT2 ? n2 : null;
+      const cardList = (l) => Array.isArray(l) ? l.map(card).filter((n2) => n2 !== null) : [];
+      const triple = (l) => Array.isArray(l) && l.length === 3 && l.every((n2, i) => card(n2) !== null && CARDS[n2].kind === KINDS[i]) ? [...l] : null;
+      const seatOk = (s, n2) => Number.isInteger(s) && s >= 0 && s < n2;
+      this.phase = ["lobby", "playing", "over"].includes(data.phase) ? data.phase : "lobby";
+      this.seats = Array.isArray(data.seats) ? data.seats.slice(0, MAX_PLAYERS4) : [];
+      const n = this.seats.length;
+      this.hands = this.seats.map((_, i) => cardList(data.hands?.[i]));
+      this.solution = triple(data.solution);
+      this.notes = this.seats.map((_, i) => {
+        const l = Array.isArray(data.notes?.[i]) ? data.notes[i] : [];
+        return Array.from({ length: COUNT2 }, (__, c2) => l[c2] === 1 || l[c2] === 2 ? l[c2] : 0);
+      });
+      this.shown = this.seats.map((_, i) => Array.isArray(data.shown?.[i]) ? data.shown[i].filter((s) => s && card(s.card) !== null && seatOk(s.by, n)).map((s) => ({ n: int(s.n) || 0, by: s.by, card: s.card })) : []);
+      this.out = this.seats.map((_, i) => !!data.out?.[i]);
+      this.turn = seatOk(data.turn, n) ? data.turn : 0;
+      this.firstMover = seatOk(data.firstMover, n) ? data.firstMover : 0;
+      this.stage = ["ask", "waiting", "done"].includes(data.stage) ? data.stage : "ask";
+      const c = data.current;
+      const ct = c ? triple(c.cards) : null;
+      this.current = ct && seatOk(c.seat, n) ? { n: int(c.n) || 0, seat: c.seat, cards: ct, passed: (Array.isArray(c.passed) ? c.passed : []).filter((s) => seatOk(s, n)), waiting: seatOk(c.waiting, n) ? c.waiting : null, shownBy: seatOk(c.shownBy, n) ? c.shownBy : null, options: cardList(c.options) } : null;
+      this.log = (Array.isArray(data.log) ? data.log : []).filter((e) => e && triple(e.cards) && seatOk(e.seat, n)).map((e) => e.kind === "accuse" ? { kind: "accuse", n: int(e.n) || 0, seat: e.seat, cards: triple(e.cards), correct: !!e.correct } : { kind: "suggest", n: int(e.n) || 0, seat: e.seat, cards: triple(e.cards), passed: (Array.isArray(e.passed) ? e.passed : []).filter((s) => seatOk(s, n)), shownBy: seatOk(e.shownBy, n) ? e.shownBy : null }).slice(-LOG_KEEP);
+      this.count = int(data.count) || 0;
+      this.last = data.last && triple(data.last.cards) && seatOk(data.last.seat, n) ? { seat: data.last.seat, cards: triple(data.last.cards), correct: !!data.last.correct, byDefault: !!data.last.byDefault, n: int(data.last.n) || 0 } : null;
+      this.winner = seatOk(data.winner, n) ? data.winner : null;
+      this.games = int(data.games) || 0;
+      this.wins = this.seats.map((_, i) => int(data.wins?.[i]) || 0);
+      if (this.phase !== "lobby" && (n < MIN_PLAYERS2 || !this.solution || this.hands.some((h) => !h.length))) __privateMethod(this, _ClueGame_instances, reset_fn8).call(this);
+      else if (this.phase === "over" && (this.winner === null || !this.last)) __privateMethod(this, _ClueGame_instances, reset_fn8).call(this);
+      else if (this.stage === "waiting" && (!this.current || this.current.waiting === null)) {
+        this.stage = "ask";
+        this.current = null;
+      }
+    }
+  };
+  _ClueGame_instances = new WeakSet();
+  reset_fn8 = function() {
+    this.phase = "lobby";
+    this.seats = [];
+    this.hands = [];
+    this.solution = null;
+    this.notes = [];
+    this.shown = [];
+    this.out = [];
+    this.turn = 0;
+    this.firstMover = 0;
+    this.stage = "ask";
+    this.current = null;
+    this.log = [];
+    this.count = 0;
+    this.last = null;
+    this.winner = null;
+    this.games = 0;
+    this.wins = [];
+  };
+  changed_fn11 = function() {
+    this.room.changed();
+  };
+  seatOf_fn5 = function(pid) {
+    return this.seats.indexOf(pid);
+  };
+  player_fn7 = function(id) {
+    return this.room.players.find((p) => p.id === id) ?? null;
+  };
+  name_fn3 = function(seat) {
+    return __privateMethod(this, _ClueGame_instances, player_fn7).call(this, this.seats[seat])?.name ?? "Someone";
+  };
+  active_fn = function() {
+    return this.seats.map((_, i) => i).filter((i) => !this.out[i]);
+  };
+  shuffle_fn3 = function(list) {
+    for (let i = list.length - 1; i > 0; i -= 1) {
+      const j = Math.min(i, Math.floor(this.room.rng() * (i + 1)));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+    return list;
+  };
+  /** Pick the solution (one of each kind) and deal everything else out round the table. */
+  begin_fn5 = function() {
+    const n = this.seats.length;
+    const pickOne = (kind) => {
+      const [a, b] = RANGE[kind];
+      return __privateMethod(this, _ClueGame_instances, shuffle_fn3).call(this, Array.from({ length: b - a }, (_, i) => a + i))[0];
+    };
+    this.solution = KINDS.map(pickOne);
+    const rest = __privateMethod(this, _ClueGame_instances, shuffle_fn3).call(this, CARDS.map((c) => c.id).filter((id) => !this.solution.includes(id)));
+    this.hands = this.seats.map(() => []);
+    rest.forEach((id, i) => this.hands[(i + this.firstMover) % n].push(id));
+    this.hands.forEach((h) => h.sort((a, b) => a - b));
+    this.notes = this.seats.map(() => new Array(COUNT2).fill(0));
+    this.shown = this.seats.map(() => []);
+    this.out = this.seats.map(() => false);
+    this.turn = this.firstMover;
+    this.stage = "ask";
+    this.current = null;
+    this.log = [];
+    this.count = 0;
+    this.last = null;
+    this.winner = null;
+    this.phase = "playing";
+    const show = this.room.show;
+    if (show) show.say("The case is open!", { sub: `**${__privateMethod(this, _ClueGame_instances, name_fn3).call(this, this.turn)}** goes first`, color: __privateMethod(this, _ClueGame_instances, player_fn7).call(this, this.seats[this.turn])?.color, tone: "cool", at: 300, sounds: ["gong", { n: "vo-begin", at: 400 }] });
+    __privateMethod(this, _ClueGame_instances, changed_fn11).call(this);
+  };
+  // ---------- playing ----------
+  check_fn2 = function(pid) {
+    if (this.phase !== "playing") fail("There is no game to play right now");
+    const seat = __privateMethod(this, _ClueGame_instances, seatOf_fn5).call(this, pid);
+    if (seat < 0) fail("You are not playing this game");
+    return seat;
+  };
+  card_fn2 = function(id, kind) {
+    const n = int(id);
+    if (!Number.isInteger(n) || n < 0 || n >= COUNT2) fail("That is not a card in this game");
+    if (kind && CARDS[n].kind !== kind) fail(`That is not a ${kind}`);
+    return n;
+  };
+  /** A suspect, a weapon and a room, from { suspect, weapon, room } or a list, as card ids. */
+  triple_fn = function(msg) {
+    const raw = Array.isArray(msg.cards) ? msg.cards : [msg.suspect, msg.weapon, msg.room];
+    if (raw.length !== 3) fail("Pick a suspect, a weapon and a room");
+    return KINDS.map((kind, i) => __privateMethod(this, _ClueGame_instances, card_fn2).call(this, raw[i], kind));
+  };
+  matching_fn = function(seat, cards) {
+    return this.hands[seat].filter((id) => cards.includes(id));
+  };
+  /** Go round the table from the player `k` seats after the asker: skip those who cannot show, ask the first who can. */
+  askNext_fn = function(k) {
+    const cur = this.current;
+    const n = this.seats.length;
+    for (let step = k; step < n; step += 1) {
+      const seat = (cur.seat + step) % n;
+      const held = __privateMethod(this, _ClueGame_instances, matching_fn).call(this, seat, cur.cards);
+      if (!held.length) {
+        cur.passed.push(seat);
+        continue;
+      }
+      if (held.length === 1) {
+        __privateMethod(this, _ClueGame_instances, reveal_fn2).call(this, seat, held[0]);
+        return;
+      }
+      cur.waiting = seat;
+      cur.options = held;
+      return;
+    }
+    __privateMethod(this, _ClueGame_instances, resolve_fn).call(this, null);
+  };
+  /** `seat` shows the asker `card` (only the asker ever sees which). */
+  reveal_fn2 = function(seat, card) {
+    const cur = this.current;
+    this.shown[cur.seat].push({ n: cur.n, by: seat, card });
+    if (this.notes[cur.seat][card] === 0) this.notes[cur.seat][card] = 1;
+    __privateMethod(this, _ClueGame_instances, resolve_fn).call(this, seat);
+  };
+  resolve_fn = function(by) {
+    const cur = this.current;
+    cur.waiting = null;
+    cur.options = [];
+    cur.shownBy = by;
+    this.stage = "done";
+    this.log.push({ kind: "suggest", n: cur.n, seat: cur.seat, cards: [...cur.cards], passed: [...cur.passed], shownBy: by });
+    if (this.log.length > LOG_KEEP) this.log.shift();
+  };
+  nextTurn_fn2 = function() {
+    const n = this.seats.length;
+    let seat = this.turn;
+    for (let i = 0; i < n; i += 1) {
+      seat = (seat + 1) % n;
+      if (!this.out[seat]) break;
+    }
+    this.turn = seat;
+    this.stage = "ask";
+    this.current = null;
+  };
+  finish_fn2 = function(winner, accusation, byDefault) {
+    this.winner = winner;
+    this.wins[winner] += 1;
+    this.games += 1;
+    this.last = { seat: accusation.seat, cards: [...accusation.cards], correct: accusation.correct, byDefault, n: accusation.n };
+    this.phase = "over";
+    const show = this.room.show;
+    if (!show) return;
+    const w = __privateMethod(this, _ClueGame_instances, player_fn7).call(this, this.seats[winner]);
+    const names2 = this.solution.map((id) => CARDS[id].name);
+    crown(show, [w].filter(Boolean), { at: 900, sub: byDefault ? `**${w?.name ?? "Someone"}** is the last detective standing` : `**${w?.name ?? "Someone"}** solved it: ${names2[0]}, the ${names2[1]}, ${names2[2]}` });
+  };
+  // ---------- views ----------
+  cardName_fn = function(id) {
+    return CARDS[id].name;
+  };
+  line_fn8 = function() {
+    switch (this.phase) {
+      case "lobby": {
+        const n = this.room.players.length;
+        return n < MIN_PLAYERS2 ? { text: "Waiting for players", next: `Clue is for ${MIN_PLAYERS2} to ${MAX_PLAYERS4} players` } : { text: "Ready to play", next: "Anyone presses Start on their phone" };
+      }
+      case "playing": {
+        const cur = this.current;
+        if (this.stage === "waiting" && cur) return { text: `${__privateMethod(this, _ClueGame_instances, name_fn3).call(this, cur.waiting)} is choosing a card`, next: `to show ${__privateMethod(this, _ClueGame_instances, name_fn3).call(this, cur.seat)}` };
+        if (this.stage === "done" && cur) {
+          return { text: cur.shownBy === null ? "Nobody could show a card" : `${__privateMethod(this, _ClueGame_instances, name_fn3).call(this, cur.shownBy)} showed ${__privateMethod(this, _ClueGame_instances, name_fn3).call(this, cur.seat)} a card`, next: `${__privateMethod(this, _ClueGame_instances, name_fn3).call(this, this.turn)}: accuse, or end your turn` };
+        }
+        return { text: `${__privateMethod(this, _ClueGame_instances, name_fn3).call(this, this.turn)} to move`, next: "Make a suggestion, or accuse if you know" };
+      }
+      default: {
+        const l = this.last;
+        const names2 = this.solution.map((id) => __privateMethod(this, _ClueGame_instances, cardName_fn).call(this, id));
+        return { text: `${__privateMethod(this, _ClueGame_instances, name_fn3).call(this, this.winner)} wins!`, next: l?.byDefault ? "The last detective standing" : `${names2[0]}, with the ${names2[1]}, in the ${names2[2]}` };
+      }
+    }
+  };
+
+  // games/clue/index.js
+  var clue_default = {
+    id: "clue",
+    name: NAME7,
+    description: "A mystery in the old house: one suspect, one weapon and one room are the secret answer, and the other cards are dealt to you. Take turns suggesting who, with what and where; the next player who holds one of the three must show you a card. Work out the answer before anyone else and name it. Three to six players on their phones, with the case on the TV.",
+    // Individuals, each on their own phone (their cards and notebook are on it). Nothing to load: no question sets.
+    needs: { individuals: true },
+    maxPlayers: MAX_PLAYERS4,
+    validateContent: () => fail("Clue has no question sets"),
+    create: (room) => new ClueGame(room)
+  };
+
   // games/lastcard/game.js
-  var GAME11 = "lastcard";
-  var NAME7 = "Last Card";
-  var MIN_PLAYERS2 = 2;
-  var MAX_PLAYERS4 = 10;
+  var GAME12 = "lastcard";
+  var NAME8 = "Last Card";
+  var MIN_PLAYERS3 = 2;
+  var MAX_PLAYERS5 = 10;
   var HAND = 7;
   var COLORS2 = ["red", "yellow", "green", "blue"];
   function buildDeck() {
@@ -8738,13 +9253,13 @@
     return card.color === color || top && card.kind === top.kind;
   }
   var cardText = (c) => c.color === "wild" ? c.kind === "wild4" ? "Wild Draw Four" : "Wild" : `${c.color[0].toUpperCase()}${c.color.slice(1)} ${{ skip: "Skip", reverse: "Reverse", draw2: "Draw Two" }[c.kind] ?? c.kind}`;
-  var _LastCardGame_instances, reset_fn8, changed_fn11, seatOf_fn5, player_fn7, name_fn3, shuffle_fn3, top_get, deal_fn2, drawCard_fn, give_fn, step_fn, mover_fn, cardMoment_fn, line_fn8, pub_fn;
+  var _LastCardGame_instances, reset_fn9, changed_fn12, seatOf_fn6, player_fn8, name_fn4, shuffle_fn4, top_get, deal_fn2, drawCard_fn, give_fn, step_fn, mover_fn, cardMoment_fn, line_fn9, pub_fn;
   var LastCardGame = class {
     constructor(room) {
       __privateAdd(this, _LastCardGame_instances);
       this.room = room;
       this.wins = {};
-      __privateMethod(this, _LastCardGame_instances, reset_fn8).call(this);
+      __privateMethod(this, _LastCardGame_instances, reset_fn9).call(this);
     }
     // ---------- the room's side of the contract ----------
     inProgress() {
@@ -8759,8 +9274,8 @@
     start() {
       if (this.phase !== "lobby") fail("The game is already under way");
       const players = this.room.players;
-      if (players.length < MIN_PLAYERS2) fail(`Last Card needs at least ${MIN_PLAYERS2} players (there ${players.length === 1 ? "is 1" : `are ${players.length}`})`);
-      this.seats = players.slice(0, MAX_PLAYERS4).map((p) => p.id);
+      if (players.length < MIN_PLAYERS3) fail(`Last Card needs at least ${MIN_PLAYERS3} players (there ${players.length === 1 ? "is 1" : `are ${players.length}`})`);
+      this.seats = players.slice(0, MAX_PLAYERS5).map((p) => p.id);
       this.firstMover = 0;
       this.games = 0;
       this.wins = {};
@@ -8768,9 +9283,9 @@
     }
     endGame() {
       const keep = this.room;
-      __privateMethod(this, _LastCardGame_instances, reset_fn8).call(this);
+      __privateMethod(this, _LastCardGame_instances, reset_fn9).call(this);
       keep.resetScores?.();
-      __privateMethod(this, _LastCardGame_instances, changed_fn11).call(this);
+      __privateMethod(this, _LastCardGame_instances, changed_fn12).call(this);
     }
     playAgain() {
       if (this.phase !== "over") fail("The game is not over yet");
@@ -8795,7 +9310,7 @@
       this.color = card.color === "wild" ? color : card.color;
       this.drew = null;
       this.moves += 1;
-      const me = __privateMethod(this, _LastCardGame_instances, name_fn3).call(this, pid);
+      const me = __privateMethod(this, _LastCardGame_instances, name_fn4).call(this, pid);
       let text2 = `${me} played ${cardText(card)}${card.color === "wild" ? ` and chose ${color}` : ""}`;
       if (hand.length === 0) {
         this.winner = pid;
@@ -8803,8 +9318,8 @@
         this.wins[pid] = (this.wins[pid] ?? 0) + 1;
         this.phase = "over";
         this.last = { n: this.moves, text: `${me} is out of cards` };
-        crown(this.room.show, [__privateMethod(this, _LastCardGame_instances, player_fn7).call(this, pid)].filter(Boolean), { at: 900, sub: "Out of cards!" });
-        __privateMethod(this, _LastCardGame_instances, changed_fn11).call(this);
+        crown(this.room.show, [__privateMethod(this, _LastCardGame_instances, player_fn8).call(this, pid)].filter(Boolean), { at: 900, sub: "Out of cards!" });
+        __privateMethod(this, _LastCardGame_instances, changed_fn12).call(this);
         return;
       }
       if (hand.length === 1 && !this.called[pid]) this.catchable = pid;
@@ -8812,13 +9327,13 @@
       const victim = () => this.seats[next];
       switch (card.kind) {
         case "skip":
-          text2 += `, ${__privateMethod(this, _LastCardGame_instances, name_fn3).call(this, victim())} is skipped`;
+          text2 += `, ${__privateMethod(this, _LastCardGame_instances, name_fn4).call(this, victim())} is skipped`;
           next = __privateMethod(this, _LastCardGame_instances, step_fn).call(this, next);
           break;
         case "reverse":
           this.dir = -this.dir;
           if (this.seats.length === 2) {
-            text2 += `, ${__privateMethod(this, _LastCardGame_instances, name_fn3).call(this, victim())} is skipped`;
+            text2 += `, ${__privateMethod(this, _LastCardGame_instances, name_fn4).call(this, victim())} is skipped`;
             next = this.turn;
           } else {
             next = __privateMethod(this, _LastCardGame_instances, step_fn).call(this, this.turn);
@@ -8827,13 +9342,13 @@
           break;
         case "draw2": {
           const got = __privateMethod(this, _LastCardGame_instances, give_fn).call(this, victim(), 2);
-          text2 += `, ${__privateMethod(this, _LastCardGame_instances, name_fn3).call(this, victim())} draws ${got} and is skipped`;
+          text2 += `, ${__privateMethod(this, _LastCardGame_instances, name_fn4).call(this, victim())} draws ${got} and is skipped`;
           next = __privateMethod(this, _LastCardGame_instances, step_fn).call(this, next);
           break;
         }
         case "wild4": {
           const got = __privateMethod(this, _LastCardGame_instances, give_fn).call(this, victim(), 4);
-          text2 += `, ${__privateMethod(this, _LastCardGame_instances, name_fn3).call(this, victim())} draws ${got} and is skipped`;
+          text2 += `, ${__privateMethod(this, _LastCardGame_instances, name_fn4).call(this, victim())} draws ${got} and is skipped`;
           next = __privateMethod(this, _LastCardGame_instances, step_fn).call(this, next);
           break;
         }
@@ -8843,7 +9358,7 @@
       __privateMethod(this, _LastCardGame_instances, cardMoment_fn).call(this, card, pid, victim());
       this.turn = next;
       this.last = { n: this.moves, text: text2 };
-      __privateMethod(this, _LastCardGame_instances, changed_fn11).call(this);
+      __privateMethod(this, _LastCardGame_instances, changed_fn12).call(this);
     }
     /** Draw a card. If it can be played you may play it (and only it) or pass; otherwise the turn passes. */
     drawOne(pid) {
@@ -8855,20 +9370,20 @@
       this.moves += 1;
       if (!card) {
         this.turn = __privateMethod(this, _LastCardGame_instances, step_fn).call(this, this.turn);
-        this.last = { n: this.moves, text: `${__privateMethod(this, _LastCardGame_instances, name_fn3).call(this, pid)} could not draw: the piles are empty` };
-        __privateMethod(this, _LastCardGame_instances, changed_fn11).call(this);
+        this.last = { n: this.moves, text: `${__privateMethod(this, _LastCardGame_instances, name_fn4).call(this, pid)} could not draw: the piles are empty` };
+        __privateMethod(this, _LastCardGame_instances, changed_fn12).call(this);
         return;
       }
       hand.push(card);
       delete this.called[pid];
       if (canPlay(card, __privateGet(this, _LastCardGame_instances, top_get), this.color, hand)) {
         this.drew = card.id;
-        this.last = { n: this.moves, text: `${__privateMethod(this, _LastCardGame_instances, name_fn3).call(this, pid)} drew a card` };
+        this.last = { n: this.moves, text: `${__privateMethod(this, _LastCardGame_instances, name_fn4).call(this, pid)} drew a card` };
       } else {
         this.turn = __privateMethod(this, _LastCardGame_instances, step_fn).call(this, this.turn);
-        this.last = { n: this.moves, text: `${__privateMethod(this, _LastCardGame_instances, name_fn3).call(this, pid)} drew a card and passed` };
+        this.last = { n: this.moves, text: `${__privateMethod(this, _LastCardGame_instances, name_fn4).call(this, pid)} drew a card and passed` };
       }
-      __privateMethod(this, _LastCardGame_instances, changed_fn11).call(this);
+      __privateMethod(this, _LastCardGame_instances, changed_fn12).call(this);
     }
     /** After drawing a playable card, keep it and end the turn. */
     pass(pid) {
@@ -8878,8 +9393,8 @@
       this.drew = null;
       this.moves += 1;
       this.turn = __privateMethod(this, _LastCardGame_instances, step_fn).call(this, this.turn);
-      this.last = { n: this.moves, text: `${__privateMethod(this, _LastCardGame_instances, name_fn3).call(this, pid)} kept the card and passed` };
-      __privateMethod(this, _LastCardGame_instances, changed_fn11).call(this);
+      this.last = { n: this.moves, text: `${__privateMethod(this, _LastCardGame_instances, name_fn4).call(this, pid)} kept the card and passed` };
+      __privateMethod(this, _LastCardGame_instances, changed_fn12).call(this);
     }
     /**
      * "Last card!": said when you are down to one card. Said with any other number of cards it is a false alarm and you draw a
@@ -8887,41 +9402,41 @@
      */
     callLast(pid) {
       if (this.phase !== "playing") fail("There is no game to play right now");
-      if (__privateMethod(this, _LastCardGame_instances, seatOf_fn5).call(this, pid) < 0) fail("You are not playing this game");
+      if (__privateMethod(this, _LastCardGame_instances, seatOf_fn6).call(this, pid) < 0) fail("You are not playing this game");
       const n = this.hands[pid].length;
       if (n !== 1) {
         __privateMethod(this, _LastCardGame_instances, give_fn).call(this, pid, 1);
-        this.last = { n: this.moves, text: `${__privateMethod(this, _LastCardGame_instances, name_fn3).call(this, pid)} called Last card with ${n} cards and draws one` };
-        __privateMethod(this, _LastCardGame_instances, changed_fn11).call(this);
+        this.last = { n: this.moves, text: `${__privateMethod(this, _LastCardGame_instances, name_fn4).call(this, pid)} called Last card with ${n} cards and draws one` };
+        __privateMethod(this, _LastCardGame_instances, changed_fn12).call(this);
         return;
       }
       if (this.called[pid]) return;
       this.called[pid] = true;
       if (this.catchable === pid) this.catchable = null;
-      this.last = { n: this.moves, text: `${__privateMethod(this, _LastCardGame_instances, name_fn3).call(this, pid)} called Last card!` };
-      this.room.show?.say("Last card!", { sub: `**${__privateMethod(this, _LastCardGame_instances, name_fn3).call(this, pid)}** has one card left`, color: __privateMethod(this, _LastCardGame_instances, player_fn7).call(this, pid)?.color, tone: "hot", sounds: ["heartbeat", { n: "riser", at: 100 }] });
-      __privateMethod(this, _LastCardGame_instances, changed_fn11).call(this);
+      this.last = { n: this.moves, text: `${__privateMethod(this, _LastCardGame_instances, name_fn4).call(this, pid)} called Last card!` };
+      this.room.show?.say("Last card!", { sub: `**${__privateMethod(this, _LastCardGame_instances, name_fn4).call(this, pid)}** has one card left`, color: __privateMethod(this, _LastCardGame_instances, player_fn8).call(this, pid)?.color, tone: "hot", sounds: ["heartbeat", { n: "riser", at: 100 }] });
+      __privateMethod(this, _LastCardGame_instances, changed_fn12).call(this);
     }
     /** Catch the player who has one card left and did not call: they draw two. */
     catchOne(pid) {
       if (this.phase !== "playing") fail("There is no game to play right now");
-      if (__privateMethod(this, _LastCardGame_instances, seatOf_fn5).call(this, pid) < 0) fail("You are not playing this game");
+      if (__privateMethod(this, _LastCardGame_instances, seatOf_fn6).call(this, pid) < 0) fail("You are not playing this game");
       const target = this.catchable;
       if (!target) fail("There is nobody to catch");
       if (target === pid) fail("You called too late: they were quicker");
       this.catchable = null;
       __privateMethod(this, _LastCardGame_instances, give_fn).call(this, target, 2);
-      this.last = { n: this.moves, text: `${__privateMethod(this, _LastCardGame_instances, name_fn3).call(this, pid)} caught ${__privateMethod(this, _LastCardGame_instances, name_fn3).call(this, target)}, who draws 2` };
-      this.room.show?.say("Caught!", { sub: `**${__privateMethod(this, _LastCardGame_instances, name_fn3).call(this, target)}** forgot to call Last card and draws 2`, color: __privateMethod(this, _LastCardGame_instances, player_fn7).call(this, target)?.color, tone: "bad", sounds: ["fail", { n: "laugh", at: 400 }] });
-      __privateMethod(this, _LastCardGame_instances, changed_fn11).call(this);
+      this.last = { n: this.moves, text: `${__privateMethod(this, _LastCardGame_instances, name_fn4).call(this, pid)} caught ${__privateMethod(this, _LastCardGame_instances, name_fn4).call(this, target)}, who draws 2` };
+      this.room.show?.say("Caught!", { sub: `**${__privateMethod(this, _LastCardGame_instances, name_fn4).call(this, target)}** forgot to call Last card and draws 2`, color: __privateMethod(this, _LastCardGame_instances, player_fn8).call(this, target)?.color, tone: "bad", sounds: ["fail", { n: "laugh", at: 400 }] });
+      __privateMethod(this, _LastCardGame_instances, changed_fn12).call(this);
     }
     /** Anyone else may move on when the player to move has dropped off: they draw a card and lose their turn. */
     skipAway(pid) {
       if (this.phase !== "playing") fail("There is no game to play right now");
-      if (__privateMethod(this, _LastCardGame_instances, seatOf_fn5).call(this, pid) < 0) fail("You are not playing this game");
+      if (__privateMethod(this, _LastCardGame_instances, seatOf_fn6).call(this, pid) < 0) fail("You are not playing this game");
       const mover = this.seats[this.turn];
       if (mover === pid) fail("It is your own move");
-      if (this.room.connected.has(mover)) fail(`${__privateMethod(this, _LastCardGame_instances, name_fn3).call(this, mover)} is still here`);
+      if (this.room.connected.has(mover)) fail(`${__privateMethod(this, _LastCardGame_instances, name_fn4).call(this, mover)} is still here`);
       this.catchable = null;
       if (this.drew === null) {
         __privateMethod(this, _LastCardGame_instances, give_fn).call(this, mover, 1);
@@ -8929,8 +9444,8 @@
       this.drew = null;
       this.moves += 1;
       this.turn = __privateMethod(this, _LastCardGame_instances, step_fn).call(this, this.turn);
-      this.last = { n: this.moves, text: `${__privateMethod(this, _LastCardGame_instances, name_fn3).call(this, mover)} was away and lost the turn` };
-      __privateMethod(this, _LastCardGame_instances, changed_fn11).call(this);
+      this.last = { n: this.moves, text: `${__privateMethod(this, _LastCardGame_instances, name_fn4).call(this, mover)} was away and lost the turn` };
+      __privateMethod(this, _LastCardGame_instances, changed_fn12).call(this);
     }
     // ---------- who may do what ----------
     /** Host page and TV actions. */
@@ -8986,13 +9501,13 @@
       const lobby = this.phase === "lobby";
       const ids = lobby ? this.room.players.map((p) => p.id) : this.seats;
       return {
-        game: GAME11,
+        game: GAME12,
         scoreFormat: "none",
-        lobbyTitle: NAME7,
+        lobbyTitle: NAME8,
         phase: this.phase,
         status: this.phase,
-        minPlayers: MIN_PLAYERS2,
-        maxPlayers: MAX_PLAYERS4,
+        minPlayers: MIN_PLAYERS3,
+        maxPlayers: MAX_PLAYERS5,
         hosted: this.room.hosts > 0,
         players: ids.map((id, seat) => ({ id, ...__privateMethod(this, _LastCardGame_instances, pub_fn).call(this, id), seat })).filter((p) => p.name !== null),
         top: this.phase === "lobby" ? null : __privateGet(this, _LastCardGame_instances, top_get),
@@ -9006,14 +9521,14 @@
         moves: this.moves,
         games: this.games,
         winner: this.phase === "over" ? this.winner : null,
-        lineText: __privateMethod(this, _LastCardGame_instances, line_fn8).call(this)
+        lineText: __privateMethod(this, _LastCardGame_instances, line_fn9).call(this)
       };
     }
     /** A phone: the shared view plus this player's own hand and what they can do right now. */
     playerView(player) {
       const v = this.publicView();
       const id = player.id;
-      const seat = __privateMethod(this, _LastCardGame_instances, seatOf_fn5).call(this, id);
+      const seat = __privateMethod(this, _LastCardGame_instances, seatOf_fn6).call(this, id);
       const playing = this.phase === "playing";
       const myTurn = playing && seat === this.turn;
       const hand = (this.hands[id] ?? []).slice().sort((a, b) => COLORS2.concat("wild").indexOf(a.color) - COLORS2.concat("wild").indexOf(b.color) || a.kind.localeCompare(b.kind, void 0, { numeric: true }));
@@ -9043,7 +9558,7 @@
       return { phase: this.phase, seats: this.seats, hands: this.hands, draw: this.draw, discard: this.discard, color: this.color, dir: this.dir, turn: this.turn, drew: this.drew, called: this.called, catchable: this.catchable, last: this.last, moves: this.moves, winner: this.winner, firstMover: this.firstMover, games: this.games, wins: this.wins };
     }
     restore(data) {
-      __privateMethod(this, _LastCardGame_instances, reset_fn8).call(this);
+      __privateMethod(this, _LastCardGame_instances, reset_fn9).call(this);
       const cards = (a) => Array.isArray(a) ? a.filter((c) => c && Number.isInteger(c.id) && typeof c.color === "string" && typeof c.kind === "string") : [];
       this.phase = ["lobby", "playing", "over"].includes(data.phase) ? data.phase : "lobby";
       this.seats = Array.isArray(data.seats) ? data.seats.map(String) : [];
@@ -9063,11 +9578,11 @@
       this.firstMover = int(data.firstMover) || 0;
       this.games = int(data.games) || 0;
       this.wins = data.wins && typeof data.wins === "object" ? { ...data.wins } : {};
-      if (this.phase !== "lobby" && (this.seats.length < MIN_PLAYERS2 || !this.discard.length)) this.phase = "lobby";
+      if (this.phase !== "lobby" && (this.seats.length < MIN_PLAYERS3 || !this.discard.length)) this.phase = "lobby";
     }
   };
   _LastCardGame_instances = new WeakSet();
-  reset_fn8 = function() {
+  reset_fn9 = function() {
     this.phase = "lobby";
     this.seats = [];
     this.hands = {};
@@ -9086,19 +9601,19 @@
     this.games = 0;
     this.wins = {};
   };
-  changed_fn11 = function() {
+  changed_fn12 = function() {
     this.room.changed();
   };
-  seatOf_fn5 = function(pid) {
+  seatOf_fn6 = function(pid) {
     return this.seats.indexOf(pid);
   };
-  player_fn7 = function(id) {
+  player_fn8 = function(id) {
     return this.room.players.find((p) => p.id === id) ?? null;
   };
-  name_fn3 = function(pid) {
-    return __privateMethod(this, _LastCardGame_instances, player_fn7).call(this, pid)?.name ?? "Someone";
+  name_fn4 = function(pid) {
+    return __privateMethod(this, _LastCardGame_instances, player_fn8).call(this, pid)?.name ?? "Someone";
   };
-  shuffle_fn3 = function(a) {
+  shuffle_fn4 = function(a) {
     for (let i = a.length - 1; i > 0; i--) {
       const j = Math.floor(this.room.rng() * (i + 1));
       [a[i], a[j]] = [a[j], a[i]];
@@ -9109,7 +9624,7 @@
     return this.discard[this.discard.length - 1] ?? null;
   };
   deal_fn2 = function() {
-    this.draw = __privateMethod(this, _LastCardGame_instances, shuffle_fn3).call(this, buildDeck());
+    this.draw = __privateMethod(this, _LastCardGame_instances, shuffle_fn4).call(this, buildDeck());
     this.discard = [];
     this.hands = {};
     for (const pid of this.seats) this.hands[pid] = [];
@@ -9126,15 +9641,15 @@
     this.catchable = null;
     this.moves = 0;
     this.winner = null;
-    this.last = { n: 0, text: `${__privateMethod(this, _LastCardGame_instances, name_fn3).call(this, this.seats[this.turn])} goes first` };
+    this.last = { n: 0, text: `${__privateMethod(this, _LastCardGame_instances, name_fn4).call(this, this.seats[this.turn])} goes first` };
     this.phase = "playing";
-    __privateMethod(this, _LastCardGame_instances, changed_fn11).call(this);
+    __privateMethod(this, _LastCardGame_instances, changed_fn12).call(this);
   };
   // ---------- helpers ----------
   drawCard_fn = function() {
     if (!this.draw.length) {
       const top = this.discard.pop();
-      this.draw = __privateMethod(this, _LastCardGame_instances, shuffle_fn3).call(this, this.discard);
+      this.draw = __privateMethod(this, _LastCardGame_instances, shuffle_fn4).call(this, this.discard);
       this.discard = [top];
     }
     return this.draw.pop() ?? null;
@@ -9156,7 +9671,7 @@
   };
   mover_fn = function(pid) {
     if (this.phase !== "playing") fail("There is no game to play right now");
-    const seat = __privateMethod(this, _LastCardGame_instances, seatOf_fn5).call(this, pid);
+    const seat = __privateMethod(this, _LastCardGame_instances, seatOf_fn6).call(this, pid);
     if (seat < 0) fail("You are not playing this game");
     if (seat !== this.turn) fail("It is not your move");
     return seat;
@@ -9165,7 +9680,7 @@
   cardMoment_fn = function(card, pid, victim) {
     const show = this.room.show;
     if (!show) return;
-    const v = __privateMethod(this, _LastCardGame_instances, player_fn7).call(this, victim);
+    const v = __privateMethod(this, _LastCardGame_instances, player_fn8).call(this, victim);
     const at = 350;
     const quick = 1200;
     switch (card.kind) {
@@ -9193,20 +9708,20 @@
     }
   };
   // ---------- views ----------
-  line_fn8 = function() {
+  line_fn9 = function() {
     switch (this.phase) {
       case "lobby": {
         const n = this.room.players.length;
-        return n < MIN_PLAYERS2 ? { text: "Waiting for players", next: `Last Card is for ${MIN_PLAYERS2} to ${MAX_PLAYERS4} players` } : { text: "Ready to play", next: "Anyone presses Start on their phone" };
+        return n < MIN_PLAYERS3 ? { text: "Waiting for players", next: `Last Card is for ${MIN_PLAYERS3} to ${MAX_PLAYERS5} players` } : { text: "Ready to play", next: "Anyone presses Start on their phone" };
       }
       case "playing":
-        return { text: `${__privateMethod(this, _LastCardGame_instances, name_fn3).call(this, this.seats[this.turn])}\u2019s turn`, next: this.last?.text ?? "" };
+        return { text: `${__privateMethod(this, _LastCardGame_instances, name_fn4).call(this, this.seats[this.turn])}\u2019s turn`, next: this.last?.text ?? "" };
       default:
-        return { text: `${__privateMethod(this, _LastCardGame_instances, name_fn3).call(this, this.winner)} wins!`, next: "First out of cards" };
+        return { text: `${__privateMethod(this, _LastCardGame_instances, name_fn4).call(this, this.winner)} wins!`, next: "First out of cards" };
     }
   };
   pub_fn = function(id) {
-    const p = __privateMethod(this, _LastCardGame_instances, player_fn7).call(this, id);
+    const p = __privateMethod(this, _LastCardGame_instances, player_fn8).call(this, id);
     if (!p) return { name: null };
     return { name: p.name, color: p.color, connected: this.room.connected.has(id), cards: this.hands[id]?.length ?? 0, called: !!this.called[id], wins: this.wins[id] ?? 0 };
   };
@@ -9217,20 +9732,20 @@
   // games/lastcard/index.js
   var lastcard_default = {
     id: "lastcard",
-    name: NAME7,
+    name: NAME8,
     description: "Match the top card by colour or number, call Last card, be first out. 2 to 10 players with secret hands on their phones. No host needed.",
     // Always played by individuals, each on their own phone. Nothing to load: no question sets.
     needs: { individuals: true },
-    maxPlayers: MAX_PLAYERS4,
+    maxPlayers: MAX_PLAYERS5,
     validateContent: () => fail("Last Card has no question sets"),
     create: (room) => new LastCardGame(room)
   };
 
   // games/cardgolf/game.js
-  var GAME12 = "cardgolf";
-  var NAME8 = "Card Golf";
-  var MIN_PLAYERS3 = 2;
-  var MAX_PLAYERS5 = 6;
+  var GAME13 = "cardgolf";
+  var NAME9 = "Card Golf";
+  var MIN_PLAYERS4 = 2;
+  var MAX_PLAYERS6 = 6;
   var HOLES = 9;
   var COLS3 = 4;
   var SLOTS2 = 8;
@@ -9272,14 +9787,14 @@
   }
   var holeScore = (slots) => scoreSlots(slots).total;
   var visibleScore = (slots) => scoreSlots(slots, { onlyUp: true }).total;
-  var _CardGolfGame_instances, reset_fn9, changed_fn12, seatOf_fn6, player_fn8, name_fn4, shuffle_fn4, deal_fn3, opened_fn, finishGame_fn, seat_fn, slot_fn, endTurn_fn, _pairs, endHole_fn, holeMoments_fn, line_fn9, pubSlot_fn;
+  var _CardGolfGame_instances, reset_fn10, changed_fn13, seatOf_fn7, player_fn9, name_fn5, shuffle_fn5, deal_fn3, opened_fn, finishGame_fn, seat_fn, slot_fn, endTurn_fn, _pairs, endHole_fn, holeMoments_fn, line_fn10, pubSlot_fn;
   var CardGolfGame = class {
     constructor(room) {
       __privateAdd(this, _CardGolfGame_instances);
       /** Matched columns each player had face up after their last turn (runtime only), to call out a new one. */
       __privateAdd(this, _pairs, {});
       this.room = room;
-      __privateMethod(this, _CardGolfGame_instances, reset_fn9).call(this);
+      __privateMethod(this, _CardGolfGame_instances, reset_fn10).call(this);
     }
     // ---------- the room's side of the contract ----------
     inProgress() {
@@ -9294,8 +9809,8 @@
     start() {
       if (this.phase !== "lobby") fail("The game is already under way");
       const players = this.room.players;
-      if (players.length < MIN_PLAYERS3) fail(`Card Golf needs at least ${MIN_PLAYERS3} players (there ${players.length === 1 ? "is 1" : `are ${players.length}`})`);
-      this.seats = players.slice(0, MAX_PLAYERS5).map((p) => p.id);
+      if (players.length < MIN_PLAYERS4) fail(`Card Golf needs at least ${MIN_PLAYERS4} players (there ${players.length === 1 ? "is 1" : `are ${players.length}`})`);
+      this.seats = players.slice(0, MAX_PLAYERS6).map((p) => p.id);
       this.scores = {};
       this.totals = {};
       for (const pid of this.seats) {
@@ -9317,13 +9832,13 @@
         __privateMethod(this, _CardGolfGame_instances, deal_fn3).call(this);
         return;
       }
-      __privateMethod(this, _CardGolfGame_instances, changed_fn12).call(this);
+      __privateMethod(this, _CardGolfGame_instances, changed_fn13).call(this);
     }
     endGame() {
       const room = this.room;
-      __privateMethod(this, _CardGolfGame_instances, reset_fn9).call(this);
+      __privateMethod(this, _CardGolfGame_instances, reset_fn10).call(this);
       room.resetScores?.();
-      __privateMethod(this, _CardGolfGame_instances, changed_fn12).call(this);
+      __privateMethod(this, _CardGolfGame_instances, changed_fn13).call(this);
     }
     playAgain() {
       if (this.phase !== "over") fail("The game is not over yet");
@@ -9346,9 +9861,9 @@
       if (g.filter((s) => s.up).length >= 2) fail("You have already turned over two cards");
       if (g[i].up) fail("That card is already face up");
       g[i].up = true;
-      this.last = { n: this.moves, text: `${__privateMethod(this, _CardGolfGame_instances, name_fn4).call(this, pid)} turned over a ${g[i].card.value}` };
+      this.last = { n: this.moves, text: `${__privateMethod(this, _CardGolfGame_instances, name_fn5).call(this, pid)} turned over a ${g[i].card.value}` };
       void seat;
-      __privateMethod(this, _CardGolfGame_instances, changed_fn12).call(this);
+      __privateMethod(this, _CardGolfGame_instances, changed_fn13).call(this);
     }
     /** Take the top card of the deck or the discard pile. */
     take(pid, from) {
@@ -9362,15 +9877,15 @@
       } else if (from === "deck") {
         if (!this.draw.length) {
           const top = this.discard.pop();
-          this.draw = __privateMethod(this, _CardGolfGame_instances, shuffle_fn4).call(this, this.discard);
+          this.draw = __privateMethod(this, _CardGolfGame_instances, shuffle_fn5).call(this, this.discard);
           this.discard = top ? [top] : [];
         }
         const card = this.draw.pop();
         if (!card) fail("There are no cards left to draw");
         this.held = { card, from: "deck" };
       } else fail("Take the deck or the discard pile");
-      this.last = { n: this.moves, text: `${__privateMethod(this, _CardGolfGame_instances, name_fn4).call(this, pid)} took ${from === "deck" ? "a card from the deck" : `the ${this.held.card.value} from the discard pile`}` };
-      __privateMethod(this, _CardGolfGame_instances, changed_fn12).call(this);
+      this.last = { n: this.moves, text: `${__privateMethod(this, _CardGolfGame_instances, name_fn5).call(this, pid)} took ${from === "deck" ? "a card from the deck" : `the ${this.held.card.value} from the discard pile`}` };
+      __privateMethod(this, _CardGolfGame_instances, changed_fn13).call(this);
     }
     /** Replace one of your eight cards (face up or face down) with the held card: the old card goes on the discard pile and the new one is face up. */
     swap(pid, slot) {
@@ -9382,7 +9897,7 @@
       const old = g[i].card;
       g[i] = { card: this.held.card, up: true };
       this.discard.push(old);
-      const text2 = `${__privateMethod(this, _CardGolfGame_instances, name_fn4).call(this, pid)} put a ${g[i].card.value} in place of a ${old.value}`;
+      const text2 = `${__privateMethod(this, _CardGolfGame_instances, name_fn5).call(this, pid)} put a ${g[i].card.value} in place of a ${old.value}`;
       this.held = null;
       __privateMethod(this, _CardGolfGame_instances, endTurn_fn).call(this, seat, text2);
     }
@@ -9397,7 +9912,7 @@
       if (g[i].up) fail("Pick a card that is face down");
       g[i].up = true;
       this.discard.push(this.held.card);
-      const text2 = `${__privateMethod(this, _CardGolfGame_instances, name_fn4).call(this, pid)} threw away a ${this.held.card.value} and turned over a ${g[i].card.value}`;
+      const text2 = `${__privateMethod(this, _CardGolfGame_instances, name_fn5).call(this, pid)} threw away a ${this.held.card.value} and turned over a ${g[i].card.value}`;
       this.held = null;
       __privateMethod(this, _CardGolfGame_instances, endTurn_fn).call(this, seat, text2);
     }
@@ -9411,7 +9926,7 @@
       if (!this.held) fail("Draw a card first");
       if (this.held.from === "discard") fail("A card from the discard pile has to be swapped in");
       if (this.grids[pid].filter((s) => !s.up).length !== 1) fail("You can only skip with one face-down card left");
-      const text2 = `${__privateMethod(this, _CardGolfGame_instances, name_fn4).call(this, pid)} threw away a ${this.held.card.value} and kept the last card face down`;
+      const text2 = `${__privateMethod(this, _CardGolfGame_instances, name_fn5).call(this, pid)} threw away a ${this.held.card.value} and kept the last card face down`;
       this.discard.push(this.held.card);
       this.held = null;
       __privateMethod(this, _CardGolfGame_instances, endTurn_fn).call(this, seat, text2);
@@ -9426,13 +9941,13 @@
           if (this.grids[away].filter((x) => x.up).length >= 2) break;
           if (!s.up) s.up = true;
         }
-        this.last = { n: this.moves, text: `${__privateMethod(this, _CardGolfGame_instances, name_fn4).call(this, away)} was away: two cards were turned over for them` };
-        __privateMethod(this, _CardGolfGame_instances, changed_fn12).call(this);
+        this.last = { n: this.moves, text: `${__privateMethod(this, _CardGolfGame_instances, name_fn5).call(this, away)} was away: two cards were turned over for them` };
+        __privateMethod(this, _CardGolfGame_instances, changed_fn13).call(this);
         return;
       }
       const mover = this.seats[this.turn];
       if (mover === pid) fail("It is your own turn");
-      if (this.room.connected.has(mover)) fail(`${__privateMethod(this, _CardGolfGame_instances, name_fn4).call(this, mover)} is still here`);
+      if (this.room.connected.has(mover)) fail(`${__privateMethod(this, _CardGolfGame_instances, name_fn5).call(this, mover)} is still here`);
       const g = this.grids[mover];
       const down = g.findIndex((s) => !s.up);
       if (this.held) {
@@ -9440,7 +9955,7 @@
         this.held = null;
       }
       if (down >= 0) g[down].up = true;
-      __privateMethod(this, _CardGolfGame_instances, endTurn_fn).call(this, this.turn, `${__privateMethod(this, _CardGolfGame_instances, name_fn4).call(this, mover)} was away: a card was turned over for them`);
+      __privateMethod(this, _CardGolfGame_instances, endTurn_fn).call(this, this.turn, `${__privateMethod(this, _CardGolfGame_instances, name_fn5).call(this, mover)} was away: a card was turned over for them`);
     }
     // ---------- who may do what ----------
     /** Host page and TV actions. */
@@ -9503,20 +10018,20 @@
       const reveal = this.phase === "holeover" || this.phase === "over";
       const opened = !lobby && __privateMethod(this, _CardGolfGame_instances, opened_fn).call(this);
       return {
-        game: GAME12,
+        game: GAME13,
         scoreFormat: "none",
-        lobbyTitle: NAME8,
+        lobbyTitle: NAME9,
         phase: this.phase,
         status: this.phase,
-        minPlayers: MIN_PLAYERS3,
-        maxPlayers: MAX_PLAYERS5,
+        minPlayers: MIN_PLAYERS4,
+        maxPlayers: MAX_PLAYERS6,
         hosted: this.room.hosts > 0,
         holes: HOLES,
         hole: this.hole,
         opened,
         cols: COLS3,
         players: ids.map((id, seat) => {
-          const p = __privateMethod(this, _CardGolfGame_instances, player_fn8).call(this, id);
+          const p = __privateMethod(this, _CardGolfGame_instances, player_fn9).call(this, id);
           const g = this.grids[id];
           return p ? {
             id,
@@ -9541,13 +10056,13 @@
         moves: this.moves,
         games: this.games,
         winners: this.phase === "over" ? this.winners.slice() : [],
-        lineText: __privateMethod(this, _CardGolfGame_instances, line_fn9).call(this)
+        lineText: __privateMethod(this, _CardGolfGame_instances, line_fn10).call(this)
       };
     }
     /** A phone: the shared view, and which seat this player is and what they can do right now. */
     playerView(player) {
       const v = this.publicView();
-      const seat = __privateMethod(this, _CardGolfGame_instances, seatOf_fn6).call(this, player.id);
+      const seat = __privateMethod(this, _CardGolfGame_instances, seatOf_fn7).call(this, player.id);
       const playing = this.phase === "playing";
       const myTurn = playing && v.opened && seat === this.turn;
       const mover = playing && v.opened ? this.seats[this.turn] : null;
@@ -9573,7 +10088,7 @@
       return { phase: this.phase, seats: this.seats, grids: this.grids, draw: this.draw, discard: this.discard, hole: this.hole, turn: this.turn, held: this.held, finisher: this.finisher, starter: this.starter, scores: this.scores, totals: this.totals, last: this.last, moves: this.moves, winners: this.winners, games: this.games, wins: this.wins };
     }
     restore(data) {
-      __privateMethod(this, _CardGolfGame_instances, reset_fn9).call(this);
+      __privateMethod(this, _CardGolfGame_instances, reset_fn10).call(this);
       const card = (c) => c && Number.isInteger(c.id) && Number.isInteger(c.value) ? { id: c.id, value: c.value } : null;
       const cards = (a) => Array.isArray(a) ? a.map(card).filter(Boolean) : [];
       this.phase = ["lobby", "playing", "holeover", "over"].includes(data.phase) ? data.phase : "lobby";
@@ -9601,13 +10116,13 @@
       this.winners = Array.isArray(data.winners) ? data.winners.map(String) : [];
       this.games = int(data.games) || 0;
       this.wins = data.wins && typeof data.wins === "object" ? { ...data.wins } : {};
-      if (this.phase !== "lobby" && (this.seats.length < MIN_PLAYERS3 || this.seats.some((pid) => !this.grids[pid]))) {
+      if (this.phase !== "lobby" && (this.seats.length < MIN_PLAYERS4 || this.seats.some((pid) => !this.grids[pid]))) {
         this.phase = "lobby";
       }
     }
   };
   _CardGolfGame_instances = new WeakSet();
-  reset_fn9 = function() {
+  reset_fn10 = function() {
     this.phase = "lobby";
     this.seats = [];
     this.grids = {};
@@ -9626,19 +10141,19 @@
     this.games = 0;
     this.wins = {};
   };
-  changed_fn12 = function() {
+  changed_fn13 = function() {
     this.room.changed();
   };
-  seatOf_fn6 = function(pid) {
+  seatOf_fn7 = function(pid) {
     return this.seats.indexOf(pid);
   };
-  player_fn8 = function(id) {
+  player_fn9 = function(id) {
     return this.room.players.find((p) => p.id === id) ?? null;
   };
-  name_fn4 = function(pid) {
-    return __privateMethod(this, _CardGolfGame_instances, player_fn8).call(this, pid)?.name ?? "Someone";
+  name_fn5 = function(pid) {
+    return __privateMethod(this, _CardGolfGame_instances, player_fn9).call(this, pid)?.name ?? "Someone";
   };
-  shuffle_fn4 = function(a) {
+  shuffle_fn5 = function(a) {
     for (let i = a.length - 1; i > 0; i--) {
       const j = Math.floor(this.room.rng() * (i + 1));
       [a[i], a[j]] = [a[j], a[i]];
@@ -9647,7 +10162,7 @@
   };
   deal_fn3 = function() {
     this.hole += 1;
-    this.draw = __privateMethod(this, _CardGolfGame_instances, shuffle_fn4).call(this, buildDeck2());
+    this.draw = __privateMethod(this, _CardGolfGame_instances, shuffle_fn5).call(this, buildDeck2());
     this.grids = {};
     for (const pid of this.seats) this.grids[pid] = Array.from({ length: SLOTS2 }, () => ({ card: this.draw.pop(), up: false }));
     this.discard = [this.draw.pop()];
@@ -9659,7 +10174,7 @@
     this.last = { n: 0, text: `Hole ${this.hole}: everyone turns over two cards` };
     if (this.hole === HOLES && HOLES > 1) finalRound(this.room.show, "Final hole!", { at: 300 });
     this.phase = "playing";
-    __privateMethod(this, _CardGolfGame_instances, changed_fn12).call(this);
+    __privateMethod(this, _CardGolfGame_instances, changed_fn13).call(this);
   };
   /** Everyone has turned over their two opening cards. */
   opened_fn = function() {
@@ -9671,12 +10186,12 @@
     for (const pid of this.winners) this.wins[pid] = (this.wins[pid] ?? 0) + 1;
     this.games += 1;
     this.phase = "over";
-    crown(this.room.show, this.winners.map((pid) => __privateMethod(this, _CardGolfGame_instances, player_fn8).call(this, pid)).filter(Boolean), { at: 1200, sub: this.winners.length === 1 ? `${best} over ${HOLES} holes` : void 0 });
+    crown(this.room.show, this.winners.map((pid) => __privateMethod(this, _CardGolfGame_instances, player_fn9).call(this, pid)).filter(Boolean), { at: 1200, sub: this.winners.length === 1 ? `${best} over ${HOLES} holes` : void 0 });
   };
   // ---------- moves ----------
   seat_fn = function(pid) {
     if (this.phase !== "playing") fail("There is no hole to play right now");
-    const seat = __privateMethod(this, _CardGolfGame_instances, seatOf_fn6).call(this, pid);
+    const seat = __privateMethod(this, _CardGolfGame_instances, seatOf_fn7).call(this, pid);
     if (seat < 0) fail("You are not playing this game");
     return seat;
   };
@@ -9691,13 +10206,13 @@
     const pid = this.seats[seat];
     const pairs = scoreSlots(this.grids[pid], { onlyUp: true }).columns.filter((c) => c.match).length;
     if (pairs > (__privateGet(this, _pairs)[pid] ?? 0)) {
-      this.room.show?.say(pairs >= 2 ? "Another pair!" : "Pair!", { sub: `**${__privateMethod(this, _CardGolfGame_instances, name_fn4).call(this, pid)}** cancels a column out`, color: __privateMethod(this, _CardGolfGame_instances, player_fn8).call(this, pid)?.color, tone: "good", at: 500, hold: 1300, sounds: ["coins"] });
+      this.room.show?.say(pairs >= 2 ? "Another pair!" : "Pair!", { sub: `**${__privateMethod(this, _CardGolfGame_instances, name_fn5).call(this, pid)}** cancels a column out`, color: __privateMethod(this, _CardGolfGame_instances, player_fn9).call(this, pid)?.color, tone: "good", at: 500, hold: 1300, sounds: ["coins"] });
     }
     __privateGet(this, _pairs)[pid] = pairs;
     if (this.finisher === null && this.grids[pid].every((s) => s.up)) {
       this.finisher = seat;
       this.last.text += `. That was the last card: everyone else gets one more turn`;
-      if (this.seats.length > 1) this.room.show?.say("Last turn!", { sub: `**${__privateMethod(this, _CardGolfGame_instances, name_fn4).call(this, pid)}** is all face up: one more turn each`, color: __privateMethod(this, _CardGolfGame_instances, player_fn8).call(this, pid)?.color, tone: "hot", at: 400, sounds: ["heartbeat", { n: "vo-hurry-up", at: 200 }] });
+      if (this.seats.length > 1) this.room.show?.say("Last turn!", { sub: `**${__privateMethod(this, _CardGolfGame_instances, name_fn5).call(this, pid)}** is all face up: one more turn each`, color: __privateMethod(this, _CardGolfGame_instances, player_fn9).call(this, pid)?.color, tone: "hot", at: 400, sounds: ["heartbeat", { n: "vo-hurry-up", at: 200 }] });
     }
     const next = (seat + 1) % this.seats.length;
     if (this.finisher !== null && next === this.finisher) {
@@ -9705,7 +10220,7 @@
       return;
     }
     this.turn = next;
-    __privateMethod(this, _CardGolfGame_instances, changed_fn12).call(this);
+    __privateMethod(this, _CardGolfGame_instances, changed_fn13).call(this);
   };
   _pairs = new WeakMap();
   endHole_fn = function() {
@@ -9720,7 +10235,7 @@
     this.phase = "holeover";
     if (this.hole >= HOLES) this.last.text += ". That was the last hole";
     __privateMethod(this, _CardGolfGame_instances, holeMoments_fn).call(this);
-    __privateMethod(this, _CardGolfGame_instances, changed_fn12).call(this);
+    __privateMethod(this, _CardGolfGame_instances, changed_fn13).call(this);
   };
   /** The end of a hole on the TV: a hole under par, and who leads now (lowest total). */
   holeMoments_fn = function() {
@@ -9731,26 +10246,26 @@
     const best = Math.min(...scored.map((x) => x.sc));
     const top = scored.filter((x) => x.sc === best);
     if (best <= 0 && top.length === 1) {
-      const p = __privateMethod(this, _CardGolfGame_instances, player_fn8).call(this, top[0].pid);
+      const p = __privateMethod(this, _CardGolfGame_instances, player_fn9).call(this, top[0].pid);
       show.say(best < 0 ? "Under par!" : "Zero!", { sub: `**${p?.name ?? "Someone"}** scores ${best} on this hole`, color: p?.color, tone: "good", at, sounds: ["jackpot", { n: "clap", at: 300 }] });
     }
-    if (this.hole < HOLES) show.lead(this.seats.map((pid) => ({ id: pid, name: __privateMethod(this, _CardGolfGame_instances, name_fn4).call(this, pid), color: __privateMethod(this, _CardGolfGame_instances, player_fn8).call(this, pid)?.color, score: this.totals[pid] })), { low: true, at: at + 300 });
+    if (this.hole < HOLES) show.lead(this.seats.map((pid) => ({ id: pid, name: __privateMethod(this, _CardGolfGame_instances, name_fn5).call(this, pid), color: __privateMethod(this, _CardGolfGame_instances, player_fn9).call(this, pid)?.color, score: this.totals[pid] })), { low: true, at: at + 300 });
   };
   // ---------- views ----------
-  line_fn9 = function() {
+  line_fn10 = function() {
     switch (this.phase) {
       case "lobby": {
         const n = this.room.players.length;
-        return n < MIN_PLAYERS3 ? { text: "Waiting for players", next: `Card Golf is for ${MIN_PLAYERS3} to ${MAX_PLAYERS5} players` } : { text: "Ready to play", next: "Anyone presses Start on their phone" };
+        return n < MIN_PLAYERS4 ? { text: "Waiting for players", next: `Card Golf is for ${MIN_PLAYERS4} to ${MAX_PLAYERS6} players` } : { text: "Ready to play", next: "Anyone presses Start on their phone" };
       }
       case "playing": {
         if (!__privateMethod(this, _CardGolfGame_instances, opened_fn).call(this)) return { text: `Hole ${this.hole} of ${HOLES}`, next: "Everyone turns over two cards" };
-        return { text: `${__privateMethod(this, _CardGolfGame_instances, name_fn4).call(this, this.seats[this.turn])}\u2019s turn`, next: this.last?.text ?? "" };
+        return { text: `${__privateMethod(this, _CardGolfGame_instances, name_fn5).call(this, this.seats[this.turn])}\u2019s turn`, next: this.last?.text ?? "" };
       }
       case "holeover":
         return { text: `Hole ${this.hole} is over`, next: this.last?.text ?? "" };
       default:
-        return { text: this.winners.length > 1 ? `${this.winners.map((p) => __privateMethod(this, _CardGolfGame_instances, name_fn4).call(this, p)).join(" and ")} tie!` : `${__privateMethod(this, _CardGolfGame_instances, name_fn4).call(this, this.winners[0])} wins!`, next: "Lowest score after nine holes" };
+        return { text: this.winners.length > 1 ? `${this.winners.map((p) => __privateMethod(this, _CardGolfGame_instances, name_fn5).call(this, p)).join(" and ")} tie!` : `${__privateMethod(this, _CardGolfGame_instances, name_fn5).call(this, this.winners[0])} wins!`, next: "Lowest score after nine holes" };
     }
   };
   /** One slot as everyone sees it: face-down cards have no value. */
@@ -9761,20 +10276,20 @@
   // games/cardgolf/index.js
   var cardgolf_default = {
     id: "cardgolf",
-    name: NAME8,
+    name: NAME9,
     description: "Nine holes of golf with cards: swap, match columns and keep your score low. 2 to 6 players on their phones, the table on the TV. No host needed.",
     // Always played by individuals, each on their own phone. Nothing to load: no question sets.
     needs: { individuals: true },
-    maxPlayers: MAX_PLAYERS5,
+    maxPlayers: MAX_PLAYERS6,
     validateContent: () => fail("Card Golf has no question sets"),
     create: (room) => new CardGolfGame(room)
   };
 
   // games/overunder/game.js
-  var GAME13 = "overunder";
-  var NAME9 = "Over Under";
-  var MIN_PLAYERS4 = 2;
-  var MAX_PLAYERS6 = 12;
+  var GAME14 = "overunder";
+  var NAME10 = "Over Under";
+  var MIN_PLAYERS5 = 2;
+  var MAX_PLAYERS7 = 12;
   var ALL_SETS3 = "all";
   var DEFAULT_SET3 = "family-mix";
   var LENGTHS = [6, 10, 15];
@@ -9822,13 +10337,13 @@
     }
     return Number.isInteger(v) ? v.toLocaleString("en-US") : String(Number(v.toFixed(2)));
   }
-  var _OverUnderGame_instances, reset_fn10, changed_fn13, now_fn5, player_fn9, name_fn5, shuffle_fn5, setTimer_fn5, q_get, isBull_get, isDouble_get, sets_fn3, pool_fn, pick_fn, begin_fn5, next_fn2, open_fn, score_fn2, callOut_fn6, finish_fn2, voter_fn, timerView_fn4, questionView_fn, line_fn10, pub_fn2;
+  var _OverUnderGame_instances, reset_fn11, changed_fn14, now_fn5, player_fn10, name_fn6, shuffle_fn6, setTimer_fn5, q_get, isBull_get, isDouble_get, sets_fn3, pool_fn, pick_fn, begin_fn6, next_fn2, open_fn, score_fn2, callOut_fn6, finish_fn3, voter_fn, timerView_fn4, questionView_fn, line_fn11, pub_fn2;
   var OverUnderGame = class {
     constructor(room) {
       __privateAdd(this, _OverUnderGame_instances);
       this.room = room;
       this.settings = { length: 10, bullseye: true, setId: DEFAULT_SET3 };
-      __privateMethod(this, _OverUnderGame_instances, reset_fn10).call(this);
+      __privateMethod(this, _OverUnderGame_instances, reset_fn11).call(this);
     }
     // ---------- the room's side of the contract ----------
     inProgress() {
@@ -9838,7 +10353,7 @@
       return this.settings.setId === id || this.settings.setId === ALL_SETS3;
     }
     contentChanged(id) {
-      if (this.phase === "lobby" && this.settings.setId === id && !this.room.loadContent(GAME13, id)) this.settings.setId = ALL_SETS3;
+      if (this.phase === "lobby" && this.settings.setId === id && !this.room.loadContent(GAME14, id)) this.settings.setId = ALL_SETS3;
     }
     removeBlocked() {
       return null;
@@ -9868,23 +10383,23 @@
     start() {
       if (this.phase !== "lobby") fail("The game is already under way");
       const players = this.room.players;
-      if (players.length < MIN_PLAYERS4) fail(`${NAME9} needs at least ${MIN_PLAYERS4} players`);
-      this.seats = players.slice(0, MAX_PLAYERS6).map((p) => p.id);
+      if (players.length < MIN_PLAYERS5) fail(`${NAME10} needs at least ${MIN_PLAYERS5} players`);
+      this.seats = players.slice(0, MAX_PLAYERS7).map((p) => p.id);
       this.games = 0;
       this.wins = {};
-      __privateMethod(this, _OverUnderGame_instances, begin_fn5).call(this);
+      __privateMethod(this, _OverUnderGame_instances, begin_fn6).call(this);
     }
     endGame() {
       const keepSettings = { ...this.settings };
-      __privateMethod(this, _OverUnderGame_instances, reset_fn10).call(this);
+      __privateMethod(this, _OverUnderGame_instances, reset_fn11).call(this);
       this.settings = keepSettings;
       this.room.resetScores?.();
-      __privateMethod(this, _OverUnderGame_instances, changed_fn13).call(this);
+      __privateMethod(this, _OverUnderGame_instances, changed_fn14).call(this);
     }
     playAgain() {
       if (this.phase !== "over") fail("The game is not over yet");
-      for (const p of this.room.players) if (!this.seats.includes(p.id) && this.seats.length < MAX_PLAYERS6) this.seats.push(p.id);
-      __privateMethod(this, _OverUnderGame_instances, begin_fn5).call(this);
+      for (const p of this.room.players) if (!this.seats.includes(p.id) && this.seats.length < MAX_PLAYERS7) this.seats.push(p.id);
+      __privateMethod(this, _OverUnderGame_instances, begin_fn6).call(this);
     }
     vote(pid, pick, sure) {
       __privateMethod(this, _OverUnderGame_instances, voter_fn).call(this, pid);
@@ -9896,7 +10411,7 @@
         this.sure[pid] -= 1;
       }
       this.votes[pid] = { pick, sure: useSure };
-      __privateMethod(this, _OverUnderGame_instances, changed_fn13).call(this);
+      __privateMethod(this, _OverUnderGame_instances, changed_fn14).call(this);
     }
     guess(pid, value) {
       __privateMethod(this, _OverUnderGame_instances, voter_fn).call(this, pid);
@@ -9904,7 +10419,7 @@
       const v = num(value);
       if (!Number.isFinite(v) || v < 0 || v > 1e13) fail("Type a number");
       this.votes[pid] = { guess: Math.round(v * 100) / 100 };
-      __privateMethod(this, _OverUnderGame_instances, changed_fn13).call(this);
+      __privateMethod(this, _OverUnderGame_instances, changed_fn14).call(this);
     }
     /** Moves on from an answer before its clock runs out (anyone may: everyone has seen it). */
     skip() {
@@ -9931,10 +10446,10 @@
       }
       if (bullseye !== void 0) this.settings.bullseye = !!bullseye;
       if (setId !== void 0) {
-        if (setId !== ALL_SETS3 && !this.room.loadContent(GAME13, setId)) fail("No such question set");
+        if (setId !== ALL_SETS3 && !this.room.loadContent(GAME14, setId)) fail("No such question set");
         this.settings.setId = setId;
       }
-      __privateMethod(this, _OverUnderGame_instances, changed_fn13).call(this);
+      __privateMethod(this, _OverUnderGame_instances, changed_fn14).call(this);
     }
     // ---------- who may do what ----------
     act(action, args = {}) {
@@ -9986,15 +10501,15 @@
     publicView() {
       const lobby = this.phase === "lobby";
       const ids = lobby ? this.room.players.map((p) => p.id) : this.seats;
-      const sets = this.room.listContent(GAME13).map((s) => ({ id: s.id, title: s.title })).slice(0, 40);
+      const sets = this.room.listContent(GAME14).map((s) => ({ id: s.id, title: s.title })).slice(0, 40);
       return {
-        game: GAME13,
+        game: GAME14,
         scoreFormat: "points",
-        lobbyTitle: NAME9,
+        lobbyTitle: NAME10,
         phase: this.phase,
         status: this.phase,
-        minPlayers: MIN_PLAYERS4,
-        maxPlayers: MAX_PLAYERS6,
+        minPlayers: MIN_PLAYERS5,
+        maxPlayers: MAX_PLAYERS7,
         hosted: this.room.hosts > 0,
         settings: { ...this.settings },
         lengths: LENGTHS,
@@ -10007,7 +10522,7 @@
         timer: __privateMethod(this, _OverUnderGame_instances, timerView_fn4).call(this),
         winners: this.phase === "over" ? this.winners : [],
         games: this.games,
-        lineText: __privateMethod(this, _OverUnderGame_instances, line_fn10).call(this)
+        lineText: __privateMethod(this, _OverUnderGame_instances, line_fn11).call(this)
       };
     }
     playerView(player) {
@@ -10031,7 +10546,7 @@
       return { phase: this.phase, settings: this.settings, seats: this.seats, questions: this.questions, index: this.index, votes: this.votes, sure: this.sure, streak: this.streak, result: this.result, winners: this.winners, games: this.games, wins: this.wins };
     }
     restore(d) {
-      __privateMethod(this, _OverUnderGame_instances, reset_fn10).call(this);
+      __privateMethod(this, _OverUnderGame_instances, reset_fn11).call(this);
       const obj = (x) => x && typeof x === "object" && !Array.isArray(x) ? { ...x } : {};
       this.settings = { length: 10, bullseye: true, setId: DEFAULT_SET3, ...obj(d.settings) };
       if (!LENGTHS.includes(this.settings.length)) this.settings.length = 10;
@@ -10056,7 +10571,7 @@
     }
   };
   _OverUnderGame_instances = new WeakSet();
-  reset_fn10 = function() {
+  reset_fn11 = function() {
     this.phase = "lobby";
     this.seats = [];
     this.questions = [];
@@ -10070,19 +10585,19 @@
     this.games = 0;
     this.wins = {};
   };
-  changed_fn13 = function() {
+  changed_fn14 = function() {
     this.room.changed();
   };
   now_fn5 = function() {
     return this.room.now();
   };
-  player_fn9 = function(id) {
+  player_fn10 = function(id) {
     return this.room.players.find((p) => p.id === id) ?? null;
   };
-  name_fn5 = function(id) {
-    return __privateMethod(this, _OverUnderGame_instances, player_fn9).call(this, id)?.name ?? "Someone";
+  name_fn6 = function(id) {
+    return __privateMethod(this, _OverUnderGame_instances, player_fn10).call(this, id)?.name ?? "Someone";
   };
-  shuffle_fn5 = function(a) {
+  shuffle_fn6 = function(a) {
     for (let i = a.length - 1; i > 0; i--) {
       const j = Math.floor(this.room.rng() * (i + 1));
       [a[i], a[j]] = [a[j], a[i]];
@@ -10106,9 +10621,9 @@
   };
   // ---------- questions ----------
   sets_fn3 = function() {
-    const all = () => this.room.listContent(GAME13).map((s) => this.room.loadContent(GAME13, s.id)).filter(Boolean);
+    const all = () => this.room.listContent(GAME14).map((s) => this.room.loadContent(GAME14, s.id)).filter(Boolean);
     if (this.settings.setId === ALL_SETS3) return all();
-    const one = this.room.loadContent(GAME13, this.settings.setId);
+    const one = this.room.loadContent(GAME14, this.settings.setId);
     return one ? [one] : all();
   };
   pool_fn = function() {
@@ -10128,14 +10643,14 @@
   pick_fn = function(count, bullseye) {
     const pool = __privateMethod(this, _OverUnderGame_instances, pool_fn).call(this);
     if (!pool.length) fail("That question set has no questions");
-    const memory = this.room.memory.load(GAME13) ?? {};
+    const memory = this.room.memory.load(GAME14) ?? {};
     let seen = new Set(memory.seen ?? []);
     let fresh = pool.filter((q) => !seen.has(keyOf3(q)));
     if (fresh.length < count + (bullseye ? 1 : 0)) {
       for (const q of pool) seen.delete(keyOf3(q));
       fresh = pool;
     }
-    __privateMethod(this, _OverUnderGame_instances, shuffle_fn5).call(this, fresh);
+    __privateMethod(this, _OverUnderGame_instances, shuffle_fn6).call(this, fresh);
     const typeable = (q) => Number.isInteger(q.a) && q.a >= 10 && q.a <= 1e5;
     let bull = null;
     if (bullseye) {
@@ -10145,10 +10660,10 @@
     const picked = fresh.slice(0, count).map((q) => ({ ...q }));
     if (bull) picked.push({ ...bull, bull: true });
     const list = [...seen, ...picked.map(keyOf3)].slice(-MAX_SEEN4);
-    this.room.memory.save(GAME13, { ...memory, seen: list });
+    this.room.memory.save(GAME14, { ...memory, seen: list });
     return picked;
   };
-  begin_fn5 = function() {
+  begin_fn6 = function() {
     this.room.show?.resetLead();
     this.questions = __privateMethod(this, _OverUnderGame_instances, pick_fn).call(this, this.settings.length, this.settings.bullseye);
     this.room.resetScores?.();
@@ -10163,7 +10678,7 @@
     this.votes = {};
     this.result = null;
     if (this.index + 1 >= this.questions.length) {
-      __privateMethod(this, _OverUnderGame_instances, finish_fn2).call(this);
+      __privateMethod(this, _OverUnderGame_instances, finish_fn3).call(this);
       return;
     }
     this.index += 1;
@@ -10174,12 +10689,12 @@
     } else if (__privateGet(this, _OverUnderGame_instances, isDouble_get)) {
       this.room.show?.say("Double down!", { sub: "Every point on this one counts twice", tone: "hot", at: 300, hold: 1900, sounds: ["riser", { n: "jackpot", at: 700 }] });
     }
-    __privateMethod(this, _OverUnderGame_instances, changed_fn13).call(this);
+    __privateMethod(this, _OverUnderGame_instances, changed_fn14).call(this);
   };
   open_fn = function() {
     this.phase = "vote";
     __privateMethod(this, _OverUnderGame_instances, setTimer_fn5).call(this, __privateGet(this, _OverUnderGame_instances, isBull_get) ? T5.guess : T5.vote, __privateGet(this, _OverUnderGame_instances, isBull_get) ? "guess" : "vote");
-    __privateMethod(this, _OverUnderGame_instances, changed_fn13).call(this);
+    __privateMethod(this, _OverUnderGame_instances, changed_fn14).call(this);
   };
   score_fn2 = function() {
     const q = __privateGet(this, _OverUnderGame_instances, q_get);
@@ -10220,21 +10735,21 @@
       }
     }
     for (const r of rows) {
-      const u = this.room.unit?.(r.id) ?? __privateMethod(this, _OverUnderGame_instances, player_fn9).call(this, r.id);
+      const u = this.room.unit?.(r.id) ?? __privateMethod(this, _OverUnderGame_instances, player_fn10).call(this, r.id);
       if (u) u.score = (u.score ?? 0) + r.points;
     }
     this.result = { n: this.index, right: q.bull ? null : right, rows };
     __privateMethod(this, _OverUnderGame_instances, callOut_fn6).call(this, rows, !!q.bull);
     this.phase = "reveal";
     __privateMethod(this, _OverUnderGame_instances, setTimer_fn5).call(this, q.bull ? T5.bullReveal : T5.reveal, "reveal");
-    __privateMethod(this, _OverUnderGame_instances, changed_fn13).call(this);
+    __privateMethod(this, _OverUnderGame_instances, changed_fn14).call(this);
   };
   /** The big moments of an answer, after the TV's count lands: a lone wolf, a streak, a bold bet that paid, a new leader. */
   callOut_fn6 = function(rows, bull) {
     const show = this.room.show;
     if (!show) return;
     const at = COUNT_AT;
-    const who = (r) => __privateMethod(this, _OverUnderGame_instances, player_fn9).call(this, r.id);
+    const who = (r) => __privateMethod(this, _OverUnderGame_instances, player_fn10).call(this, r.id);
     const voted = rows.filter((r) => r.pick || r.guess !== null && r.guess !== void 0);
     const right = rows.filter((r) => r.right);
     const exact = rows.find((r) => r.exact);
@@ -10259,18 +10774,18 @@
       const p = who(sureMiss[0]);
       show.say("Not so sure!", { sub: `**${p?.name ?? "Someone"}** bet a Sure Thing and lost`, color: p?.color, tone: "bad", at: at + 200, sounds: ["boing"] });
     }
-    show.lead(this.seats.map((id) => ({ id, name: __privateMethod(this, _OverUnderGame_instances, name_fn5).call(this, id), color: __privateMethod(this, _OverUnderGame_instances, player_fn9).call(this, id)?.color, score: __privateMethod(this, _OverUnderGame_instances, player_fn9).call(this, id)?.score ?? 0 })), { at: at + 400 });
+    show.lead(this.seats.map((id) => ({ id, name: __privateMethod(this, _OverUnderGame_instances, name_fn6).call(this, id), color: __privateMethod(this, _OverUnderGame_instances, player_fn10).call(this, id)?.color, score: __privateMethod(this, _OverUnderGame_instances, player_fn10).call(this, id)?.score ?? 0 })), { at: at + 400 });
   };
-  finish_fn2 = function() {
-    const scores = this.seats.map((id) => ({ id, score: __privateMethod(this, _OverUnderGame_instances, player_fn9).call(this, id)?.score ?? 0 }));
+  finish_fn3 = function() {
+    const scores = this.seats.map((id) => ({ id, score: __privateMethod(this, _OverUnderGame_instances, player_fn10).call(this, id)?.score ?? 0 }));
     const top = scores.length ? Math.max(...scores.map((s) => s.score)) : 0;
     this.winners = scores.filter((s) => s.score === top).map((s) => s.id);
     for (const id of this.winners) this.wins[id] = (this.wins[id] ?? 0) + 1;
     this.games += 1;
     this.phase = "over";
     this.timer = null;
-    crown(this.room.show, this.winners.map((id) => __privateMethod(this, _OverUnderGame_instances, player_fn9).call(this, id)).filter(Boolean), { at: 2400 });
-    __privateMethod(this, _OverUnderGame_instances, changed_fn13).call(this);
+    crown(this.room.show, this.winners.map((id) => __privateMethod(this, _OverUnderGame_instances, player_fn10).call(this, id)).filter(Boolean), { at: 2400 });
+    __privateMethod(this, _OverUnderGame_instances, changed_fn14).call(this);
   };
   // ---------- moves ----------
   voter_fn = function(pid) {
@@ -10305,11 +10820,11 @@
       fact: shown ? q.fact : null
     };
   };
-  line_fn10 = function() {
+  line_fn11 = function() {
     switch (this.phase) {
       case "lobby": {
         const n = this.room.players.length;
-        return n < MIN_PLAYERS4 ? { text: "Waiting for players", next: `${NAME9} is for ${MIN_PLAYERS4} to ${MAX_PLAYERS6} players` } : { text: "Ready to play", next: "Anyone presses Start on their phone" };
+        return n < MIN_PLAYERS5 ? { text: "Waiting for players", next: `${NAME10} is for ${MIN_PLAYERS5} to ${MAX_PLAYERS7} players` } : { text: "Ready to play", next: "Anyone presses Start on their phone" };
       }
       case "intro":
         return { text: __privateGet(this, _OverUnderGame_instances, isBull_get) ? "The Bullseye" : `Question ${this.index + 1} of ${this.questions.length}`, next: "Get ready" };
@@ -10318,11 +10833,11 @@
       case "reveal":
         return { text: `The answer: ${__privateMethod(this, _OverUnderGame_instances, questionView_fn).call(this)?.aText ?? ""}`, next: this.index + 1 >= this.questions.length ? "Then the final scores" : "Next question coming up" };
       default:
-        return { text: this.winners.length > 1 ? "A tie at the top!" : `${__privateMethod(this, _OverUnderGame_instances, name_fn5).call(this, this.winners[0])} wins!`, next: "Play again on a phone" };
+        return { text: this.winners.length > 1 ? "A tie at the top!" : `${__privateMethod(this, _OverUnderGame_instances, name_fn6).call(this, this.winners[0])} wins!`, next: "Play again on a phone" };
     }
   };
   pub_fn2 = function(id) {
-    const p = __privateMethod(this, _OverUnderGame_instances, player_fn9).call(this, id);
+    const p = __privateMethod(this, _OverUnderGame_instances, player_fn10).call(this, id);
     if (!p) return null;
     return { id, name: p.name, color: p.color, connected: this.room.connected.has(id), score: p.score ?? 0, sure: this.sure[id] ?? SURE_THINGS, streak: this.streak[id] ?? 0, wins: this.wins[id] ?? 0 };
   };
@@ -10330,20 +10845,20 @@
   // games/overunder/index.js
   var overunder_default = {
     id: "overunder",
-    name: NAME9,
+    name: NAME10,
     description: "More or less? Each question has a number for an answer and a line: everyone picks More or Less on their phone, then the TV counts up to the truth. 2 to 12 players, no host needed.",
     // Always played by individuals, each on their own phone.
     needs: { individuals: true },
-    maxPlayers: MAX_PLAYERS6,
+    maxPlayers: MAX_PLAYERS7,
     validateContent: validateSet5,
     create: (room) => new OverUnderGame(room)
   };
 
   // games/nobrainer/game.js
-  var GAME14 = "nobrainer";
-  var NAME10 = "No-Brainer";
-  var MIN_PLAYERS5 = 1;
-  var MAX_PLAYERS7 = 12;
+  var GAME15 = "nobrainer";
+  var NAME11 = "No-Brainer";
+  var MIN_PLAYERS6 = 1;
+  var MAX_PLAYERS8 = 12;
   var START_BRAINS = 20;
   var ALL_SETS4 = "all";
   var DEFAULT_SET4 = "everyday-basics";
@@ -10378,7 +10893,7 @@
     return true;
   }
   var keyOf4 = (q) => clean2(q.q).toLowerCase().slice(0, 120);
-  var _NoBrainerGame_instances, reset_fn11, changed_fn14, now_fn6, setTimer_fn6, player_fn10, name_fn6, shuffle_fn6, sets_fn4, deal_fn4, intro_fn, open_fn2, waitingOn_fn, reveal_fn2, callOut_fn7, isFinal_get, finish_fn3, timerView_fn5, line_fn11;
+  var _NoBrainerGame_instances, reset_fn12, changed_fn15, now_fn6, setTimer_fn6, player_fn11, name_fn7, shuffle_fn7, sets_fn4, deal_fn4, intro_fn, open_fn2, waitingOn_fn, reveal_fn3, callOut_fn7, isFinal_get, finish_fn4, timerView_fn5, line_fn12;
   var NoBrainerGame = class {
     constructor(room) {
       __privateAdd(this, _NoBrainerGame_instances);
@@ -10386,7 +10901,7 @@
       this.settings = { setId: DEFAULT_SET4, count: 12, seconds: 20 };
       this.games = 0;
       this.wins = {};
-      __privateMethod(this, _NoBrainerGame_instances, reset_fn11).call(this);
+      __privateMethod(this, _NoBrainerGame_instances, reset_fn12).call(this);
     }
     get question() {
       return this.deck[this.index] ?? null;
@@ -10404,7 +10919,7 @@
     playerRemoved() {
     }
     contentChanged(id) {
-      if (this.phase === "lobby" && this.settings.setId === id && !this.room.loadContent(GAME14, id)) this.settings.setId = ALL_SETS4;
+      if (this.phase === "lobby" && this.settings.setId === id && !this.room.loadContent(GAME15, id)) this.settings.setId = ALL_SETS4;
     }
     tick() {
       const t = this.timer;
@@ -10417,9 +10932,9 @@
     start() {
       if (this.phase !== "lobby") fail("The game is already under way");
       const players = this.room.players;
-      if (players.length < MIN_PLAYERS5) fail("No-Brainer needs at least one player");
+      if (players.length < MIN_PLAYERS6) fail("No-Brainer needs at least one player");
       __privateMethod(this, _NoBrainerGame_instances, deal_fn4).call(this);
-      this.seats = players.slice(0, MAX_PLAYERS7).map((p) => p.id);
+      this.seats = players.slice(0, MAX_PLAYERS8).map((p) => p.id);
       this.brains = {};
       this.misses = {};
       this.time = {};
@@ -10440,8 +10955,8 @@
       const c = int(choice);
       if (!(c >= 0 && c < this.question.choices.length)) fail("Pick one of the answers");
       this.picks[pid] = { choice: c, ms: Math.max(0, Math.round(__privateMethod(this, _NoBrainerGame_instances, now_fn6).call(this) - this.openedAt)) };
-      if (!__privateMethod(this, _NoBrainerGame_instances, waitingOn_fn).call(this).length) __privateMethod(this, _NoBrainerGame_instances, reveal_fn2).call(this);
-      else __privateMethod(this, _NoBrainerGame_instances, changed_fn14).call(this);
+      if (!__privateMethod(this, _NoBrainerGame_instances, waitingOn_fn).call(this).length) __privateMethod(this, _NoBrainerGame_instances, reveal_fn3).call(this);
+      else __privateMethod(this, _NoBrainerGame_instances, changed_fn15).call(this);
     }
     /** On from the answer: the next question, or the end of the game. Anyone may hurry it along. */
     next() {
@@ -10452,7 +10967,7 @@
       }
       if (this.phase === "question") {
         this.timer = null;
-        __privateMethod(this, _NoBrainerGame_instances, reveal_fn2).call(this);
+        __privateMethod(this, _NoBrainerGame_instances, reveal_fn3).call(this);
         return;
       }
       if (this.phase !== "reveal") fail("Nothing to move on from right now");
@@ -10461,16 +10976,16 @@
         __privateMethod(this, _NoBrainerGame_instances, intro_fn).call(this);
         return;
       }
-      __privateMethod(this, _NoBrainerGame_instances, finish_fn3).call(this);
+      __privateMethod(this, _NoBrainerGame_instances, finish_fn4).call(this);
     }
     /** Everyone playing, best first: most brain cells, then the quickest. */
     standings() {
       return this.seats.slice().sort((a, b) => this.brains[b] - this.brains[a] || this.time[a] - this.time[b]);
     }
     endGame() {
-      __privateMethod(this, _NoBrainerGame_instances, reset_fn11).call(this);
+      __privateMethod(this, _NoBrainerGame_instances, reset_fn12).call(this);
       this.room.resetScores?.();
-      __privateMethod(this, _NoBrainerGame_instances, changed_fn14).call(this);
+      __privateMethod(this, _NoBrainerGame_instances, changed_fn15).call(this);
     }
     playAgain() {
       if (this.phase !== "over") fail("The game is not over yet");
@@ -10481,23 +10996,23 @@
     setSet(id) {
       if (this.phase !== "lobby") fail("Change the questions before the game starts");
       const want = String(id ?? "");
-      if (want !== ALL_SETS4 && !this.room.loadContent(GAME14, want)) fail("No such question set");
+      if (want !== ALL_SETS4 && !this.room.loadContent(GAME15, want)) fail("No such question set");
       this.settings.setId = want;
-      __privateMethod(this, _NoBrainerGame_instances, changed_fn14).call(this);
+      __privateMethod(this, _NoBrainerGame_instances, changed_fn15).call(this);
     }
     setCount(n) {
       if (this.phase !== "lobby") fail("Change this before the game starts");
       const v = int(n);
       if (!LENGTHS2.includes(v)) fail(`Play ${LENGTHS2.join(", ")} questions`);
       this.settings.count = v;
-      __privateMethod(this, _NoBrainerGame_instances, changed_fn14).call(this);
+      __privateMethod(this, _NoBrainerGame_instances, changed_fn15).call(this);
     }
     setSeconds(n) {
       if (this.phase !== "lobby") fail("Change this before the game starts");
       const v = int(n);
       if (!CLOCKS.includes(v)) fail(`The clock is ${CLOCKS.join(", ")} seconds`);
       this.settings.seconds = v;
-      __privateMethod(this, _NoBrainerGame_instances, changed_fn14).call(this);
+      __privateMethod(this, _NoBrainerGame_instances, changed_fn15).call(this);
     }
     // ---------- who may do what ----------
     /** Host page and TV actions. */
@@ -10550,21 +11065,21 @@
       const order = lobby ? ids : this.standings();
       const q = this.question;
       const v = {
-        game: GAME14,
+        game: GAME15,
         scoreFormat: "none",
-        lobbyTitle: NAME10,
+        lobbyTitle: NAME11,
         phase: this.phase,
         status: this.phase,
         hosted: this.room.hosts > 0,
-        minPlayers: MIN_PLAYERS5,
-        maxPlayers: MAX_PLAYERS7,
+        minPlayers: MIN_PLAYERS6,
+        maxPlayers: MAX_PLAYERS8,
         startBrains: START_BRAINS,
         levels: [1, 2, 3].map((n) => ({ level: n, ...LEVELS[n] })),
         settings: { ...this.settings },
         number: Math.max(0, this.index + 1),
         total: lobby ? this.settings.count : this.deck.length,
         players: ids.map((id) => {
-          const p = __privateMethod(this, _NoBrainerGame_instances, player_fn10).call(this, id);
+          const p = __privateMethod(this, _NoBrainerGame_instances, player_fn11).call(this, id);
           if (!p) return null;
           return {
             id,
@@ -10581,11 +11096,11 @@
         timer: this.phase === "question" ? __privateMethod(this, _NoBrainerGame_instances, timerView_fn5).call(this) : null,
         games: this.games,
         winners: this.phase === "over" ? this.winners.slice() : [],
-        lineText: __privateMethod(this, _NoBrainerGame_instances, line_fn11).call(this)
+        lineText: __privateMethod(this, _NoBrainerGame_instances, line_fn12).call(this)
       };
       if (lobby) {
-        v.sets = this.room.listContent(GAME14).map((s) => ({ id: s.id, title: s.title })).slice(0, 40);
-        v.setTitle = this.settings.setId === ALL_SETS4 ? "All question sets" : this.room.listContent(GAME14).find((s) => s.id === this.settings.setId)?.title ?? "";
+        v.sets = this.room.listContent(GAME15).map((s) => ({ id: s.id, title: s.title })).slice(0, 40);
+        v.setTitle = this.settings.setId === ALL_SETS4 ? "All question sets" : this.room.listContent(GAME15).find((s) => s.id === this.settings.setId)?.title ?? "";
       }
       if (q && this.phase !== "lobby" && this.phase !== "over") {
         const lv = LEVELS[q.level];
@@ -10642,7 +11157,7 @@
       };
     }
     restore(d) {
-      __privateMethod(this, _NoBrainerGame_instances, reset_fn11).call(this);
+      __privateMethod(this, _NoBrainerGame_instances, reset_fn12).call(this);
       this.settings = { setId: DEFAULT_SET4, count: 12, seconds: 20, ...d.settings ?? {} };
       if (!LENGTHS2.includes(this.settings.count)) this.settings.count = 12;
       if (!CLOCKS.includes(this.settings.seconds)) this.settings.seconds = 20;
@@ -10666,13 +11181,13 @@
       if (this.phase === "intro") __privateMethod(this, _NoBrainerGame_instances, setTimer_fn6).call(this, "intro", T6.intro, () => __privateMethod(this, _NoBrainerGame_instances, open_fn2).call(this));
       if (this.phase === "question") {
         this.openedAt = __privateMethod(this, _NoBrainerGame_instances, now_fn6).call(this);
-        __privateMethod(this, _NoBrainerGame_instances, setTimer_fn6).call(this, "answer", this.settings.seconds * 1e3, () => __privateMethod(this, _NoBrainerGame_instances, reveal_fn2).call(this));
+        __privateMethod(this, _NoBrainerGame_instances, setTimer_fn6).call(this, "answer", this.settings.seconds * 1e3, () => __privateMethod(this, _NoBrainerGame_instances, reveal_fn3).call(this));
       }
       if (this.phase === "reveal") __privateMethod(this, _NoBrainerGame_instances, setTimer_fn6).call(this, "reveal", T6.reveal, () => this.next());
     }
   };
   _NoBrainerGame_instances = new WeakSet();
-  reset_fn11 = function() {
+  reset_fn12 = function() {
     this.phase = "lobby";
     this.seats = [];
     this.brains = {};
@@ -10687,7 +11202,7 @@
     this.timer = null;
     this.winners = [];
   };
-  changed_fn14 = function() {
+  changed_fn15 = function() {
     this.room.changed();
   };
   now_fn6 = function() {
@@ -10696,13 +11211,13 @@
   setTimer_fn6 = function(kind, ms, fire) {
     this.timer = { kind, at: __privateMethod(this, _NoBrainerGame_instances, now_fn6).call(this) + ms, totalMs: ms, fire };
   };
-  player_fn10 = function(id) {
+  player_fn11 = function(id) {
     return this.room.players.find((p) => p.id === id) ?? null;
   };
-  name_fn6 = function(pid) {
-    return __privateMethod(this, _NoBrainerGame_instances, player_fn10).call(this, pid)?.name ?? "Someone";
+  name_fn7 = function(pid) {
+    return __privateMethod(this, _NoBrainerGame_instances, player_fn11).call(this, pid)?.name ?? "Someone";
   };
-  shuffle_fn6 = function(a) {
+  shuffle_fn7 = function(a) {
     for (let i = a.length - 1; i > 0; i--) {
       const j = Math.floor(this.room.rng() * (i + 1));
       [a[i], a[j]] = [a[j], a[i]];
@@ -10711,9 +11226,9 @@
   };
   // ---------- questions ----------
   sets_fn4 = function() {
-    const all = () => this.room.listContent(GAME14).map((s) => this.room.loadContent(GAME14, s.id)).filter(Boolean);
+    const all = () => this.room.listContent(GAME15).map((s) => this.room.loadContent(GAME15, s.id)).filter(Boolean);
     if (this.settings.setId === ALL_SETS4) return all();
-    const one = this.room.loadContent(GAME14, this.settings.setId);
+    const one = this.room.loadContent(GAME15, this.settings.setId);
     return one ? [one] : all();
   };
   /**
@@ -10732,14 +11247,14 @@
       }
     }
     if (!pool.length) fail("There are no questions to ask: pick another question set");
-    const memory = this.room.memory.load(GAME14) ?? {};
+    const memory = this.room.memory.load(GAME15) ?? {};
     let seen = new Set(memory.seen ?? []);
     let fresh = pool.filter((q) => !seen.has(keyOf4(q)));
     if (fresh.length < Math.min(this.settings.count, pool.length)) {
       seen = /* @__PURE__ */ new Set();
       fresh = pool.slice();
     }
-    __privateMethod(this, _NoBrainerGame_instances, shuffle_fn6).call(this, fresh);
+    __privateMethod(this, _NoBrainerGame_instances, shuffle_fn7).call(this, fresh);
     const by = { 1: [], 2: [], 3: [] };
     for (const q of fresh) by[q.level].push(q);
     const want = Math.min(this.settings.count, fresh.length);
@@ -10750,13 +11265,13 @@
       if (q) out.push(q);
     }
     for (const lv of [2, 1, 3]) while (out.length < want && by[lv].length) out.push(by[lv].shift());
-    __privateMethod(this, _NoBrainerGame_instances, shuffle_fn6).call(this, out);
+    __privateMethod(this, _NoBrainerGame_instances, shuffle_fn7).call(this, out);
     this.deck = out.map((q) => {
-      const choices = __privateMethod(this, _NoBrainerGame_instances, shuffle_fn6).call(this, [clean2(q.a), ...q.wrong.map(clean2)]);
+      const choices = __privateMethod(this, _NoBrainerGame_instances, shuffle_fn7).call(this, [clean2(q.a), ...q.wrong.map(clean2)]);
       return { q: clean2(q.q), choices, correct: choices.indexOf(clean2(q.a)), level: q.level, cat: clean2(q.cat) || "Everyday", fact: clean2(q.fact) || null };
     });
     const list = [...seen, ...this.deck.map((q) => keyOf4(q))].slice(-MAX_SEEN5);
-    this.room.memory.save(GAME14, { ...memory, seen: list });
+    this.room.memory.save(GAME15, { ...memory, seen: list });
   };
   intro_fn = function() {
     this.index += 1;
@@ -10766,20 +11281,20 @@
     this.phase = "intro";
     __privateMethod(this, _NoBrainerGame_instances, setTimer_fn6).call(this, "intro", T6.intro, () => __privateMethod(this, _NoBrainerGame_instances, open_fn2).call(this));
     if (__privateGet(this, _NoBrainerGame_instances, isFinal_get)) finalRound(this.room.show, "Final question!", { sub: "Misses cost double", at: 200 });
-    __privateMethod(this, _NoBrainerGame_instances, changed_fn14).call(this);
+    __privateMethod(this, _NoBrainerGame_instances, changed_fn15).call(this);
   };
   open_fn2 = function() {
     this.phase = "question";
     this.openedAt = __privateMethod(this, _NoBrainerGame_instances, now_fn6).call(this);
-    __privateMethod(this, _NoBrainerGame_instances, setTimer_fn6).call(this, "answer", this.settings.seconds * 1e3, () => __privateMethod(this, _NoBrainerGame_instances, reveal_fn2).call(this));
-    __privateMethod(this, _NoBrainerGame_instances, changed_fn14).call(this);
+    __privateMethod(this, _NoBrainerGame_instances, setTimer_fn6).call(this, "answer", this.settings.seconds * 1e3, () => __privateMethod(this, _NoBrainerGame_instances, reveal_fn3).call(this));
+    __privateMethod(this, _NoBrainerGame_instances, changed_fn15).call(this);
   };
   /** The players who still have to answer: everyone playing who is here and has not locked in. */
   waitingOn_fn = function() {
     return this.seats.filter((pid) => this.picks[pid] === void 0 && this.room.connected.has(pid));
   };
   /** Time is up, or everyone has answered: show the answer and take the brain cells. */
-  reveal_fn2 = function() {
+  reveal_fn3 = function() {
     if (this.phase !== "question") return;
     const q = this.question;
     const cost = LEVELS[q.level].cost * (__privateGet(this, _NoBrainerGame_instances, isFinal_get) ? 2 : 1);
@@ -10805,7 +11320,7 @@
     __privateMethod(this, _NoBrainerGame_instances, callOut_fn7).call(this);
     this.phase = "reveal";
     __privateMethod(this, _NoBrainerGame_instances, setTimer_fn6).call(this, "reveal", T6.reveal, () => this.next());
-    __privateMethod(this, _NoBrainerGame_instances, changed_fn14).call(this);
+    __privateMethod(this, _NoBrainerGame_instances, changed_fn15).call(this);
   };
   /** The big moments of an answer: everyone got it, nobody did, only one did, or someone is nearly out of brain cells. */
   callOut_fn7 = function() {
@@ -10814,7 +11329,7 @@
     const q = this.question;
     const asked = this.seats.filter((pid) => this.picks[pid] || pid in this.lost);
     const right = asked.filter((pid) => this.picks[pid]?.choice === q.correct);
-    const p = (pid) => __privateMethod(this, _NoBrainerGame_instances, player_fn10).call(this, pid);
+    const p = (pid) => __privateMethod(this, _NoBrainerGame_instances, player_fn11).call(this, pid);
     const at = 600;
     if (asked.length >= 2 && right.length === asked.length) {
       show.say("Flawless!", { sub: "Everybody got it", tone: "good", at, sounds: ["vo-flawless", { n: "clap", at: 300 }] });
@@ -10834,7 +11349,7 @@
   isFinal_get = function() {
     return this.deck.length > 1 && this.index === this.deck.length - 1;
   };
-  finish_fn3 = function() {
+  finish_fn4 = function() {
     const order = this.standings();
     const top = order[0];
     this.winners = order.filter((pid) => this.brains[pid] === this.brains[top] && this.time[pid] === this.time[top]);
@@ -10842,8 +11357,8 @@
     this.games += 1;
     this.phase = "over";
     this.timer = null;
-    crown(this.room.show, this.winners.map((pid) => __privateMethod(this, _NoBrainerGame_instances, player_fn10).call(this, pid)).filter(Boolean), { at: 1800 });
-    __privateMethod(this, _NoBrainerGame_instances, changed_fn14).call(this);
+    crown(this.room.show, this.winners.map((pid) => __privateMethod(this, _NoBrainerGame_instances, player_fn11).call(this, pid)).filter(Boolean), { at: 1800 });
+    __privateMethod(this, _NoBrainerGame_instances, changed_fn15).call(this);
   };
   // ---------- views ----------
   timerView_fn5 = function() {
@@ -10851,7 +11366,7 @@
     if (!t) return null;
     return { kind: t.kind, totalMs: t.totalMs, leftMs: Math.max(0, Math.round(t.at - __privateMethod(this, _NoBrainerGame_instances, now_fn6).call(this))), timedOut: false };
   };
-  line_fn11 = function() {
+  line_fn12 = function() {
     const q = this.question;
     switch (this.phase) {
       case "lobby":
@@ -10864,11 +11379,11 @@
       }
       case "reveal": {
         const missed = Object.keys(this.lost);
-        const who = missed.map((pid) => __privateMethod(this, _NoBrainerGame_instances, name_fn6).call(this, pid));
+        const who = missed.map((pid) => __privateMethod(this, _NoBrainerGame_instances, name_fn7).call(this, pid));
         return { text: `The answer: ${q.choices[q.correct]}`, next: !missed.length ? "Everyone knew that one!" : missed.length === this.seats.length ? "Nobody knew that!" : `${who.length > 1 ? `${who.slice(0, -1).join(", ")} and ${who[who.length - 1]}` : who[0]} should have known that!` };
       }
       default: {
-        const names2 = this.winners.map((pid) => __privateMethod(this, _NoBrainerGame_instances, name_fn6).call(this, pid));
+        const names2 = this.winners.map((pid) => __privateMethod(this, _NoBrainerGame_instances, name_fn7).call(this, pid));
         return { text: names2.length > 1 ? `${names2.join(" and ")} tie!` : `${names2[0] ?? "Someone"} wins!`, next: "Most brain cells left" };
       }
     }
@@ -10877,17 +11392,17 @@
   // games/nobrainer/index.js
   var nobrainer_default = {
     id: "nobrainer",
-    name: NAME10,
+    name: NAME11,
     description: "Trivia about things everybody ought to know, scored backwards: everyone answers on their phone, a right answer costs nothing, and a miss costs brain cells. The easier the question, the more it costs to miss it. No host needed.",
     // Always played by individuals, each answering on their own phone.
     needs: { individuals: true },
-    maxPlayers: MAX_PLAYERS7,
+    maxPlayers: MAX_PLAYERS8,
     validateContent: validateSet6,
     create: (room) => new NoBrainerGame(room)
   };
 
   // games/index.js
-  var GAMES = Object.fromEntries([jeopardy_default, feud_default, singo_default, spynight_default, piechase_default, guysvsgals_default, connectfour_default, reversi_default, battleship_default, guesswho_default, lastcard_default, cardgolf_default, overunder_default, nobrainer_default].map((g) => [g.id, g]));
+  var GAMES = Object.fromEntries([jeopardy_default, feud_default, singo_default, spynight_default, piechase_default, guysvsgals_default, connectfour_default, reversi_default, battleship_default, guesswho_default, clue_default, lastcard_default, cardgolf_default, overunder_default, nobrainer_default].map((g) => [g.id, g]));
 
   // room.js
   var VERSION = 2;

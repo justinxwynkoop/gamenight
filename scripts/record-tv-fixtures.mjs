@@ -521,6 +521,33 @@ save('host-answering');
   saveG('win');
 }
 
+// Clue: what the Apple TV reads at each step (cl-*.json): the lobby, a game under way (two suggestions in the record: one a
+// player showed a card for, one nobody could show), a player who has made a wrong accusation, and a finished game. Three players.
+// The answer is only in the last one.
+{
+  const croom = new Room({ games: GAMES, now: () => 1000, random: () => 0.5 });
+  croom.chooseGame('clue');
+  const cps = ['Dad', 'Leo', 'Maya'].map((name) => { const p = croom.join({ name }); croom.setConnected(p.id, true); return p; });
+  const cg = croom.game;
+  const saveC = (name) => { writeFileSync(path.join(out, `cl-${name}.json`), JSON.stringify(croom.publicView(), null, 2)); console.log('recorded cl', name); };
+  const say = (i, m) => croom.playerMessage(cps[i].id, m);
+  saveC('lobby');
+  say(2, { t: 'start' });
+  const [su, we, ro] = cg.solution;
+  // Dad names the answer's weapon and room with a suspect that Leo holds: Leo has one card that fits and shows it.
+  const heldSuspect = cg.hands[1].find((id) => id < 6);
+  say(0, { t: 'suggest', suspect: heldSuspect ?? (su + 1) % 6, weapon: we, room: ro });
+  say(0, { t: 'end-turn' });
+  // Leo names the whole answer: nobody holds any of the cards, so nobody can show one.
+  say(1, { t: 'suggest', suspect: su, weapon: we, room: ro });
+  saveC('play');
+  say(1, { t: 'end-turn' });
+  say(2, { t: 'accuse', suspect: (su + 1) % 6, weapon: 6 + ((we - 6 + 1) % 6), room: 12 + ((ro - 12 + 1) % 9) });
+  saveC('out');
+  say(0, { t: 'accuse', suspect: su, weapon: we, room: ro });
+  saveC('win');
+}
+
 // Last Card: what the Apple TV reads at each step (lc-*.json): the lobby, a game after a few turns, and a finished game.
 // Three players always play their first playable card (a Wild picks red), and draw when they cannot.
 {
