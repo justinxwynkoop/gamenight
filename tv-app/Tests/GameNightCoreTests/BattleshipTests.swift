@@ -74,7 +74,7 @@ final class BattleshipTests: XCTestCase {
         let start = SoundPlanner.plan(from: placing, to: play)
         XCTAssertTrue(start.cues.contains(.roundstart))
         XCTAssertTrue(start.cues.contains(.chip), "the crosshair is placed")
-        XCTAssertTrue(start.delayedCues.contains { $0.cue == .strike }, "the Destroyer was hit")
+        XCTAssertTrue(start.delayedCues.contains { $0.cue == .bomb }, "the Destroyer was hit: a bomb")
         XCTAssertEqual(start.playMusic, true)
         let end = SoundPlanner.plan(from: play, to: win)
         XCTAssertEqual(end.playMusic, false)
