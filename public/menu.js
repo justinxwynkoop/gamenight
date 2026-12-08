@@ -39,6 +39,11 @@ const CARDS = {
     tags: [['👥', '2 players'], ['⚫', 'Flip their discs']],
     blurb: 'Trap their discs between yours and flip them. Pick a square on your phone; the board is on the TV.',
   },
+  battleship: {
+    title: 'Battleship', art: '/menu/battleship.webp', accent: '#1e88e5',
+    tags: [['👥', '2 players'], ['🚢', 'Sink their fleet']],
+    blurb: 'Hide your fleet, then take turns firing at theirs. Aim on your phone; both seas are on the TV.',
+  },
   lastcard: {
     title: 'Last Card', art: '/menu/lastcard.webp', accent: '#e53935',
     tags: [['👥', '2–10 players'], ['🃏', 'Secret hands']],

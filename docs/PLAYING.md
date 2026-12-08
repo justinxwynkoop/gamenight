@@ -432,6 +432,35 @@ player can press **Play again** (the other colour goes first) or **End game** (t
 also clears the win counts. A host page, if there is one, can start, end and play again too. Nobody can be removed from
 the room while a game is under way.
 
+## Battleship
+
+Two players, each on their own phone, no host needed. Each player secretly hides a fleet of five ships (the Carrier of
+5 squares, the Battleship of 4, the Cruiser and Submarine of 3 and the Destroyer of 2) on their own ten by ten sea.
+Then they take turns firing at squares of the other player's sea. The first to sink the whole fleet wins.
+
+**Starting.** The two players join with the room code (a third is told the game is full). Either one taps **Start
+game** once both are in.
+
+**Hiding your fleet.** Your phone shows your sea and the five ships. Tap a ship, then tap the square where it should
+start: it lies across, or down if you press **Rotate**. A ship that would stick out or touch another does not go down.
+Tap a ship on the grid to pick it up again. **Random** lays out a whole fleet for you and **Clear** starts again. Press
+**Ready!** when you like it; **Change my fleet** takes it back until the other player is ready too. The TV shows only
+that each player is ready, never the ships.
+
+**A shot.** On your turn tap a square of the other player's sea and press **Fire!**. The TV shows a crosshair on the
+square you are aiming at, then a splash for a miss, or a hit; when a ship's last square is hit it is **sunk** and the
+whole ship is shown. Players take turns, one shot each, whether it hit or not. A square you already fired at cannot
+be picked again.
+
+**On the TV.** Both seas are shown with the shots and the ships sunk so far, with each player's name and wins beside
+them; the player to move is lit. A gentle music loop plays under the game; switch it off (or on) from the TV's menu
+(**Music**, or the N key in a browser).
+
+**Winning.** The player who sinks the last ship wins, and the winner's phone and the TV show the fleets. Wins are
+counted until the game is ended. Either player can press **Play again** (the other player fires first) or **End game**
+(two taps) to go back to the lobby, which also clears the win counts. A host page, if there is one, can start, end and
+play again too. Nobody can be removed from the room while a game is under way.
+
 ## Last Card
 
 A card game for **2 to 10 players**, each with a secret hand on their own phone and the table on the TV. No host

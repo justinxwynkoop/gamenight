@@ -203,14 +203,14 @@ struct RoundSetupView: View {
     /// What the TV plays and shows.
     private var soundGroup: some View {
         SettingsGroup("Music and picture") {
-            // DJ mix needs the next song to be automatic: with the host moving on, the full song plays.
-            if settings.autoAdvance {
-                ToggleSettingRow(icon: "dial.medium", title: "DJ mix",
-                                 detail: settings.djMix
-                                     ? "30-second highlights, each fading out into the next. The clip is cut to fit the highlight and the answer"
-                                     : "Off. Each song plays in full from its start point and the next one cuts in",
-                                 isOn: $store.settings.djMix)
-            }
+            // DJ mix needs the next song to be automatic: with the host moving on, the full song plays, so say so.
+            ToggleSettingRow(icon: "dial.medium", title: "DJ mix",
+                             detail: !settings.autoAdvance
+                                 ? "Recommended off with Wait for the host. It only works with automatic next song, so the full song plays until Next either way"
+                                 : settings.djMix
+                                 ? "30-second highlights, each fading out into the next. The clip is cut to fit the highlight and the answer"
+                                 : "Off. Each song plays in full from its start point and the next one cuts in",
+                             isOn: $store.settings.djMix)
             ToggleSettingRow(icon: "play.rectangle", title: "Music video background",
                              detail: settings.videoBackground
                                  ? "Songs that have a music video show its highlight behind the game"

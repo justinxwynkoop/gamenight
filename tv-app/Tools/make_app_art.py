@@ -2,7 +2,7 @@
 screen tiles (Singo Night, Jeopardy, Family Feud, Spy Night, Pie Chase, Guys vs Gals).
 
 `python3 Tools/make_app_art.py <Assets.xcassets> spynight [menu.webp]` draws only the Spy Night tile (and the website's menu picture);
-`... piechase [menu.webp]` the same for Pie Chase, `... guysvsgals [menu.webp]` for Guys vs Gals and `... connectfour [menu.webp]` for Connect Four `... reversi [menu.webp]` for Reversi `... lastcard [menu.webp]` for Last Card and `... cardgolf [menu.webp]` for Card Golf, `... overunder [menu.webp]` for Over Under and `... nobrainer [menu.webp]` for No-Brainer.
+`... piechase [menu.webp]` the same for Pie Chase, `... guysvsgals [menu.webp]` for Guys vs Gals and `... connectfour [menu.webp]` for Connect Four `... reversi [menu.webp]` for Reversi `... battleship [menu.webp]` for Battleship `... lastcard [menu.webp]` for Last Card and `... cardgolf [menu.webp]` for Card Golf, `... overunder [menu.webp]` for Over Under and `... nobrainer [menu.webp]` for No-Brainer.
 
 Usage: python3 Tools/make_app_art.py FamilyGameNight/Assets.xcassets
 
@@ -792,6 +792,54 @@ def reversi_tile(w, h):
     return img.convert("RGB")
 
 
+def battleship_tile(w, h):
+    """Battleship: a night sea seen from above with a grid, a few ship hulls, red hits and white misses, and the title."""
+    ss = 3
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (4, 16, 34, 255))
+    img.alpha_composite(radial(W, H, W * 0.5, H * 0.3, H * 0.9, (40, 150, 235), 0.55))
+    n = 10
+    cell = H * 0.074
+    bs = cell * n
+    bx, by = (W - bs) / 2, H * 0.05
+    shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).rounded_rectangle([bx, by + H * 0.025, bx + bs, by + bs + H * 0.025], radius=cell * 0.3, fill=(0, 0, 0, 170))
+    img.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(radius=H * 0.025)))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([bx, by, bx + bs, by + bs], radius=cell * 0.3, fill=(20, 104, 172, 255), outline=(150, 220, 255, 150), width=max(2, int(cell * 0.04)))
+    for i in range(1, n):
+        d.line([bx + i * cell, by, bx + i * cell, by + bs], fill=(180, 225, 255, 70), width=max(1, int(cell * 0.025)))
+        d.line([bx, by + i * cell, bx + bs, by + i * cell], fill=(180, 225, 255, 70), width=max(1, int(cell * 0.025)))
+    ships = [(1, 1, 5, "h"), (3, 7, 4, "v"), (6, 2, 3, "h"), (8, 6, 2, "h"), (5, 5, 3, "v")]
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ld = ImageDraw.Draw(layer)
+    for (r, c, size, dr) in ships:
+        x0, y0 = bx + c * cell + cell * 0.08, by + r * cell + cell * 0.08
+        x1 = x0 + (size * cell - cell * 0.16 if dr == "h" else cell * 0.84)
+        y1 = y0 + (cell * 0.84 if dr == "h" else size * cell - cell * 0.16)
+        ld.rounded_rectangle([x0, y0 + cell * 0.04, x1, y1 + cell * 0.04], radius=cell * 0.3, fill=(0, 0, 0, 110))
+        ld.rounded_rectangle([x0, y0, x1, y1], radius=cell * 0.3, fill=(160, 180, 200, 255), outline=(235, 244, 255, 255), width=max(2, int(cell * 0.04)))
+    marks = [(1, 3, "hit"), (1, 4, "hit"), (4, 3, "miss"), (7, 1, "miss"), (3, 5, "miss"), (6, 8, "miss"), (8, 7, "hit"), (5, 5, "hit"), (2, 8, "miss"), (9, 2, "miss")]
+    for (r, c, kind) in marks:
+        cx, cy = bx + (c + 0.5) * cell, by + (r + 0.5) * cell
+        if kind == "miss":
+            ld.ellipse([cx - cell * 0.15, cy - cell * 0.15, cx + cell * 0.15, cy + cell * 0.15], fill=(255, 255, 255, 230))
+        else:
+            ld.ellipse([cx - cell * 0.3, cy - cell * 0.3, cx + cell * 0.3, cy + cell * 0.3], fill=(255, 90, 54, 255), outline=(255, 214, 90, 255), width=max(2, int(cell * 0.05)))
+    img.alpha_composite(layer)
+    img = img.resize((w, h), Image.LANCZOS)
+    shade = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ImageDraw.Draw(shade).rounded_rectangle([-w * 0.02, h * 0.72, w * 1.02, h * 1.02], radius=h * 0.1, fill=(2, 10, 24, 230))
+    img.alpha_composite(shade.filter(ImageFilter.GaussianBlur(radius=h * 0.04)))
+    front = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    title = ImageFont.truetype(os.path.join(APP_FONTS, "Unbounded-Black.ttf"), int(h * 0.112))
+    gradient_text(front, (w / 2, h * 0.835), "BATTLESHIP", title, (255, 255, 255), (150, 210, 255), stroke=int(h * 0.008), stroke_fill=(2, 20, 50, 255), shadow=0.04, glow=(46, 196, 255, 120))
+    tag = ImageFont.truetype(os.path.join(APP_FONTS, "Outfit-ExtraBold.ttf"), int(h * 0.055))
+    gradient_text(front, (w / 2, h * 0.94), "TWO PLAYERS · SINK THEIR FLEET", tag, (255, 236, 140), (255, 190, 50), shadow=0.06, spacing=h * 0.01)
+    img.alpha_composite(front)
+    return img.convert("RGB")
+
+
 def lastcard_tile(w, h):
     """Last Card: a fan of five cards (red 7, yellow skip, green +2, blue 9, wild) over a dark table, and the title."""
     ss = 3
@@ -1174,6 +1222,12 @@ def main():
         save_tile(assets, "Tile-Reversi", reversi_tile)
         if len(sys.argv) > 3:
             reversi_tile(840, 504).save(sys.argv[3], quality=88)
+        return
+    if len(sys.argv) > 2 and sys.argv[2] == "battleship":
+        # Only the Battleship tile (and its picture for the website's menu).
+        save_tile(assets, "Tile-Battleship", battleship_tile)
+        if len(sys.argv) > 3:
+            battleship_tile(840, 504).save(sys.argv[3], quality=88)
         return
     if len(sys.argv) > 2 and sys.argv[2] == "lastcard":
         # Only the Last Card tile (and its picture for the website's menu).

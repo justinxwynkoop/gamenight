@@ -43,6 +43,8 @@ struct ServerState: Decodable, Equatable {
             game = .connectFour(try container.decode(ConnectFourState.self, forKey: .game))
         case "reversi":
             game = .reversi(try container.decode(ReversiState.self, forKey: .game))
+        case "battleship":
+            game = .battleship(try container.decode(BattleshipState.self, forKey: .game))
         case "lastcard":
             game = .lastCard(try container.decode(LastCardState.self, forKey: .game))
         case "cardgolf":
@@ -101,6 +103,7 @@ struct ServerState: Decodable, Equatable {
         case .guysVsGals(let state): return state.phase != .lobby
         case .connectFour(let state): return state.phase != "lobby"
         case .reversi(let state): return state.phase != "lobby"
+        case .battleship(let state): return state.phase != "lobby"
         case .lastCard(let state): return state.phase != "lobby"
         case .cardGolf(let state): return state.phase != "lobby"
         case .overUnder(let state): return state.phase != "lobby"
@@ -112,6 +115,12 @@ struct ServerState: Decodable, Equatable {
     /// The Reversi state, when that is the active game.
     var reversi: ReversiState? {
         if case .reversi(let state) = game { return state }
+        return nil
+    }
+
+    /// The Battleship state, when that is the active game.
+    var battleship: BattleshipState? {
+        if case .battleship(let state) = game { return state }
         return nil
     }
 
@@ -149,6 +158,7 @@ struct ServerState: Decodable, Equatable {
         case .guysVsGals(let state): return state.lobbyTitle
         case .connectFour(let state): return state.lobbyTitle
         case .reversi(let state): return state.lobbyTitle
+        case .battleship(let state): return state.lobbyTitle
         case .lastCard(let state): return state.lobbyTitle
         case .cardGolf(let state): return state.lobbyTitle
         case .overUnder(let state): return state.lobbyTitle
@@ -182,6 +192,7 @@ enum ActiveGame: Equatable {
     case guysVsGals(GuysVsGalsState)
     case connectFour(ConnectFourState)
     case reversi(ReversiState)
+    case battleship(BattleshipState)
     case lastCard(LastCardState)
     case cardGolf(CardGolfState)
     case overUnder(OverUnderState)
