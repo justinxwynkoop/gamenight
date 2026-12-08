@@ -45,3 +45,5 @@ and card sounds. All are CC0 and none is a recording of a TV show or a board gam
 Audio, Music Jingles and Voiceover packs, SFX Kit by Wyzowl, Soundkit by Soundza, PlinkFX, sound-cc0 by Code for FUKUI and Ben
 Burnes' Slide Whistle pack, cut, levelled and looped by Tools/make_show_sounds.py (it also writes the website's copies). The
 CREDITS.txt beside each website folder (public/builtin-sounds/<game>/) names the source of every file.
+battleship__bomb.m4a is Battleship's hit sound (a shell landing on a ship), original and CC0: synthesized by Tools/make_spynight_sounds.py (it also writes the website's copy in
+public/builtin-sounds/battleship/).

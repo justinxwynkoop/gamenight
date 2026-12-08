@@ -83,6 +83,14 @@ try {
   await until(async () => (await tv.locator('.gw-board .gw-card').count()) === 24, 'the board of 24 faces on the TV');
   await until(async () => (await ann.locator('.gw-board button.gw-card').count()) === 24, 'the board on the phone');
   await until(async () => (await ann.locator('.gw-secret .gw-name').count()) === 1, "Ann's secret face");
+  // The secret face must really be drawn, on a phone and on a wider screen (a tablet).
+  for (const width of [390, 820]) {
+    await ann.setViewportSize({ width, height: 1180 });
+    await ann.waitForTimeout(200);
+    const faceBox = await ann.locator('.gw-secret .gw-face').boundingBox();
+    if (!faceBox || faceBox.width < 60 || faceBox.height < 70) fail(`the secret face is not drawn at ${width}px wide (${JSON.stringify(faceBox)})`);
+  }
+  await ann.setViewportSize({ width: 820, height: 1180 }); await shot(ann, 'phone-wide'); await ann.setViewportSize({ width: 390, height: 844 });
   const secret = async (page) => (await page.locator('.gw-secret b').innerText()).trim();
   const annFace = await secret(ann); const boFace = await secret(bo);
   if (annFace === boFace) fail('both players were dealt the same face');
@@ -112,6 +120,8 @@ try {
   if (!/Ann wins/.test(await tv.locator('.gw-now.win').innerText())) fail('a wrong guess should hand the win to Ann');
   await until(async () => (await tv.locator('.gw-card.ring').count()) >= 2, 'both secret faces lit on the TV');
   await shot(tv, 'tv-over'); await shot(ann, 'phone-over');
+  { const reveal = await ann.locator('.gw-reveal .gw-face').first().boundingBox();
+    if (!reveal || reveal.width < 60) fail(`the revealed faces are not drawn (${JSON.stringify(reveal)})`); }
   // Rematch: Bo asks first; Bo guesses right.
   await ann.getByRole('button', { name: /^play again$/i }).click();
   await until(async () => (await tv.locator('.gw-now.win').count()) === 0 && (await tv.locator('.gw-card.ring').count()) === 0, 'a fresh board after Play again');

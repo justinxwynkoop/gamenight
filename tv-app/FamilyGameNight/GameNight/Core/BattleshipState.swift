@@ -116,7 +116,7 @@ extension DisplayScreen {
 }
 
 extension SoundPlanner {
-    /// Battleship: a tap when a square is picked, then a splash (a miss) or a hit when the shot lands, the game's own music
+    /// Battleship: a tap when a square is picked, then a splash (a miss) or a bomb (a hit or a sunk ship) when the shot lands, the game's own music
     /// while the shooting goes on, and the winner's fanfare (public/games/battleship/tv.js, onChange, does the same).
     static func battleshipPlan(from before: BattleshipState, to after: BattleshipState, into plan: inout SoundPlan) {
         if after.phase == "lobby", before.phase == "lobby", after.players.count > before.players.count { plan.cues.append(.join) }
@@ -124,7 +124,7 @@ extension SoundPlanner {
         if before.phase != "playing", after.phase == "playing" { plan.cues.append(.roundstart) }
         if after.phase == "playing", let hover = after.hover, hover.r != before.hover?.r || hover.c != before.hover?.c { plan.cues.append(.chip) }
         if let last = after.last, last.n != before.last?.n {
-            plan.delayedCues.append(DelayedCue(cue: last.result == "miss" ? .drop : .strike, after: 0.33))
+            plan.delayedCues.append(DelayedCue(cue: last.result == "miss" ? .drop : .bomb, after: 0.33))
         }
         if before.phase == "playing", after.phase == "over" {
             plan.delayedCues.append(DelayedCue(cue: .fanfare, after: 1.05))

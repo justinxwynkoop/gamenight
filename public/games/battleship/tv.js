@@ -82,9 +82,9 @@ export function onChange(prev, view, sound) {
   if (p.phase === 'placing' && g.phase === 'playing') sound.play('roundstart');
   // A crosshair placed (or moved): the shooter has picked a square.
   if (g.phase === 'playing' && g.hover && (!p.hover || p.hover.r !== g.hover.r || p.hover.c !== g.hover.c)) sound.play('chip');
-  // A shot landed: a splash for a miss, a buzz for a hit, a boom for a sunk ship (the show layer adds its own boom too).
+  // A shot landed: a splash for a miss, a bomb for a hit (and a sunk ship) (the show layer adds its own boom too).
   if (g.last && (!p.last || g.last.n !== p.last.n)) {
-    setTimeout(() => sound.play(g.last.result === 'miss' ? 'drop' : 'strike'), SHOT_MS * 0.5);
+    setTimeout(() => sound.play(g.last.result === 'miss' ? 'drop' : 'bomb'), SHOT_MS * 0.5);
   }
   if (p.phase === 'playing' && g.phase === 'over') setTimeout(() => sound.play('fanfare'), SHOT_MS + 400);
 }

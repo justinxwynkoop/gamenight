@@ -20,6 +20,7 @@ FamilyGameNight/GameNight/Sounds/*.wav
 !FamilyGameNight/GameNight/Sounds/feud__ding.m4a
 !FamilyGameNight/GameNight/Sounds/feud__faceoff.m4a
 !FamilyGameNight/GameNight/Sounds/guysvsgals__*.m4a
+!FamilyGameNight/GameNight/Sounds/battleship__bomb.m4a
 # The show layer and the other games' own recordings (CC0 as well; made by Tools/make_show_sounds.py, credits in CREDITS.txt).
 !FamilyGameNight/GameNight/Sounds/show__*.m4a
 !FamilyGameNight/GameNight/Sounds/shared__chip.m4a
