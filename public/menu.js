@@ -49,6 +49,11 @@ const CARDS = {
     tags: [['👥', '2 players'], ['🕵️', 'Secret faces']],
     blurb: 'Ask yes or no questions out loud and flip down the faces. Be first to name their face. Your secret face is on your phone; the board is on the TV.',
   },
+  clue: {
+    title: 'Clue', art: '/menu/clue.webp', accent: '#e8b04a',
+    tags: [['👥', '3–6 players'], ['🔍', 'Solve the mystery']],
+    blurb: 'One suspect, one weapon and one room are the secret. Suggest, collect clues from the cards others show you, and name the answer first. Your cards and notebook are on your phone; the case is on the TV.',
+  },
   lastcard: {
     title: 'Last Card', art: '/menu/lastcard.webp', accent: '#e53935',
     tags: [['👥', '2–10 players'], ['🃏', 'Secret hands']],

@@ -14,8 +14,8 @@ export const FOLDERS = {
   },
   party: {
     title: 'Party Games', accent: '#ff4fa3',
-    games: ['spynight', 'guysvsgals', 'overunder'],
-    blurb: 'The group against each other: secret spies, Guys against Gals and More or Less.',
+    games: ['spynight', 'clue', 'guysvsgals', 'overunder'],
+    blurb: 'The group against each other: secret spies, the Clue mystery, Guys against Gals and More or Less.',
   },
   cards: {
     title: 'Card Games', accent: '#e53935',

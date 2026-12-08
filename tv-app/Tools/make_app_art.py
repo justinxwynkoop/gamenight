@@ -2,7 +2,7 @@
 screen tiles (Singo Night, Jeopardy, Family Feud, Spy Night, Pie Chase, Guys vs Gals).
 
 `python3 Tools/make_app_art.py <Assets.xcassets> spynight [menu.webp]` draws only the Spy Night tile (and the website's menu picture);
-`... piechase [menu.webp]` the same for Pie Chase, `... guysvsgals [menu.webp]` for Guys vs Gals and `... connectfour [menu.webp]` for Connect Four `... reversi [menu.webp]` for Reversi `... battleship [menu.webp]` for Battleship `... guesswho [menu.webp]` for Guess Who `... lastcard [menu.webp]` for Last Card and `... cardgolf [menu.webp]` for Card Golf, `... overunder [menu.webp]` for Over Under and `... nobrainer [menu.webp]` for No-Brainer.
+`... piechase [menu.webp]` the same for Pie Chase, `... guysvsgals [menu.webp]` for Guys vs Gals and `... connectfour [menu.webp]` for Connect Four `... reversi [menu.webp]` for Reversi `... battleship [menu.webp]` for Battleship `... guesswho [menu.webp]` for Guess Who, `... clue [menu.webp]` for Clue `... lastcard [menu.webp]` for Last Card and `... cardgolf [menu.webp]` for Card Golf, `... overunder [menu.webp]` for Over Under and `... nobrainer [menu.webp]` for No-Brainer.
 
 Usage: python3 Tools/make_app_art.py FamilyGameNight/Assets.xcassets
 
@@ -901,6 +901,60 @@ def guesswho_tile(w, h):
     return img.convert("RGB")
 
 
+def clue_tile(w, h):
+    """Clue: three face-down mystery cards (a suspect, a weapon, a room: each a "?") fanned out under a brass magnifying glass, over a dark green table, and the title."""
+    ss = 3
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (11, 21, 20, 255))
+    img.alpha_composite(radial(W, H, W * 0.5, H * 0.32, H * 0.95, (60, 140, 120), 0.55))
+    qfont = ImageFont.truetype(os.path.join(APP_FONTS, "Unbounded-Black.ttf"), int(H * 0.16))
+    cw, ch = W * 0.17, H * 0.40
+    stripes = [(42, 166, 160), (226, 96, 58), (138, 90, 58)]
+    for k, (angle, cx, cy) in enumerate(((-14, W * 0.30, H * 0.36), (0, W * 0.46, H * 0.33), (14, W * 0.62, H * 0.36))):
+        card = Image.new("RGBA", (int(cw), int(ch)), (0, 0, 0, 0))
+        d = ImageDraw.Draw(card)
+        d.rounded_rectangle([0, 0, cw - 1, ch - 1], radius=cw * 0.1, fill=(45, 69, 65, 255), outline=(232, 176, 74, 255), width=max(2, int(cw * 0.03)))
+        d.rounded_rectangle([cw * 0.08, ch * 0.05, cw * 0.92, ch * 0.095], radius=cw * 0.02, fill=stripes[k] + (255,))
+        for i in range(-12, 14):   # a woven back
+            d.line([cw * 0.1 + i * cw * 0.12, ch * 0.16, cw * 0.1 + i * cw * 0.12 + ch * 0.7, ch * 0.9], fill=(58, 86, 81, 255), width=max(1, int(cw * 0.012)))
+        d.rounded_rectangle([cw * 0.1, ch * 0.15, cw * 0.9, ch * 0.91], radius=cw * 0.06, outline=(232, 176, 74, 120), width=max(1, int(cw * 0.012)))
+        d.text((cw / 2, ch * 0.53), "?", font=qfont, fill=(232, 176, 74, 255), anchor="mm")
+        card = card.rotate(angle, expand=True, resample=Image.BICUBIC)
+        sh = Image.new("RGBA", card.size, (0, 0, 0, 0))
+        sh.putalpha(card.getchannel("A").point(lambda v: int(v * 0.6)))
+        img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(radius=H * 0.012)), (int(cx - card.width / 2), int(cy - card.height / 2 + H * 0.016)))
+        img.alpha_composite(card, (int(cx - card.width / 2), int(cy - card.height / 2)))
+    # The magnifying glass: a handle, a brass ring and a clear lens.
+    gx, gy, gr = W * 0.60, H * 0.40, H * 0.23
+    glass = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(glass)
+    import math
+    a = math.radians(45)
+    hx0, hy0 = gx + gr * 0.98 * math.cos(a), gy + gr * 0.98 * math.sin(a)
+    hx1, hy1 = gx + gr * 1.95 * math.cos(a), gy + gr * 1.95 * math.sin(a)
+    gd.line([hx0, hy0, hx1, hy1], fill=(120, 74, 40, 255), width=int(gr * 0.26))
+    gd.line([hx0 + gr * 0.2 * math.cos(a), hy0 + gr * 0.2 * math.sin(a), hx1, hy1], fill=(176, 112, 60, 255), width=int(gr * 0.14))
+    gd.ellipse([gx - gr, gy - gr, gx + gr, gy + gr], fill=(190, 240, 225, 60))
+    gd.ellipse([gx - gr, gy - gr, gx + gr, gy + gr], outline=(232, 176, 74, 255), width=int(gr * 0.13))
+    gd.ellipse([gx - gr * 0.93, gy - gr * 0.93, gx + gr * 0.93, gy + gr * 0.93], outline=(255, 232, 160, 255), width=max(2, int(gr * 0.03)))
+    gd.arc([gx - gr * 0.72, gy - gr * 0.72, gx + gr * 0.72, gy + gr * 0.72], 200, 265, fill=(255, 255, 255, 190), width=int(gr * 0.07))
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sh.putalpha(glass.getchannel("A").point(lambda v: int(v * 0.55)))
+    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(radius=H * 0.014)), (int(W * 0.004), int(H * 0.02)))
+    img.alpha_composite(glass)
+    img = img.resize((w, h), Image.LANCZOS)
+    shade = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ImageDraw.Draw(shade).rounded_rectangle([-w * 0.02, h * 0.72, w * 1.02, h * 1.02], radius=h * 0.1, fill=(6, 14, 13, 232))
+    img.alpha_composite(shade.filter(ImageFilter.GaussianBlur(radius=h * 0.04)))
+    front = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    title = ImageFont.truetype(os.path.join(APP_FONTS, "Unbounded-Black.ttf"), int(h * 0.125))
+    gradient_text(front, (w / 2, h * 0.835), "CLUE", title, (255, 255, 255), (255, 214, 120), stroke=int(h * 0.008), stroke_fill=(16, 36, 32, 255), shadow=0.04, glow=(232, 176, 74, 130))
+    tag = ImageFont.truetype(os.path.join(APP_FONTS, "Outfit-ExtraBold.ttf"), int(h * 0.055))
+    gradient_text(front, (w / 2, h * 0.94), "3–6 PLAYERS · SOLVE THE MYSTERY", tag, (255, 236, 140), (255, 190, 50), shadow=0.06, spacing=h * 0.01)
+    img.alpha_composite(front)
+    return img.convert("RGB")
+
+
 def lastcard_tile(w, h):
     """Last Card: a fan of five cards (red 7, yellow skip, green +2, blue 9, wild) over a dark table, and the title."""
     ss = 3
@@ -1295,6 +1349,12 @@ def main():
         save_tile(assets, "Tile-GuessWho", guesswho_tile)
         if len(sys.argv) > 3:
             guesswho_tile(840, 504).save(sys.argv[3], quality=88)
+        return
+    if len(sys.argv) > 2 and sys.argv[2] == "clue":
+        # Only the Clue tile (and its picture for the website's menu).
+        save_tile(assets, "Tile-Clue", clue_tile)
+        if len(sys.argv) > 3:
+            clue_tile(840, 504).save(sys.argv[3], quality=88)
         return
     if len(sys.argv) > 2 and sys.argv[2] == "lastcard":
         # Only the Last Card tile (and its picture for the website's menu).

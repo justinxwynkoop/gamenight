@@ -486,6 +486,40 @@ under the game; switch it off (or on) from the TV's menu (**Music**, or the N ke
 or **End game** (two taps) to go back to the lobby, which also clears the win counts. A host page, if there is one, can
 start, end and play again too. Nobody can be removed from the room while a game is under way.
 
+## Clue
+
+A mystery for **3 to 6 players**, each on their own phone, no host needed. There are **21 cards** (all original names and
+pictures): six suspects, six weapons and nine rooms. One suspect, one weapon and one room are picked in secret as the
+**answer**; the other 18 cards are dealt out, so everyone holds a few. There is no board: any suspect, weapon and room can
+be named at any time. (Clue is the well-known family mystery; this is an original version with our own characters.)
+
+**Starting.** Everyone joins with the room code. Anyone taps **Start game** once at least three are in. The first player to
+join moves first; in a rematch the next seat moves first.
+
+**A turn.** On your phone, press **Make a suggestion** and pick a suspect, a weapon and a room. Going round the table, the
+first player who holds **any** of those three cards must **secretly show you one**. Only you see which card; the TV and the
+other phones only see who could not show a card and who did. A player with exactly one fitting card shows it at once; with
+two or more they pick which to show. If nobody holds any of them, the three cards may be the answer. Then press **End my
+turn** (or accuse). You can make one suggestion a turn.
+
+**Your phone.** Your cards are on it, and a **notebook** listing all 21 cards: tap a card to cycle blank, ruled out (✗) and
+maybe (?). Your own cards and the cards shown to you are ruled out for you automatically. **Everything so far** lists every
+suggestion made. Your marks are kept by the game, so reloading the page does not lose them.
+
+**Accusing.** When you are sure, press **Accuse** and pick the three cards. Right wins the game. Wrong and you are **out**:
+you take no more turns, but you still show cards to the others. If everyone else is out, the last detective standing wins.
+
+**If a player is away.** If the player who has to show a card has left the page, anyone can press **show a card for them**
+(or the host page can): their first fitting card is shown.
+
+**On the TV.** The players down the side with how many cards each holds, the case in the middle as three face-down cards,
+the suggestion being answered under it, and the record of suggestions beside. When the game ends the case opens. A gentle
+music loop plays under the game; switch it off (or on) from the TV's menu (**Music**, or the N key in a browser).
+
+**Winning.** Wins are counted until the game is ended. Anyone can press **Play again** or **End game** (two taps) to go back to
+the lobby, which also clears the win counts. A host page, if there is one, can start, end and play again too. Nobody can be
+removed from the room while a game is under way.
+
 ## Last Card
 
 A card game for **2 to 10 players**, each with a secret hand on their own phone and the table on the TV. No host
