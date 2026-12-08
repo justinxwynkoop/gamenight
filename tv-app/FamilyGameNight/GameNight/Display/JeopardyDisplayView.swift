@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// The TV display: draws whatever the engine says is happening, for Jeopardy, Family Feud, Spy Night, Pie Chase, Guys vs Gals, Connect Four, Reversi, Last Card, Card Golf or No-Brainer (all home-screen
+/// The TV display: draws whatever the engine says is happening, for Jeopardy, Family Feud, Spy Night, Pie Chase, Guys vs Gals, Connect Four, Reversi, Battleship, Last Card, Card Golf or No-Brainer (all home-screen
 /// tiles open this same display).
 ///
 /// Jeopardy's screens have buttons the Siri Remote can use (pick a clue, start, continue) and a game menu
@@ -201,6 +201,8 @@ struct JeopardyDisplayView: View {
             ConnectFourContent(state: state)   // ConnectFour/ConnectFourScreens.swift
         case .reversi:
             ReversiContent(state: state)   // Reversi/ReversiScreens.swift
+        case .battleship:
+            BattleshipContent(state: state)   // Battleship/BattleshipScreens.swift
         case .lastCard:
             LastCardContent(state: state)   // LastCard/LastCardScreens.swift
         case .cardGolf:

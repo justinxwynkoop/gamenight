@@ -467,6 +467,40 @@ save('host-answering');
   saveR('win');
 }
 
+// Battleship: what the Apple TV reads at each step (bs-*.json): the lobby, both fleets being hidden (one player ready),
+// a game under way (some hits, a ship sunk, a square picked) and a finished game (Dad sinks the last ship).
+{
+  const broom = new Room({ games: GAMES, now: () => 1000, random: () => 0.5 });
+  broom.chooseGame('battleship');
+  const dad = broom.join({ name: 'Dad' }); broom.setConnected(dad.id, true);
+  const maya = broom.join({ name: 'Maya' }); broom.setConnected(maya.id, true);
+  const bg = broom.game;
+  const saveB = (name) => { writeFileSync(path.join(out, `bs-${name}.json`), JSON.stringify(broom.publicView(), null, 2)); console.log('recorded bs', name); };
+  const fleet = [['Carrier', 0, 0], ['Battleship', 2, 0], ['Cruiser', 4, 0], ['Submarine', 6, 0], ['Destroyer', 8, 0]].map(([name, r, c]) => ({ name, r, c, dir: 'h' }));
+  saveB('lobby');
+  broom.playerMessage(maya.id, { t: 'start' });
+  broom.playerMessage(dad.id, { t: 'place', ships: fleet });
+  saveB('placing');
+  broom.playerMessage(maya.id, { t: 'place', ships: fleet });
+  // Dad shoots first: a miss, then the Destroyer (sunk), with Maya missing in between; then Dad has picked the next square.
+  const shoot = (who, r, c) => broom.playerMessage(who.id, { t: 'fire', r, c });
+  shoot(dad, 9, 9); shoot(maya, 5, 5); shoot(dad, 8, 0); shoot(maya, 9, 9); shoot(dad, 8, 1);
+  broom.playerMessage(maya.id, { t: 'pick', r: 3, c: 3 });
+  saveB('play');
+  // Finish it: Dad sinks every remaining square of the fleet while Maya misses.
+  const cells = fleet.flatMap((s) => Array.from({ length: { Carrier: 5, Battleship: 4, Cruiser: 3, Submarine: 3, Destroyer: 2 }[s.name] }, (_, i) => [s.r, s.c + i]));
+  const done = new Set(['8,0', '8,1', '9,9']);
+  let miss = 0;
+  broom.playerMessage(maya.id, { t: 'fire', r: 3, c: 3 });
+  for (const [r, c] of cells) {
+    if (done.has(`${r},${c}`)) continue;
+    shoot(dad, r, c);
+    if (bg.phase === 'over') break;
+    shoot(maya, 1 + 2 * (miss % 5), 6 + Math.floor(miss / 5)); miss++;
+  }
+  saveB('win');
+}
+
 // Last Card: what the Apple TV reads at each step (lc-*.json): the lobby, a game after a few turns, and a finished game.
 // Three players always play their first playable card (a Wild picks red), and draw when they cannot.
 {

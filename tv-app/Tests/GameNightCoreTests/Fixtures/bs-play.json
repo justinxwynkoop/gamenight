@@ -1,0 +1,452 @@
+{
+  "room": {
+    "mode": "players",
+    "modeSetting": "auto",
+    "teamCount": 0,
+    "fixedTeams": 0,
+    "picksSides": false,
+    "individualsOnly": true,
+    "maxPlayers": 2,
+    "individualMax": 5,
+    "teamSize": 5,
+    "teams": [],
+    "units": [
+      {
+        "id": "p1",
+        "name": "Dad",
+        "color": "#ef4444",
+        "score": 0,
+        "connected": true,
+        "members": 1
+      },
+      {
+        "id": "p2",
+        "name": "Maya",
+        "color": "#f97316",
+        "score": 0,
+        "connected": true,
+        "members": 1
+      }
+    ],
+    "gameId": "battleship",
+    "inProgress": true,
+    "removeBlocked": "Players can only be removed before the game starts (end the game first)",
+    "settings": {
+      "sound": true,
+      "volume": 70,
+      "lateJoin": false,
+      "ping": 0
+    }
+  },
+  "game": {
+    "game": "battleship",
+    "scoreFormat": "none",
+    "lobbyTitle": "Battleship",
+    "phase": "playing",
+    "status": "playing",
+    "minPlayers": 2,
+    "maxPlayers": 2,
+    "hosted": false,
+    "size": 10,
+    "ships": [
+      {
+        "name": "Carrier",
+        "size": 5
+      },
+      {
+        "name": "Battleship",
+        "size": 4
+      },
+      {
+        "name": "Cruiser",
+        "size": 3
+      },
+      {
+        "name": "Submarine",
+        "size": 3
+      },
+      {
+        "name": "Destroyer",
+        "size": 2
+      }
+    ],
+    "players": [
+      {
+        "id": "p1",
+        "name": "Dad",
+        "color": "#ef4444",
+        "seat": 0,
+        "connected": true,
+        "wins": 0,
+        "ready": true
+      },
+      {
+        "id": "p2",
+        "name": "Maya",
+        "color": "#f97316",
+        "seat": 1,
+        "connected": true,
+        "wins": 0,
+        "ready": true
+      }
+    ],
+    "waters": [
+      {
+        "grid": [
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            "miss",
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "miss"
+          ]
+        ],
+        "sunk": [],
+        "afloat": [
+          {
+            "name": "Carrier",
+            "size": 5
+          },
+          {
+            "name": "Battleship",
+            "size": 4
+          },
+          {
+            "name": "Cruiser",
+            "size": 3
+          },
+          {
+            "name": "Submarine",
+            "size": 3
+          },
+          {
+            "name": "Destroyer",
+            "size": 2
+          }
+        ],
+        "reveal": []
+      },
+      {
+        "grid": [
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "hit",
+            "hit",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "miss"
+          ]
+        ],
+        "sunk": [
+          {
+            "name": "Destroyer",
+            "size": 2,
+            "r": 8,
+            "c": 0,
+            "dir": "h"
+          }
+        ],
+        "afloat": [
+          {
+            "name": "Carrier",
+            "size": 5
+          },
+          {
+            "name": "Battleship",
+            "size": 4
+          },
+          {
+            "name": "Cruiser",
+            "size": 3
+          },
+          {
+            "name": "Submarine",
+            "size": 3
+          }
+        ],
+        "reveal": []
+      }
+    ],
+    "turn": 1,
+    "firstMover": 0,
+    "hover": {
+      "r": 3,
+      "c": 3
+    },
+    "last": {
+      "seat": 0,
+      "r": 8,
+      "c": 1,
+      "result": "sunk",
+      "ship": "Destroyer",
+      "n": 5
+    },
+    "moves": 5,
+    "games": 0,
+    "winner": null,
+    "lineText": {
+      "text": "Maya to fire",
+      "next": "The target is picked: fire!"
+    },
+    "show": {
+      "seq": 2,
+      "moments": [
+        {
+          "id": 1,
+          "text": "Battle stations!",
+          "sub": "**Dad** fires first",
+          "tone": "cool",
+          "color": "#ef4444",
+          "at": 300,
+          "sounds": [
+            "gong",
+            {
+              "n": "vo-begin",
+              "at": 400
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "text": "Sunk!",
+          "sub": "**Dad** sank the Destroyer",
+          "tone": "hot",
+          "color": "#ef4444",
+          "at": 700,
+          "sounds": [
+            "boom",
+            {
+              "n": "slam",
+              "at": 150
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
