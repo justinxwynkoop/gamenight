@@ -196,21 +196,47 @@ async function checkFeud() {
   // Every game is on one rail, in zones: Trivia, Party, Cards and 2 Player (Singo Night has no website page).
   await until(async () => (await tv2.locator('.gamepick button').count()) === 14, 'all fourteen games on the rail of a fresh TV');
   await until(async () => (await tv2.locator('.mn-join .roomcode').count()) > 0, 'the room code on the main menu');
-  const lit = async () => (await tv2.locator('.mn-zone.on b').textContent()).trim();
+  const lit = async () => (await tv2.locator('.mn-tab.on b').textContent()).trim();
+  const cur = async () => (await tv2.locator('.mn-tab.cur b').count()) ? (await tv2.locator('.mn-tab.cur b').textContent()).trim() : null;
   const sel = async () => tv2.locator('.gamecard.sel').getAttribute('aria-label');
-  // A TV remote in a TV's browser sends arrow keys: Left and Right move along the rail, Up and Down jump a zone, Enter plays.
-  await until(async () => (await sel()) === 'Jeopardy' && (await lit()) === 'Trivia', 'Jeopardy highlighted first, in the Trivia zone');
+  const mode = async () => tv2.locator('.mn').getAttribute('data-mode');
+  // A TV remote in a TV's browser sends arrow keys: Left and Right move along the rail, Enter plays. Up goes to the group tabs,
+  // where Left and Right swing the rail from group to group (the last tab is Options) and Down drops back in; 1 to 4 jump to a group.
+  await until(async () => (await sel()) === 'Jeopardy' && (await lit()) === 'Trivia', 'Jeopardy highlighted first, in the Trivia group');
   await tv2.keyboard.press('ArrowRight');
   await until(async () => (await sel()) === 'Family Feud', 'the right arrow highlighting Family Feud');
   if (!/Two teams/.test(await tv2.locator('.mn-spot').innerText())) fail('the info card did not follow the highlight');
+  await tv2.keyboard.press('ArrowUp');
+  await until(async () => (await mode()) === 'tabs' && (await cur()) === 'Trivia', 'the up arrow moving to the Trivia tab');
+  await tv2.keyboard.press('ArrowRight');
+  await until(async () => (await sel()) === 'Spy Night' && (await lit()) === 'Party' && (await cur()) === 'Party', 'the right arrow on the tabs swinging the rail to the Party group');
+  await tv2.keyboard.press('ArrowRight'); await tv2.keyboard.press('ArrowRight');
+  await until(async () => (await sel()) === 'Connect Four' && (await lit()) === '2 Player', 'two more right arrows reaching the 2 Player group');
+  await tv2.keyboard.press('ArrowRight');
+  await until(async () => (await cur()) === 'Options' && (await sel()) === 'Connect Four', 'the Options tab after the last group');
+  await tv2.keyboard.press('ArrowLeft');
   await tv2.keyboard.press('ArrowDown');
-  await until(async () => (await sel()) === 'Spy Night' && (await lit()) === 'Party', 'the down arrow jumping to the Party zone');
-  await tv2.keyboard.press('ArrowDown'); await tv2.keyboard.press('ArrowDown');
-  await until(async () => (await sel()) === 'Connect Four' && (await lit()) === '2 Player', 'two more down arrows reaching the 2 Player zone');
-  await tv2.keyboard.press('ArrowDown');
-  await until(async () => (await sel()) === 'Connect Four', 'the down arrow staying on the last zone');
-  for (let i = 0; i < 3; i++) await tv2.keyboard.press('ArrowUp');
-  await until(async () => (await sel()) === 'Jeopardy', 'three up arrows back to Jeopardy');
+  await until(async () => (await mode()) === 'rail' && (await sel()) === 'Connect Four', 'the down arrow dropping back onto the rail');
+  await tv2.keyboard.press('1');
+  await until(async () => (await sel()) === 'Jeopardy' && (await lit()) === 'Trivia', 'the 1 key jumping to the first group');
+  await tv2.keyboard.press('3');
+  await until(async () => (await sel()) === 'Last Card' && (await lit()) === 'Cards', 'the 3 key jumping to the third group');
+  await tv2.keyboard.press('1');
+  await until(async () => (await sel()) === 'Jeopardy', 'the 1 key back to Jeopardy');
+  // Options: the backdrop and the theme music. Back (Escape) closes them without opening the page's own corner menu.
+  await tv2.keyboard.press('o');
+  await until(async () => (await tv2.locator('.mn-opts').count()) === 1, 'the o key opening the Options');
+  await tv2.keyboard.press('ArrowRight');
+  await until(async () => (await tv2.locator('.mn').getAttribute('data-bg')) === 'cycles', 'the right arrow switching the backdrop to Light Cycles');
+  await tv2.keyboard.press('ArrowDown'); await tv2.keyboard.press('ArrowRight');
+  await until(async () => (await tv2.evaluate(() => JSON.parse(localStorage.getItem('gn-menu') ?? '{}').track)) === 'retro-synths', 'the next theme being chosen');
+  await tv2.keyboard.press('ArrowLeft'); await tv2.keyboard.press('ArrowUp'); await tv2.keyboard.press('ArrowLeft');
+  await until(async () => (await tv2.locator('.mn').getAttribute('data-bg')) === 'grid', 'the backdrop back to Neon Grid');
+  await tv2.keyboard.press('Escape');
+  await until(async () => (await tv2.locator('.mn-opts').count()) === 0, 'Back closing the Options');
+  if (!(await tv2.locator('.tvmenu-panel').evaluate((el) => el.classList.contains('hidden')))) fail('Back also opened the corner menu');
+  if ((await tv2.evaluate(() => JSON.parse(localStorage.getItem('gn-menu') ?? '{}').track)) !== 'happy-dance') fail('the theme was not put back to Happy Dance');
+  console.log('the group tabs, the number keys and the Options work');
   await tv2.waitForTimeout(1500);   // let the entrance animation finish
   await shot(tv2, 'main-menu');
   await tv2.keyboard.press('ArrowRight');
@@ -218,7 +244,7 @@ async function checkFeud() {
   await shot(tv2, 'main-menu-feud');
   // The theme loops on the main menu too, once a click has let the browser play sound.
   await tv2.mouse.click(5, 5);
-  await until(async () => (await tv2.evaluate(async () => (await import('/audio.js')).audio.musicOwner)) === 'lobby:', 'the theme music on the main menu', 15000);
+  await until(async () => (await tv2.evaluate(async () => (await import('/audio.js')).audio.musicOwner)) === 'lobby::lobby', 'the theme music on the main menu', 15000);
   console.log('the main menu plays the theme');
   await tv2.getByRole('button', { name: 'Family Feud' }).click();
   await until(async () => (await tv2.locator('.gamepick').count()) === 0 && (await tv2.locator('.fd-lobby .fd-lb-team').count()) === 2 && /scan to join/i.test(await tv2.locator('.fd-lobby').textContent()), 'the Family Feud lobby (two teams, how to join)');

@@ -108,6 +108,23 @@ async function loadFolder(owner) {
   }));
   loadedListener(owner);
 }
+// The main menu's extra themes (public/builtin-sounds/menu/): only the one chosen is fetched and held, since a decoded
+// track is large; picking another drops it. Stored as "menu/<name>", which findCustom already looks up by that name.
+let wantedMenu = null;
+async function loadMenuTrack(file) {
+  wantedMenu = file;
+  if (!file?.startsWith('menu/') || custom[file]) return;
+  const c = ensure();
+  if (!c) return;
+  try {
+    const data = await (await fetch(`/builtin-sounds/${file}.mp3`)).arrayBuffer();
+    const buf = await new Promise((ok, no) => c.decodeAudioData(data, ok, no));
+    if (wantedMenu !== file) return;   // another was picked while this one loaded
+    for (const k of Object.keys(custom)) if (k.startsWith('menu/')) delete custom[k];
+    custom[file] = buf;
+  } catch { return; /* can't be decoded: the menu keeps its usual theme */ }
+  loadedListener('menu');
+}
 async function loadCustom() {
   await Promise.all([loadFolder('shared'), loadFolder('show')]);
   if (game) await Promise.all([loadFolder(game), loadFolder(BORROW[game])]);
@@ -196,6 +213,8 @@ export const audio = {
     // This game's own recordings (and the ones it borrows) are fetched the first time it comes up.
     if (game && audio.loaded) { loadFolder(game).catch(() => {}); loadFolder(BORROW[game]).catch(() => {}); }
   },
+  /** Fetches the menu theme the family chose (a name like "menu/space-castle"); a sound named "lobby" is always there. */
+  loadMenuTrack(file) { return loadMenuTrack(file); },
   /** Called with a folder's name each time one finishes loading (the TV starts that game's music then). */
   onLoaded(fn) { loadedListener = fn; },
   /** Apply the host's room settings: { sound: boolean, volume: 0-100 }. */

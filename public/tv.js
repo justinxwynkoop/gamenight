@@ -6,6 +6,7 @@
 import { h, ink, connect, unitById, qrImg, setQrKey, setQrSvg, setHostQrSvg, hostQrImg, keepAwake } from './common.js';
 import { audio } from './audio.js';
 import { menuScreen } from './menu.js';
+import { prefs, onPrefs, trackFile } from './menu-prefs.js';
 import { celebrate } from './fireworks.js';
 import { showMoments, clearShow } from './show.js';
 
@@ -132,14 +133,21 @@ function lobbyMusic(v) {
   audio.setGame(v.game?.game ?? null);   // each game can have its own sounds in data/sounds/<game>/
   const inLobby = !v.game || !v.room.inProgress;
   if (!inLobby) { if (lobbyOwner) audio.stopMusic(lobbyOwner); lobbyOwner = null; return; }
-  const owner = `lobby:${v.game?.game ?? ''}`;   // a different game's lobby music replaces this one
+  // The main menu plays the theme the family picked in its Options (Happy Dance unless they changed it); a game's lobby always has its own.
+  const track = v.game ? 'lobby' : trackFile(prefs().track);
+  const owner = `lobby:${v.game?.game ?? ''}${v.game ? '' : `:${track}`}`;   // a different game's (or theme's) music replaces this one
   if (lobbyOwner && lobbyOwner !== owner) audio.stopMusic(lobbyOwner);
   lobbyOwner = owner;
-  if (audio.musicOwner !== owner || audio.upgrade('lobby')) audio.music('lobby', { owner, loop: true, fallback: 'think' });
+  if (!v.game) audio.loadMenuTrack(track);   // fetched the first time it is picked; plays the usual theme until it has loaded
+  if (audio.musicOwner !== owner || audio.upgrade(track)) audio.music(track, { owner, loop: true, fallback: ['lobby', 'think'] });
 }
+/** The menu's Options: a new theme starts at once. (The look changes are made by the menu itself.) */
+onPrefs((key) => { if (key === 'track' && last) lobbyMusic(last); });
+/** The Options' music switch: on and off like the corner menu's, without redrawing the menu. */
+function setMenuMusic(on) { audio.setMusicEnabled(on); if (last) lobbyMusic(last); }
 audio.ready.then(() => { if (last) lobbyMusic(last); });
 // A game's own recordings arrive the first time it comes up: start its theme (and the music under its play) then.
-audio.onLoaded(() => { if (last) { lobbyMusic(last); render(last); } });
+audio.onLoaded((owner) => { if (last) { lobbyMusic(last); if (owner !== 'menu') render(last); } });
 
 /** Sound cues: the settings, the host's test button, then whatever the active game wants to play. */
 function effects(prev, v) {
@@ -186,7 +194,7 @@ async function render(v) {
   // A game's fireworks end with its game: another game, the menu, or back to the lobby.
   if ((shownGame && shownGame !== id) || !v.game || !v.room.inProgress) celebrate(null);
   shownGame = id;
-  if (!v.game) el = menuScreen(v, { info, qr: qrImg, music: audio.enabled, choose: hosted ? (gameId) => hosted.chooseGame(gameId) : null });
+  if (!v.game) el = menuScreen(v, { info, qr: qrImg, music: audio.enabled, musicOn: audio.musicEnabled, setMusic: setMenuMusic, choose: hosted ? (gameId) => hosted.chooseGame(gameId) : null });
   else {
     try {
       const m = await load(v.game.game);

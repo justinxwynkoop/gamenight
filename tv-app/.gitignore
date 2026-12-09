@@ -15,6 +15,7 @@ FamilyGameNight/GameNight/Sounds/*.wav
 # with the same name simply replaces one on their Mac.
 !FamilyGameNight/GameNight/Sounds/jeopardy__*.m4a
 !FamilyGameNight/GameNight/Sounds/shared__lobby.m4a
+!FamilyGameNight/GameNight/Sounds/menu__*.m4a
 !FamilyGameNight/GameNight/Sounds/spynight__*.m4a
 !FamilyGameNight/GameNight/Sounds/feud__lobby.m4a
 !FamilyGameNight/GameNight/Sounds/feud__ding.m4a

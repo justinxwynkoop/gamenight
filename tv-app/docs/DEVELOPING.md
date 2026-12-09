@@ -63,7 +63,7 @@ show up in Xcode on their own.
 3. Add its screen to `GameHost` in `HomeView.swift` (a game the server runs, like Family Feud, reuses the
    TV display in `GameNight/` and keeps its own models, sounds and screens in a folder of its own, as `Feud/` does). The screen gets an `exit`
    closure to call when the player presses Menu on its first screen.
-4. Put it in a zone: add it to `GameZone.games` in `FamilyGame.swift` (and to `ZONES` in `public/menu-groups.js`, which
+4. Put it in a group (menu zone): add it to `GameZone.games` in `FamilyGame.swift` (and to `ZONES` in `public/menu-groups.js`, which
    the website's menu uses; `npm test` checks the two agree and that every game is in a zone). A game in no zone still
    shows at the end of the menu's rail, but the test fails until it is placed.
 

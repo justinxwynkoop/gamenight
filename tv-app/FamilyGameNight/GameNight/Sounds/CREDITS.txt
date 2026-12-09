@@ -47,3 +47,8 @@ Burnes' Slide Whistle pack, cut, levelled and looped by Tools/make_show_sounds.p
 CREDITS.txt beside each website folder (public/builtin-sounds/<game>/) names the source of every file.
 battleship__bomb.m4a is Battleship's hit sound (a shell landing on a ship), original and CC0: synthesized by Tools/make_spynight_sounds.py (it also writes the website's copy in
 public/builtin-sounds/battleship/).
+
+menu/ (public/builtin-sounds/menu/) and Sounds/menu__*.m4a are the extra themes for the main menu (pick one in the menu's Options), all CC0 by
+HoliznaCC0, via https://github.com/seyedpouramir/alvana-audio, trimmed, faded and levelled to match the other themes (about -16 LUFS):
+retro-synths = "Retro Synths" (Retro Wave), super-computer = "Dear Mr. Super Computer" (Retro Wave), mutant-club = "Mutant Club" (Retro Wave),
+space-castle = "Space Castle" (Chiptune), pixel-party = "Pixel Party" (Chiptune). The default stays "Happy Dance" (shared/lobby).
