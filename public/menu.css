@@ -52,15 +52,28 @@
   text-shadow: 0 0 1.4vh color-mix(in srgb, var(--cyan) 70%, transparent); }
 .mn-date { color: var(--muted); font-weight: 600; font-size: 2.2vh; margin-top: .4vh; }
 
-/* The zones: the highlighted game's lights up. */
-.mn-zones { display: flex; gap: 1.4vh; justify-content: center; }
-.mn-zone { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 1vh; padding: .8vh 2.2vh; border-radius: .6vh;
-  font-family: var(--display); font-weight: 800; font-size: 1.9vh; letter-spacing: .14em; text-transform: uppercase; color: color-mix(in srgb, var(--zone) 60%, #6b6492);
-  border: .22vh solid color-mix(in srgb, var(--zone) 32%, transparent); background: rgba(10, 6, 30, .45); transition: color .25s, background .25s, box-shadow .25s, border-color .25s; }
-.mn-zone b { font-weight: 800; }
-.mn-zone i { font-style: normal; font-size: .85em; opacity: .75; }
-.mn-zone.on { color: #fff; border-color: var(--zone); background: color-mix(in srgb, var(--zone) 26%, rgba(10, 6, 30, .6));
-  box-shadow: 0 0 2.2vh color-mix(in srgb, var(--zone) 70%, transparent), inset 0 0 1.4vh color-mix(in srgb, var(--zone) 35%, transparent); text-shadow: 0 0 1vh var(--zone); }
+/* The group tabs: the highlighted game's group is lit; on the tabs (Up from the rail) the one the remote is on gets a frame. */
+.mn-tabs { display: flex; gap: 1vh; justify-content: center; align-items: center; }
+.mn-tab { all: unset; box-sizing: border-box; position: relative; cursor: pointer; display: inline-flex; align-items: baseline; gap: 1.1vh; padding: .9vh 2.6vh 1.5vh;
+  font-family: var(--display); font-weight: 800; font-size: 2.3vh; letter-spacing: .16em; text-transform: uppercase; color: color-mix(in srgb, var(--zone) 55%, #6f679c);
+  border-radius: .8vh; border: .25vh solid transparent; transition: color .25s, background .25s, box-shadow .25s, border-color .25s; }
+.mn-tab b { font-weight: 800; }
+.mn-tab i { font-style: normal; font-size: .7em; opacity: .65; }
+.mn-tab kbd { font: inherit; font-size: .62em; opacity: .55; padding: .1vh .7vh; border: .15vh solid currentColor; border-radius: .4vh; align-self: center; }
+/* The lit bar under the tab of the group you are in. */
+.mn-tab::after { content: ''; position: absolute; left: 18%; right: 18%; bottom: .4vh; height: .5vh; border-radius: .5vh; background: var(--zone); opacity: 0; transform: scaleX(.3);
+  box-shadow: 0 0 1.4vh var(--zone); transition: opacity .25s, transform .3s cubic-bezier(.2, .9, .25, 1); }
+.mn-tab.on { color: #fff; text-shadow: 0 0 1.2vh var(--zone); }
+.mn-tab.on::after { opacity: 1; transform: none; }
+.mn-tab.on kbd { opacity: .9; color: var(--zone); }
+.mn-tab.cur, .mn-tab:focus-visible { outline: none; border-color: var(--zone); color: #fff; background: color-mix(in srgb, var(--zone) 26%, rgba(10, 6, 30, .6));
+  box-shadow: 0 0 2.6vh color-mix(in srgb, var(--zone) 75%, transparent), inset 0 0 1.6vh color-mix(in srgb, var(--zone) 35%, transparent); }
+.mn-tab.cur::after { opacity: 0; }
+.mn-tabsep { width: .2vh; height: 3vh; margin: 0 1.2vh; background: color-mix(in srgb, var(--cyan) 40%, transparent); }
+.mn-tab.opt-tab { color: color-mix(in srgb, var(--sun) 70%, #6f679c); }
+/* While the remote is on the tabs the games step back a little. */
+.mn[data-mode='tabs'] .mn-rail { opacity: .78; }
+.mn-rail { transition: opacity .3s; }
 
 /* The rail: runs the full width, and the track slides so the highlighted tile is always in the middle. */
 .mn-rail { display: flex; align-items: center; margin: 0 -4.5vw; padding: 2vh 0 3vh; min-height: 0; overflow: hidden; perspective: 120vh; }
@@ -128,9 +141,170 @@
 
 /* The tiles rise in, one after another, when the menu first appears (their pictures move, so the tilt and glow are left alone). */
 .mn.enter .gamecard img, .mn.enter .gamecard::after { animation: mn-in .7s cubic-bezier(.2, 1, .3, 1) both; animation-delay: calc(min(var(--n, 0), 9) * .06s); }
-.mn.enter .mn-join, .mn.enter .mn-spot.first, .mn.enter .mn-zones { animation: mn-in .7s cubic-bezier(.2, 1, .3, 1) both; animation-delay: .3s; }
+.mn.enter .mn-join, .mn.enter .mn-spot.first, .mn.enter .mn-tabs { animation: mn-in .7s cubic-bezier(.2, 1, .3, 1) both; animation-delay: .3s; }
 @keyframes mn-in { from { opacity: 0; transform: translateY(5vh); } }
+/* ---- Backdrops: the Options pick one (data-bg on .mn). Neon Grid is the sky, sun and floor above; the others replace the sun and floor. ---- */
+.mn > .mn-fx { position: absolute; inset: 0; z-index: 0; overflow: hidden; display: none; }
+.mn-floor i { display: none; }
+.mn:not([data-bg='grid']) > .mn-sun { display: none; }
+
+/* Light Cycles: a Tron grid, still, with light trails riding its lines. */
+.mn[data-bg='cycles'] > .mn-sky { background:
+    radial-gradient(80vw 36vh at 50% 46%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+    linear-gradient(to bottom, #00040a 0%, #021521 45%, #06384a 55%, #00070d 55.1%, #00060b 100%); }
+.mn[data-bg='cycles'] > .mn-floor { top: 55vh; animation: none; filter: drop-shadow(0 0 .7vh color-mix(in srgb, var(--cyan) 80%, transparent));
+  background: linear-gradient(to right, var(--cyan) .4vh, transparent .4vh), linear-gradient(to bottom, var(--cyan) .4vh, transparent .4vh); background-size: 9vh 9vh; }
+.mn[data-bg='cycles'] .mn-floor i { display: block; position: absolute; left: -30%; width: 46vh; height: 1.3vh; margin-top: -.45vh; border-radius: 1vh; --c: var(--cyan);
+  background: linear-gradient(to left, #fff 0, var(--c) 8%, transparent); box-shadow: 0 0 1.6vh var(--c), 0 0 4vh var(--c); animation: mn-cycle 7s linear infinite; }
+.mn[data-bg='cycles'] .mn-floor i:nth-child(1) { top: 18vh; }
+.mn[data-bg='cycles'] .mn-floor i:nth-child(2) { top: 36vh; --c: #ff9a1f; animation: mn-cycle-back 9s linear infinite -3s; left: 120%; background: linear-gradient(to right, #fff 0, var(--c) 8%, transparent); }
+.mn[data-bg='cycles'] .mn-floor i:nth-child(3) { top: 54vh; animation-duration: 6s; animation-delay: -2s; }
+@keyframes mn-cycle { from { left: -30%; } to { left: 130%; } }
+@keyframes mn-cycle-back { from { left: 130%; } to { left: -30%; } }
+
+/* Arcade Carpet: neon squiggles, triangles and rings on dark carpet, drifting slowly. */
+.mn[data-bg='carpet'] > .mn-sky { background:
+    radial-gradient(70vw 60vh at 50% 55%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 75%), linear-gradient(to bottom, #0b0522, #14073a 60%, #0a0420); }
+.mn[data-bg='carpet'] > .mn-floor { display: none; }
+.mn[data-bg='carpet'] > .mn-fx { display: block; opacity: .3; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200' fill='none' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='18,52 54,52 36,18' stroke='%2319d9ff'/%3E%3Cpath d='M110 34 q10 -16 20 0 t20 0 t20 0' stroke='%23ff3fd0'/%3E%3Ccircle cx='158' cy='112' r='13' stroke='%23ffd23f'/%3E%3Cpath d='M26 140 l13 -16 l13 16 l13 -16 l13 16' stroke='%2339ff88'/%3E%3Cpath d='M104 168 h26 M117 155 v26' stroke='%23ff8a3c'/%3E%3Cpolygon points='76,98 90,84 104,98 90,112' stroke='%23b388ff'/%3E%3Ccircle cx='20' cy='96' r='3' fill='%23ff3fd0' stroke='none'/%3E%3Ccircle cx='174' cy='60' r='3' fill='%2319d9ff' stroke='none'/%3E%3Ccircle cx='150' cy='176' r='3' fill='%23ffd23f' stroke='none'/%3E%3Ccircle cx='60' cy='184' r='3' fill='%2339ff88' stroke='none'/%3E%3C/svg%3E"); background-size: 38vh 38vh; animation: mn-drift 70s linear infinite; }
+@keyframes mn-drift { to { background-position: 38vh 38vh; } }
+
+/* Hyperspace: stars rushing out from the middle (two copies of the field, half a cycle apart). */
+.mn[data-bg='stars'] > .mn-sky { background:
+    radial-gradient(60vw 50vh at 50% 52%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 75%), radial-gradient(circle at 50% 50%, #0a0a2a, #02020c 70%); }
+.mn[data-bg='stars'] > .mn-floor { display: none; }
+.mn[data-bg='stars'] > .mn-fx { display: block; }
+.mn[data-bg='stars'] > .mn-fx::before, .mn[data-bg='stars'] > .mn-fx::after { content: ''; position: absolute; inset: -80%; background-size: 100vh 100vh; animation: mn-warp 9s linear infinite; }
+.mn[data-bg='stars'] > .mn-fx::before { background-image:
+    radial-gradient(circle 0.24vh at 36vh 52vh, #fff3b0 45%, transparent 100%),
+    radial-gradient(circle 0.24vh at 49vh 48vh, #ffd0f4 45%, transparent 100%),
+    radial-gradient(circle 0.29vh at 5vh 72vh, #fff3b0 45%, transparent 100%),
+    radial-gradient(circle 0.13vh at 30vh 81vh, #bfefff 45%, transparent 100%),
+    radial-gradient(circle 0.24vh at 23vh 69vh, #bfefff 45%, transparent 100%),
+    radial-gradient(circle 0.15vh at 59vh 81vh, #bfefff 45%, transparent 100%),
+    radial-gradient(circle 0.2vh at 31vh 49vh, #bfefff 45%, transparent 100%),
+    radial-gradient(circle 0.18vh at 82vh 28vh, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 0.26vh at 42vh 14vh, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 0.18vh at 21vh 69vh, #ffd0f4 45%, transparent 100%),
+    radial-gradient(circle 0.13vh at 81vh 76vh, #fff3b0 45%, transparent 100%),
+    radial-gradient(circle 0.17vh at 96vh 15vh, #fff3b0 45%, transparent 100%),
+    radial-gradient(circle 0.23vh at 71vh 49vh, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 0.18vh at 59vh 27vh, #fff3b0 45%, transparent 100%),
+    radial-gradient(circle 0.27vh at 87vh 46vh, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 0.2vh at 66vh 7vh, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 0.12vh at 86vh 15vh, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 0.2vh at 79vh 36vh, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 0.34vh at 72vh 12vh, #fff3b0 45%, transparent 100%),
+    radial-gradient(circle 0.21vh at 18vh 63vh, #bfefff 45%, transparent 100%),
+    radial-gradient(circle 0.2vh at 29vh 57vh, #bfefff 45%, transparent 100%),
+    radial-gradient(circle 0.31vh at 14vh 11vh, #fff3b0 45%, transparent 100%),
+    radial-gradient(circle 0.19vh at 35vh 66vh, #fff3b0 45%, transparent 100%),
+    radial-gradient(circle 0.34vh at 26vh 76vh, #bfefff 45%, transparent 100%),
+    radial-gradient(circle 0.3vh at 74vh 72vh, #fff3b0 45%, transparent 100%),
+    radial-gradient(circle 0.15vh at 73vh 37vh, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 0.21vh at 39vh 48vh, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 0.33vh at 33vh 93vh, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 0.24vh at 46vh 28vh, #ffd0f4 45%, transparent 100%),
+    radial-gradient(circle 0.18vh at 43vh 81vh, #ffd0f4 45%, transparent 100%),
+    radial-gradient(circle 0.34vh at 78vh 23vh, #bfefff 45%, transparent 100%),
+    radial-gradient(circle 0.16vh at 93vh 21vh, #bfefff 45%, transparent 100%),
+    radial-gradient(circle 0.29vh at 84vh 16vh, #ffd0f4 45%, transparent 100%),
+    radial-gradient(circle 0.27vh at 4vh 92vh, #fff3b0 45%, transparent 100%),
+    radial-gradient(circle 0.32vh at 25vh 16vh, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 0.27vh at 27vh 79vh, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 0.19vh at 27vh 37vh, #ffd0f4 45%, transparent 100%),
+    radial-gradient(circle 0.32vh at 10vh 44vh, #bfefff 45%, transparent 100%),
+    radial-gradient(circle 0.21vh at 31vh 43vh, #fff3b0 45%, transparent 100%),
+    radial-gradient(circle 0.24vh at 83vh 51vh, #fff3b0 45%, transparent 100%),
+    radial-gradient(circle 0.25vh at 62vh 54vh, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 0.12vh at 85vh 11vh, #ffd0f4 45%, transparent 100%),
+    radial-gradient(circle 0.29vh at 58vh 27vh, #bfefff 45%, transparent 100%),
+    radial-gradient(circle 0.19vh at 81vh 39vh, #ffd0f4 45%, transparent 100%),
+    radial-gradient(circle 0.22vh at 96vh 43vh, #bfefff 45%, transparent 100%),
+    radial-gradient(circle 0.3vh at 72vh 90vh, #bfefff 45%, transparent 100%); }
+.mn[data-bg='stars'] > .mn-fx::after { animation-delay: -4.5s; background-position: 37vh 61vh; background-image:
+    radial-gradient(circle 0.17vh at 70vh 22vh, #ffd0f4 45%, transparent 100%),
+    radial-gradient(circle 0.33vh at 2vh 89vh, #ffd0f4 45%, transparent 100%),
+    radial-gradient(circle 0.34vh at 33vh 53vh, #ffd0f4 45%, transparent 100%),
+    radial-gradient(circle 0.15vh at 31vh 66vh, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 0.41vh at 48vh 92vh, #bfefff 45%, transparent 100%),
+    radial-gradient(circle 0.23vh at 22vh 42vh, #ffd0f4 45%, transparent 100%),
+    radial-gradient(circle 0.3vh at 17vh 64vh, #bfefff 45%, transparent 100%),
+    radial-gradient(circle 0.22vh at 38vh 93vh, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 0.13vh at 17vh 95vh, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 0.39vh at 55vh 9vh, #bfefff 45%, transparent 100%),
+    radial-gradient(circle 0.24vh at 53vh 54vh, #bfefff 45%, transparent 100%),
+    radial-gradient(circle 0.14vh at 14vh 16vh, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 0.42vh at 55vh 33vh, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 0.26vh at 90vh 69vh, #bfefff 45%, transparent 100%),
+    radial-gradient(circle 0.49vh at 24vh 74vh, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 0.45vh at 78vh 36vh, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 0.36vh at 5vh 17vh, #fff3b0 45%, transparent 100%),
+    radial-gradient(circle 0.46vh at 61vh 12vh, #bfefff 45%, transparent 100%),
+    radial-gradient(circle 0.15vh at 46vh 79vh, #ffd0f4 45%, transparent 100%),
+    radial-gradient(circle 0.4vh at 82vh 96vh, #bfefff 45%, transparent 100%),
+    radial-gradient(circle 0.45vh at 3vh 39vh, #ffd0f4 45%, transparent 100%),
+    radial-gradient(circle 0.19vh at 79vh 89vh, #ffd0f4 45%, transparent 100%),
+    radial-gradient(circle 0.15vh at 46vh 14vh, #bfefff 45%, transparent 100%),
+    radial-gradient(circle 0.18vh at 69vh 46vh, #fff3b0 45%, transparent 100%),
+    radial-gradient(circle 0.28vh at 47vh 91vh, #ffd0f4 45%, transparent 100%),
+    radial-gradient(circle 0.41vh at 73vh 34vh, #bfefff 45%, transparent 100%),
+    radial-gradient(circle 0.12vh at 65vh 73vh, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 0.35vh at 24vh 11vh, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 0.17vh at 76vh 94vh, #ffd0f4 45%, transparent 100%),
+    radial-gradient(circle 0.22vh at 89vh 59vh, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 0.12vh at 32vh 8vh, #ffd0f4 45%, transparent 100%),
+    radial-gradient(circle 0.33vh at 59vh 98vh, #fff3b0 45%, transparent 100%),
+    radial-gradient(circle 0.14vh at 29vh 44vh, #fff3b0 45%, transparent 100%),
+    radial-gradient(circle 0.16vh at 47vh 46vh, #bfefff 45%, transparent 100%),
+    radial-gradient(circle 0.36vh at 20vh 15vh, #fff3b0 45%, transparent 100%),
+    radial-gradient(circle 0.36vh at 50vh 15vh, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 0.25vh at 72vh 38vh, #bfefff 45%, transparent 100%),
+    radial-gradient(circle 0.19vh at 97vh 36vh, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 0.26vh at 50vh 9vh, #ffd0f4 45%, transparent 100%),
+    radial-gradient(circle 0.4vh at 39vh 29vh, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 0.39vh at 46vh 61vh, #fff3b0 45%, transparent 100%),
+    radial-gradient(circle 0.19vh at 38vh 86vh, #ffd0f4 45%, transparent 100%),
+    radial-gradient(circle 0.31vh at 45vh 83vh, #fff3b0 45%, transparent 100%),
+    radial-gradient(circle 0.16vh at 16vh 35vh, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 0.32vh at 86vh 22vh, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 0.2vh at 92vh 61vh, #fff3b0 45%, transparent 100%); }
+@keyframes mn-warp { 0% { transform: scale(.35); opacity: 0; } 18% { opacity: 1; } 100% { transform: scale(1.9); opacity: 0; } }
+
+/* Scan lines off: only the dark edge stays. Calm motion: everything in the backdrop holds still. */
+.mn[data-scan='off'] > .mn-scan { background: radial-gradient(120vw 100vh at 50% 50%, transparent 55%, rgba(0, 0, 0, .55)); }
+.mn[data-calm='on'] > .mn-floor, .mn[data-calm='on'] .mn-floor i, .mn[data-calm='on'] > .mn-fx, .mn[data-calm='on'] > .mn-fx::before, .mn[data-calm='on'] > .mn-fx::after,
+.mn[data-calm='on'] .mn-wm b, .mn[data-calm='on'] .mn-spot .go { animation: none !important; }
+.mn[data-calm='on'][data-bg='cycles'] .mn-floor i:nth-child(1) { left: 30%; }
+.mn[data-calm='on'][data-bg='cycles'] .mn-floor i:nth-child(2) { left: 62%; }
+.mn[data-calm='on'][data-bg='cycles'] .mn-floor i:nth-child(3) { left: 8%; }
+.mn[data-calm='on'][data-bg='stars'] > .mn-fx::before { transform: scale(.9); opacity: .9; }
+.mn[data-calm='on'][data-bg='stars'] > .mn-fx::after { transform: scale(1.5); opacity: .5; }
+
+/* ---- Options ---- */
+.mn-opts { position: absolute; z-index: 6; right: 4.5vw; top: 16vh; bottom: 10vh; width: 56vh; box-sizing: border-box; display: flex; flex-direction: column; gap: 1.2vh; padding: 2.6vh 2.8vh;
+  border-radius: 1.2vh; background: rgba(6, 3, 20, .93); backdrop-filter: blur(8px); border: .3vh solid var(--cyan);
+  box-shadow: 0 0 3vh color-mix(in srgb, var(--cyan) 55%, transparent), inset 0 0 3vh color-mix(in srgb, var(--cyan) 12%, transparent); animation: mn-in .35s cubic-bezier(.2, 1, .3, 1) both; }
+.mn-opts h3 { margin: 0 0 .6vh; font-family: var(--display); font-weight: 900; font-size: 3.2vh; letter-spacing: .16em; text-transform: uppercase; color: #fff;
+  text-shadow: 0 0 .5vh #fff, 0 0 1.8vh var(--cyan); }
+.mn[data-opts='open'] .mn-rail, .mn[data-opts='open'] .mn-bottom, .mn[data-opts='open'] .mn-tabs { opacity: .35; transition: opacity .3s; }
+.mn-opts .opt { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .3vh 1.6vh; padding: 1.3vh 1.8vh; border-radius: .8vh;
+  border: .25vh solid rgba(120, 220, 255, .18); background: rgba(14, 8, 40, .55); transition: background .2s, border-color .2s, box-shadow .2s; }
+.mn-opts .opt-l { font-family: var(--display); font-weight: 800; font-size: 1.9vh; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.mn-opts .opt-v { display: inline-flex; align-items: center; gap: 1.2vh; font-weight: 800; font-size: 2.6vh; color: #fff; text-align: right; }
+.mn-opts .opt-v i { font-style: normal; color: var(--cyan); opacity: .5; font-size: 3vh; }
+.mn-opts .opt-v b { font-weight: 800; }
+.mn-opts .opt-v.pill { justify-self: end; padding: .3vh 1.6vh; border-radius: 5vh; background: rgba(255, 255, 255, .1); color: var(--muted); font-size: 2.2vh; }
+.mn-opts .opt-v.pill.on { background: color-mix(in srgb, var(--cyan) 30%, transparent); color: #fff; box-shadow: 0 0 1.4vh color-mix(in srgb, var(--cyan) 60%, transparent); }
+.mn-opts .opt-n { grid-column: 1 / -1; font-size: 1.8vh; color: #b9b1de; line-height: 1.3; }
+.mn-opts .opt.sel { border-color: var(--cyan); background: color-mix(in srgb, var(--cyan) 16%, rgba(14, 8, 40, .7)); box-shadow: 0 0 2vh color-mix(in srgb, var(--cyan) 50%, transparent); }
+.mn-opts .opt.sel .opt-l { color: #fff; }
+.mn-opts .opt.sel .opt-v i { opacity: 1; }
+.mn-opts .opt.done { display: block; text-align: center; margin-top: auto; font-family: var(--display); font-weight: 800; font-size: 2.2vh; letter-spacing: .2em; text-transform: uppercase; color: var(--sun); }
+.mn-opts .opt-hint { margin: 0; text-align: center; font-size: 1.7vh; color: var(--muted); }
+.mn-opts .opt-hint b { color: var(--cyan); }
+
 @media (prefers-reduced-motion: reduce) {
-  .mn > .mn-floor, .mn-wm b, .mn-spot .go, .mn-spot, .mn.enter *, .mn.enter *::after, .mn-join .av { animation: none !important; }
+  .mn > .mn-floor, .mn-floor i, .mn > .mn-fx, .mn > .mn-fx::before, .mn > .mn-fx::after, .mn-wm b, .mn-spot .go, .mn-spot, .mn-opts, .mn.enter *, .mn.enter *::after, .mn-join .av { animation: none !important; }
   .mn-track, .mn .gamecard { transition: none; }
 }

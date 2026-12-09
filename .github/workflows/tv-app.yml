@@ -100,6 +100,21 @@ jobs:
             sips -Z 1280 -s format jpeg -s formatOptions 70 "shots/home-$g.png" --out "shots/home-$g.jpg" > /dev/null
             echo "SHOT_BEGIN home-$g"; base64 -i "shots/home-$g.jpg" | fold -w 1000; echo "SHOT_END home-$g"
           done
+          # The menu's other backdrops and its Options (GN_HOME_BG, GN_HOME_OPTIONS: see HomeView.swift).
+          for bg in cycles carpet stars; do
+            xcrun simctl terminate "$UDID" "$BUNDLE" 2>/dev/null || true
+            SIMCTL_CHILD_GN_HOME_FOCUS=jeopardy SIMCTL_CHILD_GN_HOME_BG=$bg xcrun simctl launch "$UDID" "$BUNDLE"
+            sleep 10
+            xcrun simctl io "$UDID" screenshot "shots/home-bg-$bg.png"
+            sips -Z 1280 -s format jpeg -s formatOptions 70 "shots/home-bg-$bg.png" --out "shots/home-bg-$bg.jpg" > /dev/null
+            echo "SHOT_BEGIN home-bg-$bg"; base64 -i "shots/home-bg-$bg.jpg" | fold -w 1000; echo "SHOT_END home-bg-$bg"
+          done
+          xcrun simctl terminate "$UDID" "$BUNDLE" 2>/dev/null || true
+          SIMCTL_CHILD_GN_HOME_FOCUS=feud SIMCTL_CHILD_GN_HOME_OPTIONS=1 xcrun simctl launch "$UDID" "$BUNDLE"
+          sleep 10
+          xcrun simctl io "$UDID" screenshot "shots/home-options.png"
+          sips -Z 1280 -s format jpeg -s formatOptions 70 "shots/home-options.png" --out "shots/home-options.jpg" > /dev/null
+          echo "SHOT_BEGIN home-options"; base64 -i "shots/home-options.jpg" | fold -w 1000; echo "SHOT_END home-options"
           # Jeopardy's lobby, the screen everyone sees while joining (it starts a real room on the relay).
           xcrun simctl terminate "$UDID" "$BUNDLE" 2>/dev/null || true
           SIMCTL_CHILD_GN_HOME_OPEN=jeopardy xcrun simctl launch "$UDID" "$BUNDLE"
