@@ -1,52 +1,71 @@
-// How the main menu groups the games into folders. Plain data, shared by the website's TV menu (menu.js) and checked by
-// test/menu-groups.test.js against the list of games. The Apple TV app has the same grouping in
-// tv-app/FamilyGameNight/Home/FamilyGame.swift (GameFolder); keep the two in step.
+// How the main menu sorts the games into zones. The menu is one neon rail of every game, in zone order; the zone of the
+// highlighted game lights up above it, and Up and Down jump from one zone to the next. Plain data, shared by the website's
+// TV menu (menu.js) and checked by test/menu-groups.test.js against the list of games. The Apple TV app has the same zones
+// in tv-app/FamilyGameNight/Home/FamilyGame.swift (GameZone); keep the two in step.
 //
-// A game that is in no folder still shows on the menu as a tile of its own, so a new game is never lost; add it to a
-// folder here (and in FamilyGame.swift) to tidy it away.
+// A game that is in no zone still shows on the menu, at the end under "More", so a new game is never lost; add it to a
+// zone here (and in FamilyGame.swift) to place it.
 
-/** The folders, in the order they appear. `games` is the order inside the folder. */
-export const FOLDERS = {
+/** The zones, in the order they appear. `games` is the order inside the zone. */
+export const ZONES = {
+  music: {
+    title: 'Music', accent: '#b388ff',
+    games: ['singo'],
+    blurb: 'Name that tune: Singo Night.',
+  },
   trivia: {
-    title: 'Trivia', accent: '#3b73ff',
+    title: 'Trivia', accent: '#19d9ff',
     games: ['jeopardy', 'feud', 'piechase', 'nobrainer'],
     blurb: 'Questions and answers: Jeopardy, Family Feud, Pie Chase and No-Brainer.',
   },
   party: {
-    title: 'Party Games', accent: '#ff4fa3',
+    title: 'Party', accent: '#ff3fd0',
     games: ['spynight', 'clue', 'guysvsgals', 'overunder'],
     blurb: 'The group against each other: secret spies, the Clue mystery, Guys against Gals and More or Less.',
   },
   cards: {
-    title: 'Card Games', accent: '#e53935',
+    title: 'Cards', accent: '#ff5a3c',
     games: ['lastcard', 'cardgolf'],
     blurb: 'Hands on your phone and the table on the TV: Last Card and Card Golf.',
   },
   twoplayer: {
-    title: 'Two Players', accent: '#2fa845',
+    title: '2 Player', accent: '#39ff88',
     games: ['connectfour', 'reversi', 'battleship', 'guesswho'],
     blurb: 'Head to head: Connect Four, Reversi, Battleship and Guess Who.',
   },
 };
 
-/** The top of the menu, in order: a game on its own (Singo Night, which has no website page), or a folder. */
-const TOP = [{ game: 'singo' }, { folder: 'trivia' }, { folder: 'party' }, { folder: 'cards' }, { folder: 'twoplayer' }];
+/** Where a game that is in no zone goes. */
+export const MORE = { title: 'More', accent: '#ffd23f', blurb: 'Everything else.' };
+
+/** The zone ids in menu order. */
+const ORDER = ['music', 'trivia', 'party', 'cards', 'twoplayer'];
+
+/** A zone's title, colour and blurb (the "more" zone has no entry in ZONES). */
+export const zoneInfo = (id) => (id === 'more' ? MORE : ZONES[id]);
 
 /**
- * The tiles at the top of the menu for the games that can be played: each folder with the games of it that are
- * available (a folder with none is left out), then any game that is in no folder.
+ * The games that can be played, in menu order, each with its zone: every zone's games that are available (a zone with
+ * none is left out), then any game that is in no zone, under "more".
  * @param ids the ids of the available games
- * @returns [{ game: id } | { folder: id, games: [id] }]
+ * @returns [{ id, zone }]
  */
-export function topLevel(ids) {
+export function menuGames(ids) {
   const have = new Set(ids);
-  const grouped = new Set(Object.values(FOLDERS).flatMap((f) => f.games));
+  const placed = new Set(Object.values(ZONES).flatMap((z) => z.games));
   const out = [];
-  for (const t of TOP) {
-    if (t.game) { if (have.has(t.game)) out.push({ game: t.game }); continue; }
-    const games = FOLDERS[t.folder].games.filter((id) => have.has(id));
-    if (games.length) out.push({ folder: t.folder, games });
-  }
-  for (const id of ids) if (!grouped.has(id) && !TOP.some((t) => t.game === id)) out.push({ game: id });
+  for (const zone of ORDER) for (const id of ZONES[zone].games) if (have.has(id)) out.push({ id, zone });
+  for (const id of ids) if (!placed.has(id)) out.push({ id, zone: 'more' });
+  return out;
+}
+
+/** The zones of a menu list, in order, with the position of each one's first game: [{ zone, first, count }]. */
+export function zonesOf(list) {
+  const out = [];
+  list.forEach((g, i) => {
+    const last = out[out.length - 1];
+    if (last && last.zone === g.zone) last.count += 1;
+    else out.push({ zone: g.zone, first: i, count: 1 });
+  });
   return out;
 }

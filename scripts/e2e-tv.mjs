@@ -193,25 +193,29 @@ async function checkFeud() {
   const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 720 } });
   const tv2 = await ctx2.newPage(); watch(tv2, 'tv2');
   await tv2.goto(`${base}/tv`);
-  // The games are in folders: Trivia, Party Games, Card Games and Two Players.
-  await until(async () => (await tv2.locator('.gamepick button').count()) === 4, 'the four game folders on a fresh TV');
+  // Every game is on one rail, in zones: Trivia, Party, Cards and 2 Player (Singo Night has no website page).
+  await until(async () => (await tv2.locator('.gamepick button').count()) === 14, 'all fourteen games on the rail of a fresh TV');
   await until(async () => (await tv2.locator('.mn-join .roomcode').count()) > 0, 'the room code on the main menu');
-  // A TV remote in a TV's browser sends arrow keys: they move the highlight (Enter opens a folder or a game).
-  await until(async () => (await tv2.locator('.gamecard.sel').getAttribute('aria-label')) === 'Trivia', 'Trivia highlighted first');
+  const lit = async () => (await tv2.locator('.mn-zone.on b').textContent()).trim();
+  const sel = async () => tv2.locator('.gamecard.sel').getAttribute('aria-label');
+  // A TV remote in a TV's browser sends arrow keys: Left and Right move along the rail, Up and Down jump a zone, Enter plays.
+  await until(async () => (await sel()) === 'Jeopardy' && (await lit()) === 'Trivia', 'Jeopardy highlighted first, in the Trivia zone');
   await tv2.keyboard.press('ArrowRight');
-  await until(async () => (await tv2.locator('.gamecard.sel').getAttribute('aria-label')) === 'Party Games', 'the right arrow highlighting Party Games');
-  await tv2.keyboard.press('ArrowLeft');
+  await until(async () => (await sel()) === 'Family Feud', 'the right arrow highlighting Family Feud');
+  if (!/Two teams/.test(await tv2.locator('.mn-spot').innerText())) fail('the info card did not follow the highlight');
+  await tv2.keyboard.press('ArrowDown');
+  await until(async () => (await sel()) === 'Spy Night' && (await lit()) === 'Party', 'the down arrow jumping to the Party zone');
+  await tv2.keyboard.press('ArrowDown'); await tv2.keyboard.press('ArrowDown');
+  await until(async () => (await sel()) === 'Connect Four' && (await lit()) === '2 Player', 'two more down arrows reaching the 2 Player zone');
+  await tv2.keyboard.press('ArrowDown');
+  await until(async () => (await sel()) === 'Connect Four', 'the down arrow staying on the last zone');
+  for (let i = 0; i < 3; i++) await tv2.keyboard.press('ArrowUp');
+  await until(async () => (await sel()) === 'Jeopardy', 'three up arrows back to Jeopardy');
   await tv2.waitForTimeout(1500);   // let the entrance animation finish
   await shot(tv2, 'main-menu');
-  await tv2.keyboard.press('Enter');
-  await until(async () => (await tv2.locator('.gamepick button').count()) === 4 && (await tv2.locator('.gamecard.sel').getAttribute('aria-label')) === 'Jeopardy', 'the Trivia folder open with Jeopardy highlighted');
   await tv2.keyboard.press('ArrowRight');
-  await until(async () => (await tv2.locator('.gamecard.sel').getAttribute('aria-label')) === 'Family Feud', 'the right arrow highlighting Family Feud');
+  await until(async () => (await sel()) === 'Family Feud', 'the right arrow highlighting Family Feud again');
   await shot(tv2, 'main-menu-feud');
-  await tv2.keyboard.press('Escape');
-  await until(async () => (await tv2.locator('.gamecard.sel').getAttribute('aria-label')) === 'Trivia', 'Escape going back out to the folders, on Trivia');
-  await tv2.keyboard.press('Enter');
-  await until(async () => (await tv2.locator('.gamecard.sel').getAttribute('aria-label')) === 'Jeopardy', 'the Trivia folder open again');
   // The theme loops on the main menu too, once a click has let the browser play sound.
   await tv2.mouse.click(5, 5);
   await until(async () => (await tv2.evaluate(async () => (await import('/audio.js')).audio.musicOwner)) === 'lobby:', 'the theme music on the main menu', 15000);
