@@ -27,8 +27,8 @@ buzzer connection. A game supplies its rules and its screens.
 3. **Register it** in `games/index.js`. The host page then offers it in the game
    picker, and `/editor?game=<id>` edits its content, stored under `data/<id>/`.
 
-4. **Put it in a menu folder.** The TV's main menu groups games into folders (Trivia, Party Games, Card Games,
-   Two Players). Add the game to `FOLDERS` in `public/menu-groups.js` and to `GameFolder.games` in
-   `tv-app/FamilyGameNight/Home/FamilyGame.swift`; `npm test` fails until every game is in one.
+4. **Put it in a menu zone.** The TV's main menu is one neon rail of every game, in zones (Music, Trivia, Party, Cards,
+   2 Player). Add the game to `ZONES` in `public/menu-groups.js` and to `GameZone.games` in
+   `tv-app/FamilyGameNight/Home/FamilyGame.swift`; `npm test` fails until every game is in a zone.
 
 After adding a game, rebuild the engine for the Apple TV app (see [ONLINE.md](ONLINE.md)): `engine/jsc/entry.js` picks the game up from `games/index.js`.

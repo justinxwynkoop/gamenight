@@ -1,17 +1,19 @@
 import SwiftUI
 
-/// The first screen: pick a game. Moving the remote highlights a tile (it
-/// grows and the background changes colour); clicking opens the game, or a folder of games (Menu goes back out).
+/// The first screen: pick a game. Every game is a tile on one neon rail, in zones (Music, Trivia, Party, Cards, 2 Player).
+/// Moving the remote slides the rail under the focused tile, which grows and glows in its colour while the background
+/// takes it too; up and down jump to the next zone; clicking opens the game. What the focused game is, how many play and
+/// what it needs are in a fixed panel under the rail.
 struct HomeView: View {
     @State private var selected: FamilyGame?
-    /// The folder being looked into; nil at the top of the menu.
-    @State private var openFolder: GameFolder?
     /// The game last opened, so focus returns to its tile when you come back.
     @State private var lastOpened: FamilyGame?
-    @FocusState private var focused: HomeItem?
+    @FocusState private var focused: FamilyGame?
     /// Play/Pause on the remote turns the menu's theme music off and on; remembered between launches.
     @AppStorage("menuMusicOn") private var musicOn = true
     @State private var appeared = false
+
+    private let games = FamilyGame.menuOrder
 
     var body: some View {
         ZStack {
@@ -26,16 +28,8 @@ struct HomeView: View {
         .animation(.easeInOut(duration: 0.25), value: selected)
     }
 
-    /// The tiles on show: the top of the menu, or the games in the open folder.
-    private var items: [HomeItem] { openFolder.map { $0.games.map(HomeItem.game) } ?? HomeItem.top }
-
-    /// Menu goes back out of an open folder; with none open there is no action, so Menu leaves the app as usual.
-    private var exitAction: (() -> Void)? {
-        guard openFolder != nil else { return nil }
-        return { closeFolder() }
-    }
-
-    private var highlighted: HomeItem { focused ?? lastOpened.map(HomeItem.game) ?? items[0] }
+    private var highlighted: FamilyGame { focused ?? lastOpened ?? games[0] }
+    private var highlightedIndex: Int { games.firstIndex(of: highlighted) ?? 0 }
 
     private var menu: some View {
         ZStack {
@@ -43,143 +37,140 @@ struct HomeView: View {
 
             VStack(spacing: 0) {
                 title
-                    .padding(.top, 24)
+                    .padding(.top, 22)
                     .opacity(appeared ? 1 : 0)
                     .offset(y: appeared ? 0 : -40)
 
-                Spacer(minLength: 12)
+                ZoneStrip(current: highlighted.zone)
+                    .padding(.top, 16)
+                    .opacity(appeared ? 1 : 0)
 
-                VStack(spacing: FamilyGame.rowSpacing) {
-                    ForEach(Array(FamilyGame.rows(of: items).enumerated()), id: \.offset) { rowIndex, row in
-                        HStack(spacing: FamilyGame.cardSpacing) {
-                            ForEach(row) { item in
-                                let index = items.firstIndex(of: item) ?? 0
-                                Button { open(item) } label: { TileCard(item: item, width: FamilyGame.cardWidth(count: items.count)) }
-                                    .buttonStyle(TileButtonStyle())
-                                    .focused($focused, equals: item)
-                                    .accessibilityLabel(item.title)
-                                    .anchorPreference(key: TileFrames.self, value: .bounds) { [item: $0] }
-                                    .opacity(appeared ? 1 : 0)
-                                    .offset(y: appeared ? 0 : 80)
-                                    .animation(.spring(response: 0.6, dampingFraction: 0.8).delay(0.15 + Double(index) * 0.1), value: appeared)
-                            }
-                        }
-                        .offset(x: FamilyGame.rowShift(rowIndex, count: items.count))
-                    }
+                rail
+
+                ZStack {
+                    InfoPanel(game: highlighted)
+                        .id(highlighted)
+                        .transition(.opacity)
                 }
-                // A new set of tiles when a folder opens or closes, so they come in fresh.
-                .id(openFolder)
-
-                Spacer(minLength: 12)
+                .animation(.easeInOut(duration: 0.2), value: highlighted)
+                .padding(.horizontal, 80)
+                .opacity(appeared ? 1 : 0)
 
                 footer
-                    .padding(.top, 14)
-                    .padding(.bottom, 14)
-            }
-            .padding(.horizontal, 80)
-            .overlayPreferenceValue(TileFrames.self) { frames in
-                GeometryReader { proxy in
-                    if appeared, let item = focused, let anchor = frames[item] {
-                        tooltip(for: item, tile: proxy[anchor], in: proxy.size)
-                    }
-                }
-                .animation(.easeInOut(duration: 0.2), value: focused)
+                    .padding(.top, 16)
+                    .padding(.bottom, 16)
             }
         }
         .onAppear {
-            // A game inside a folder: show the folder it is in.
-            if openFolder == nil, case .game(let game)? = Self.focusForScreenshots ?? lastOpened.map(HomeItem.game) {
-                openFolder = GameFolder.containing(game)
-            }
-            focused = Self.focusForScreenshots ?? lastOpened.map(HomeItem.game) ?? items.first
+            focused = Self.focusForScreenshots ?? lastOpened ?? games.first
             // The CI screenshot job launches with GN_HOME_OPEN=<game> to picture that game's lobby.
-            if let game = Self.openForScreenshots, lastOpened == nil { open(.game(game)) }
+            if let game = Self.openForScreenshots, lastOpened == nil { open(game) }
             withAnimation(.easeOut(duration: 0.7)) { appeared = true }
             if musicOn { MenuMusic.shared.start() }
         }
-        // Menu goes back out of a folder; at the top it still leaves the app as usual.
-        .onExitCommand(perform: exitAction)
         .onPlayPauseCommand {
             musicOn.toggle()
             if musicOn { MenuMusic.shared.start() } else { MenuMusic.shared.stop() }
         }
-    }
-
-    /// The pop-up for the focused tile: below it for the top half of the rows, above it for the bottom half, kept on screen.
-    @ViewBuilder
-    private func tooltip(for item: HomeItem, tile: CGRect, in size: CGSize) -> some View {
-        let width = GameTooltip.width
-        let left = min(max(tile.midX - width / 2, 0), size.width - width)
-        let row = FamilyGame.rows(of: items).firstIndex(where: { $0.contains(item) }) ?? 0
-        let below = FamilyGame.tooltipBelow(row: row, count: items.count)
-        let gap = tile.height * 0.06 + 14   // the focused tile is drawn a little larger than its frame
-        Group {
-            switch item {
-            case .game(let game): GameTooltip(game: game)
-            case .folder(let folder): FolderTooltip(folder: folder)
+        // Up and down have no tile to move to on a single rail, so they jump to the first game of the next zone.
+        .onMoveCommand { direction in
+            switch direction {
+            case .up: jumpZone(-1)
+            case .down: jumpZone(1)
+            default: break
             }
         }
-        .padding(.leading, left)
-        .padding(below ? .top : .bottom, below ? tile.maxY + gap : size.height - tile.minY + gap)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: below ? .topLeading : .bottomLeading)
-        .transition(.opacity)
-        .id(item)
-        .allowsHitTesting(false)
+    }
+
+    /// The rail: all the games side by side, scrolled so the focused tile is in the middle. Tiles away from the middle turn
+    /// to face it a little, like the sides of a cover-flow.
+    private var rail: some View {
+        GeometryReader { geo in
+            ScrollViewReader { proxy in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: FamilyGame.railSpacing) {
+                        ForEach(Array(games.enumerated()), id: \.offset) { index, game in
+                            Button { open(game) } label: { RailTile(game: game) }
+                                .buttonStyle(RailButtonStyle(accent: game.accent))
+                                .focused($focused, equals: game)
+                                .id(game)
+                                .accessibilityLabel(game.title)
+                                .rotation3DEffect(.degrees(tilt(index)), axis: (x: 0, y: 1, z: 0), perspective: 0.5)
+                                .animation(.spring(response: 0.45, dampingFraction: 0.85), value: highlighted)
+                                .opacity(appeared ? 1 : 0)
+                                .offset(y: appeared ? 0 : 80)
+                                .animation(.spring(response: 0.6, dampingFraction: 0.8).delay(0.15 + Double(min(index, 8)) * 0.07), value: appeared)
+                        }
+                    }
+                    // Room at both ends so the first and last tiles can reach the middle.
+                    .padding(.horizontal, max(0, (geo.size.width - FamilyGame.railTileWidth) / 2))
+                    .padding(.vertical, 18)
+                }
+                .onChange(of: focused) { _, game in
+                    guard let game else { return }
+                    withAnimation(.easeOut(duration: 0.35)) { proxy.scrollTo(game, anchor: .center) }
+                }
+            }
+        }
+        .frame(height: 410)
+    }
+
+    /// How far a tile on the rail is turned: none in the middle, more the further away, up to three tiles' worth.
+    private func tilt(_ index: Int) -> Double {
+        -Double(max(-3, min(3, index - highlightedIndex))) * 11
+    }
+
+    /// Moves focus to the first game of the zone before (-1) or after (1) the one that has it.
+    private func jumpZone(_ step: Int) {
+        var starts: [Int] = []
+        for (i, game) in games.enumerated() where i == 0 || games[i - 1].zone != game.zone { starts.append(i) }
+        guard let here = starts.lastIndex(where: { $0 <= highlightedIndex }) else { return }
+        focused = games[starts[max(0, min(starts.count - 1, here + step))]]
     }
 
     private var title: some View {
-        VStack(spacing: 2) {
-            Text(openFolder?.title.uppercased() ?? "FAMILY")
-                .font(.system(size: 28, weight: .heavy))
-                .tracking(20)
-                .foregroundStyle(Color(red: 1.0, green: 0.84, blue: 0.35))
-            Text("Game Night")
-                .font(.system(size: 88, weight: .black, design: .rounded))
-                .foregroundStyle(LinearGradient(colors: [.white, Color(red: 1.0, green: 0.86, blue: 0.45)],
-                                                startPoint: .top, endPoint: .bottom))
-                .shadow(color: highlighted.accent.opacity(0.9), radius: 30)
-                .shadow(color: .black.opacity(0.5), radius: 4, y: 6)
+        HStack(alignment: .firstTextBaseline, spacing: 24) {
+            Text("FAMILY")
+                .font(.system(size: 54, weight: .heavy, design: .monospaced))
+                .tracking(8)
+                .foregroundStyle(Color(red: 0.10, green: 0.85, blue: 1.0))
+                .shadow(color: Color(red: 0.10, green: 0.85, blue: 1.0).opacity(0.9), radius: 18)
+            Text("GAME NIGHT")
+                .font(.system(size: 78, weight: .black, design: .monospaced))
+                .tracking(6)
+                .foregroundStyle(.white)
+                .shadow(color: .white.opacity(0.6), radius: 4)
+                .shadow(color: Color(red: 1.0, green: 0.25, blue: 0.82), radius: 22)
+                .shadow(color: Color(red: 1.0, green: 0.25, blue: 0.82).opacity(0.8), radius: 50)
         }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
     }
 
     private var footer: some View {
         HStack(spacing: 40) {
-            Label(openFolder == nil ? "Select a game to play" : "Select a game", systemImage: "hand.tap")
-            if openFolder != nil {
-                Label("Menu: back to all games", systemImage: "chevron.backward")
-            }
+            Label("Select to play", systemImage: "hand.tap")
+            Label("Browse", systemImage: "arrow.left.and.right")
+            Label("Jump zone", systemImage: "arrow.up.and.down")
             Label(musicOn ? "Music on" : "Music off", systemImage: musicOn ? "music.note" : "speaker.slash")
                 .contentTransition(.opacity)
             Text("Play/Pause: music on or off")
         }
         .font(.system(size: 22, weight: .medium))
-        .foregroundStyle(.white.opacity(0.45))
+        .foregroundStyle(.white.opacity(0.55))
     }
 
-    /// The CI screenshot job launches the app with GN_HOME_FOCUS=<game> to picture each card highlighted.
+    /// The CI screenshot job launches the app with GN_HOME_FOCUS=<game> to picture each tile highlighted.
     private static let openForScreenshots: FamilyGame? =
         ProcessInfo.processInfo.environment["GN_HOME_OPEN"].flatMap(FamilyGame.init(rawValue:))
 
-    private static let focusForScreenshots: HomeItem? =
-        ProcessInfo.processInfo.environment["GN_HOME_FOCUS"].flatMap(HomeItem.init(name:))
+    private static let focusForScreenshots: FamilyGame? =
+        ProcessInfo.processInfo.environment["GN_HOME_FOCUS"].flatMap(FamilyGame.init(rawValue:))
 
-    private func open(_ item: HomeItem) {
-        switch item {
-        case .folder(let folder):
-            openFolder = folder
-            // The new tiles aren't there yet; focus the first one once they are.
-            DispatchQueue.main.async { focused = folder.games.first.map(HomeItem.game) }
-        case .game(let game):
-            MenuMusic.shared.stop()
-            lastOpened = game
-            selected = game
-        }
-    }
-
-    private func closeFolder() {
-        guard let folder = openFolder else { return }
-        openFolder = nil
-        DispatchQueue.main.async { focused = .folder(folder) }
+    private func open(_ game: FamilyGame) {
+        MenuMusic.shared.stop()
+        lastOpened = game
+        selected = game
     }
 
     private func close() {
@@ -188,145 +179,139 @@ struct HomeView: View {
     }
 }
 
-/// One tile on the menu: a game's logo art, or a folder (a collage of the games in it). The name, description and facts
-/// of a game are in the pop-up over the focused tile.
-private struct TileCard: View {
-    let item: HomeItem
-    let width: CGFloat
+/// The zones across the top: the one the highlighted game is in lights up.
+private struct ZoneStrip: View {
+    let current: GameZone?
+
+    var body: some View {
+        HStack(spacing: 16) {
+            ForEach(GameZone.allCases) { zone in
+                let on = zone == current
+                HStack(spacing: 10) {
+                    Text(zone.title.uppercased())
+                        .font(.system(size: 24, weight: .heavy, design: .monospaced))
+                        .tracking(3)
+                    Text("\(zone.games.count)")
+                        .font(.system(size: 20, weight: .bold, design: .monospaced))
+                        .opacity(0.7)
+                }
+                .foregroundStyle(on ? Color.white : zone.accent.opacity(0.55))
+                .padding(.horizontal, 22)
+                .padding(.vertical, 8)
+                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(zone.accent.opacity(on ? 0.28 : 0.06)))
+                .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(zone.accent.opacity(on ? 1 : 0.35), lineWidth: 2))
+                .shadow(color: zone.accent.opacity(on ? 0.8 : 0), radius: 16)
+                .animation(.easeOut(duration: 0.25), value: on)
+            }
+        }
+    }
+}
+
+/// One game on the rail: its logo art in a neon frame, and a bar under it in its zone's colour.
+private struct RailTile: View {
+    let game: FamilyGame
     @Environment(\.isFocused) private var isFocused
 
     var body: some View {
-        Group {
-            switch item {
-            case .game(let game): GameCard(game: game, width: width)
-            case .folder(let folder): FolderCard(folder: folder, width: width)
-            }
+        let width = FamilyGame.railTileWidth
+        let zone = game.zone?.accent ?? Color(red: 1.0, green: 0.82, blue: 0.25)
+        VStack(spacing: 22) {
+            Image(game.tileImage)
+                .resizable()
+                .aspectRatio(contentMode: .fill)
+                .frame(width: width, height: width * FamilyGame.tileAspect)
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        .strokeBorder(isFocused ? Color.white.opacity(0.92) : Color.white.opacity(0.18), lineWidth: isFocused ? 6 : 2)
+                )
+            Capsule()
+                .fill(zone)
+                .frame(width: isFocused ? width : width * 0.8, height: 6)
+                .opacity(isFocused ? 1 : 0.55)
+                .shadow(color: zone, radius: isFocused ? 10 : 4)
         }
-        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .strokeBorder(.white.opacity(isFocused ? 0.9 : 0.12), lineWidth: isFocused ? 5 : 2)
-        )
     }
 }
 
-private struct GameCard: View {
-    let game: FamilyGame
-    let width: CGFloat
+/// Grows and lights the tile that has focus in its own colour; dims the others.
+private struct RailButtonStyle: ButtonStyle {
+    let accent: Color
 
-    var body: some View {
-        Image(game.tileImage)
-            .resizable()
-            .aspectRatio(contentMode: .fill)
-            .frame(width: width, height: width * FamilyGame.tileAspect)
-            .clipped()
-    }
-}
-
-/// A folder's tile: the art of the games in it in a grid, with the folder's name underneath.
-private struct FolderCard: View {
-    let folder: GameFolder
-    let width: CGFloat
-
-    private var height: CGFloat { width * FamilyGame.tileAspect }
-    private var columns: Int { folder.games.count <= 3 ? max(folder.games.count, 1) : (folder.games.count == 4 ? 2 : 3) }
-    private var rows: Int { (folder.games.count + columns - 1) / columns }
-    /// The games split into the rows of the grid.
-    private var gridRows: [[FamilyGame]] {
-        stride(from: 0, to: folder.games.count, by: columns).map { Array(folder.games[$0 ..< min($0 + columns, folder.games.count)]) }
+    func makeBody(configuration: Configuration) -> some View {
+        Body(label: configuration.label, accent: accent)
     }
 
-    var body: some View {
-        let gap: CGFloat = 8
-        let inset: CGFloat = width * 0.045
-        let nameHeight: CGFloat = height * 0.2
-        let areaWidth = width - inset * 2
-        let areaHeight = height - inset - nameHeight - gap
-        // The biggest tile that fits the grid, keeping the tiles' shape.
-        let byWidth = (areaWidth - CGFloat(columns - 1) * gap) / CGFloat(columns)
-        let byHeight = ((areaHeight - CGFloat(rows - 1) * gap) / CGFloat(rows)) / FamilyGame.tileAspect
-        let tile = min(byWidth, byHeight)
-        ZStack {
-            LinearGradient(colors: [folder.accent.opacity(0.75), folder.accent.opacity(0.25), .black.opacity(0.85)],
-                           startPoint: .topLeading, endPoint: .bottomTrailing)
-            VStack(spacing: gap) {
-                ForEach(Array(gridRows.enumerated()), id: \.offset) { _, rowGames in
-                    HStack(spacing: gap) {
-                        ForEach(rowGames) { game in
-                            Image(game.tileImage)
-                                .resizable()
-                                .aspectRatio(contentMode: .fill)
-                                .frame(width: tile, height: tile * FamilyGame.tileAspect)
-                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        }
-                    }
-                }
-                HStack(alignment: .firstTextBaseline) {
-                    Text(folder.title)
-                        .font(.system(size: height * 0.12, weight: .heavy, design: .rounded))
-                    Spacer()
-                    Text("\(folder.games.count) games")
-                        .font(.system(size: height * 0.075, weight: .semibold))
-                        .opacity(0.85)
-                }
-                .foregroundStyle(.white)
-                .frame(width: areaWidth, height: nameHeight)
-            }
-            .padding(.top, inset)
-            .frame(width: width, height: height, alignment: .top)
+    private struct Body<Label: View>: View {
+        let label: Label
+        let accent: Color
+        @Environment(\.isFocused) private var isFocused
+
+        var body: some View {
+            label
+                .scaleEffect(isFocused ? 1.14 : 0.9)
+                .brightness(isFocused ? 0.03 : -0.32)
+                .saturation(isFocused ? 1 : 0.75)
+                .shadow(color: isFocused ? accent.opacity(0.85) : Color.black.opacity(0.4), radius: isFocused ? 34 : 10, y: isFocused ? 4 : 8)
+                .shadow(color: isFocused ? accent.opacity(0.5) : Color.clear, radius: 80)
+                .animation(.spring(response: 0.3, dampingFraction: 0.75), value: isFocused)
         }
-        .frame(width: width, height: height)
     }
 }
 
-/// Where each tile is on screen, so the pop-up can sit next to the one that has focus.
-private struct TileFrames: PreferenceKey {
-    static var defaultValue: [HomeItem: Anchor<CGRect>] = [:]
-    static func reduce(value: inout [HomeItem: Anchor<CGRect>], nextValue: () -> [HomeItem: Anchor<CGRect>]) {
-        value.merge(nextValue()) { _, new in new }
-    }
-}
-
-/// The pop-up: the game's name, what it is, how many play, whether it needs a host and who needs a phone.
-private struct GameTooltip: View {
-    static let width: CGFloat = 640
+/// What the focused game is, in a fixed panel: its zone, name and description, and how many play, whether it needs a host
+/// and who needs a phone.
+private struct InfoPanel: View {
     let game: FamilyGame
 
     var body: some View {
         let facts = game.facts
-        VStack(alignment: .leading, spacing: 12) {
-            Text(game.title)
-                .font(.system(size: 38, weight: .bold))
-            Text(game.blurb)
-                .font(.system(size: 25, weight: .medium))
-                .foregroundStyle(.white.opacity(0.9))
-                .fixedSize(horizontal: false, vertical: true)
-            Divider().overlay(.white.opacity(0.25)).padding(.vertical, 2)
-            fact("person.3.fill", facts.players)
-            fact(facts.host.icon, facts.host.text)
-            VStack(alignment: .leading, spacing: 2) {
-                fact(facts.devices.icon, facts.devices.text)
-                Text(facts.devicesNote)
-                    .font(.system(size: 20, weight: .regular))
-                    .foregroundStyle(.white.opacity(0.7))
+        HStack(alignment: .top, spacing: 44) {
+            VStack(alignment: .leading, spacing: 12) {
+                if let zone = game.zone {
+                    Text(zone.title.uppercased())
+                        .font(.system(size: 20, weight: .heavy, design: .monospaced))
+                        .tracking(4)
+                        .foregroundStyle(zone.accent)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 4)
+                        .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(zone.accent, lineWidth: 2))
+                }
+                Text(game.title.uppercased())
+                    .font(.system(size: 44, weight: .black, design: .monospaced))
+                    .tracking(2)
+                    .shadow(color: game.accent, radius: 14)
+                Text(game.blurb)
+                    .font(.system(size: 25, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.9))
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.leading, 46)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            VStack(alignment: .leading, spacing: 10) {
+                fact("person.3.fill", facts.players)
+                fact(facts.host.icon, facts.host.text)
+                VStack(alignment: .leading, spacing: 2) {
+                    fact(facts.devices.icon, facts.devices.text)
+                    Text(facts.devicesNote)
+                        .font(.system(size: 20, weight: .regular))
+                        .foregroundStyle(.white.opacity(0.7))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.leading, 46)
+                }
+            }
+            .frame(width: 600, alignment: .leading)
         }
         .foregroundStyle(.white)
-        .padding(26)
-        .frame(width: Self.width, alignment: .leading)
-        .background(
-            ZStack {
-                RoundedRectangle(cornerRadius: 26, style: .continuous).fill(.black.opacity(0.84))
-                RoundedRectangle(cornerRadius: 26, style: .continuous).fill(game.accent.opacity(0.4))
-            }
-        )
-        .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(.white.opacity(0.35), lineWidth: 2))
-        .shadow(color: .black.opacity(0.6), radius: 30, y: 12)
+        .padding(.horizontal, 36)
+        .padding(.vertical, 24)
+        .frame(maxWidth: .infinity, minHeight: 262, alignment: .topLeading)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color(red: 0.03, green: 0.015, blue: 0.10).opacity(0.92)))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(game.accent, lineWidth: 3))
+        .shadow(color: game.accent.opacity(0.55), radius: 28)
     }
 
-    /// One line of the pop-up: an SF Symbol in the game's colour and a short sentence.
+    /// One line of the panel: an SF Symbol in the game's colour and a short sentence.
     private func fact(_ icon: String, _ text: String) -> some View {
         HStack(spacing: 14) {
             Image(systemName: icon)
@@ -336,49 +321,6 @@ private struct GameTooltip: View {
                 .frame(width: 32)
             Text(text).font(.system(size: 26, weight: .semibold))
         }
-    }
-}
-
-/// The pop-up for a folder: its name, what is in it, and how many play each game.
-private struct FolderTooltip: View {
-    let folder: GameFolder
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(folder.title)
-                .font(.system(size: 38, weight: .bold))
-            Text(folder.blurb)
-                .font(.system(size: 25, weight: .medium))
-                .foregroundStyle(.white.opacity(0.9))
-                .fixedSize(horizontal: false, vertical: true)
-            Divider().overlay(.white.opacity(0.25)).padding(.vertical, 2)
-            ForEach(folder.games) { game in
-                HStack(spacing: 14) {
-                    Image(systemName: "gamecontroller.fill")
-                        .font(.system(size: 22, weight: .bold))
-                        .foregroundStyle(folder.accent)
-                        .brightness(0.55)
-                        .frame(width: 32)
-                    Text(game.title).font(.system(size: 26, weight: .semibold))
-                    Spacer(minLength: 8)
-                    Text(game.facts.players)
-                        .font(.system(size: 20, weight: .regular))
-                        .foregroundStyle(.white.opacity(0.7))
-                        .lineLimit(1)
-                }
-            }
-        }
-        .foregroundStyle(.white)
-        .padding(26)
-        .frame(width: GameTooltip.width, alignment: .leading)
-        .background(
-            ZStack {
-                RoundedRectangle(cornerRadius: 26, style: .continuous).fill(.black.opacity(0.84))
-                RoundedRectangle(cornerRadius: 26, style: .continuous).fill(folder.accent.opacity(0.4))
-            }
-        )
-        .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(.white.opacity(0.35), lineWidth: 2))
-        .shadow(color: .black.opacity(0.6), radius: 30, y: 12)
     }
 }
 
@@ -410,24 +352,3 @@ struct GameHost: View {
     }
 }
 
-/// Grows, lifts and brightens the tile that has focus; dims the others.
-private struct TileButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        TileBody(label: configuration.label)
-    }
-
-    private struct TileBody<Label: View>: View {
-        let label: Label
-        @Environment(\.isFocused) private var isFocused
-
-        var body: some View {
-            label
-                .scaleEffect(isFocused ? 1.12 : 0.94)
-                .brightness(isFocused ? 0.04 : -0.2)
-                .rotation3DEffect(.degrees(isFocused ? 0 : 4), axis: (x: 1, y: 0, z: 0))
-                .shadow(color: .black.opacity(isFocused ? 0.6 : 0.25),
-                        radius: isFocused ? 40 : 12, y: isFocused ? 26 : 8)
-                .animation(.spring(response: 0.3, dampingFraction: 0.75), value: isFocused)
-        }
-    }
-}
