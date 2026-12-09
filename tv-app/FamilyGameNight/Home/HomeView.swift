@@ -104,7 +104,8 @@ struct HomeView: View {
                     }
                     // Room at both ends so the first and last tiles can reach the middle.
                     .padding(.horizontal, max(0, (geo.size.width - FamilyGame.railTileWidth) / 2))
-                    .padding(.vertical, 18)
+                    .padding(.top, 40)
+                    .padding(.bottom, 12)
                 }
                 .onChange(of: focused) { _, game in
                     guard let game else { return }
@@ -156,8 +157,10 @@ struct HomeView: View {
                 .contentTransition(.opacity)
             Text("Play/Pause: music on or off")
         }
-        .font(.system(size: 22, weight: .medium))
-        .foregroundStyle(.white.opacity(0.55))
+        .font(.system(size: 22, weight: .semibold))
+        .foregroundStyle(.white.opacity(0.85))
+        .shadow(color: .black, radius: 4)
+        .shadow(color: .black, radius: 8)
     }
 
     /// The CI screenshot job launches the app with GN_HOME_FOCUS=<game> to picture each tile highlighted.
@@ -305,7 +308,7 @@ private struct InfoPanel: View {
         .foregroundStyle(.white)
         .padding(.horizontal, 36)
         .padding(.vertical, 24)
-        .frame(maxWidth: .infinity, minHeight: 262, alignment: .topLeading)
+        .frame(maxWidth: .infinity, minHeight: 236, alignment: .topLeading)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color(red: 0.03, green: 0.015, blue: 0.10).opacity(0.92)))
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(game.accent, lineWidth: 3))
         .shadow(color: game.accent.opacity(0.55), radius: 28)

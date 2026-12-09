@@ -61,7 +61,7 @@ private struct NeonScene: View {
             }
 
             // The sun: a disc sitting on the horizon, the lower part cut into stripes.
-            let d = h * 0.40
+            let d = h * 0.34
             let sun = CGRect(x: (w - d) / 2, y: horizon - d, width: d, height: d)
             context.drawLayer { layer in
                 layer.fill(Path(ellipseIn: sun),
