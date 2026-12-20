@@ -1,5 +1,6 @@
-// Each named card keeps its existing ID. The photo deck augments those IDs; the drawing traits are
-// retained so older TV and phone builds can still understand the board during an update.
+// Each card keeps its slot ID. The photo deck augments those IDs; the drawing traits are retained so older TV and
+// phone builds can still understand the board during an update. A card is named for the person in its portrait,
+// by first name (PORTRAIT_NAMES), so the name travels with the photo when the board is dealt again.
 import { PHOTO_TRAITS } from './photo-traits.js';
 
 //   skin, hair, eyes, shirt, hatColor   colours as #rrggbb
@@ -11,6 +12,20 @@ import { PHOTO_TRAITS } from './photo-traits.js';
 const SKIN = ['#f6d2b5', '#e8b58a', '#c98a5e', '#8d5a3b', '#5a3a28'];
 const HAIR = { black: '#1d1b1f', brown: '#5b3a22', blond: '#e8c35a', red: '#c2501f', grey: '#9aa0a8', white: '#eceff4' };
 const EYES = { brown: '#5a3a22', blue: '#3b82d6', green: '#3f9a58' };
+
+/**
+ * The first name of the person in each portrait, by photo id (public/games/guesswho/photos/credits.json has the full
+ * names and licences; test/guesswho.test.js checks these against it). Two portraits share a first name, so those
+ * two carry a last initial. 26 is credited to a Wikipedia username, so it has no first name and is never dealt.
+ */
+export const PORTRAIT_NAMES = [
+  'Alfred', 'Chrissy', 'Rodrigo', 'Shannon', 'Arshad', 'Dylan', 'Francis', 'Christine', 'Everett', 'Amanda L.',
+  'Desmond', 'Akash', 'Hashima', 'Patrick', 'Felicia', 'Jim', 'Aisha', 'Erykah', 'Amit', 'Simone',
+  'Jamie', 'James', 'George', 'Yvette', 'Alexandra', 'Sarah', 'Peaceray', 'Victoria', 'Carmen', 'Adrian',
+  'Alex', 'Razi', 'Rider', 'Scott', 'Christian', 'Steven', 'Keana', 'Ceci', 'Richard', 'German',
+  'Brian', 'Ashley', 'Kiera', 'Amy', 'Miles', 'Bruce', 'Toyosi', 'Maryam', 'Sheryl', 'Lynsey',
+  'Cillian', 'Sesha', 'Amanda J.',
+];
 
 // name, skin (index), hair, style, eyes, glasses, hat, hat colour, beard, mustache, shirt
 const ROWS = [
@@ -40,21 +55,22 @@ const ROWS = [
   ['Zoe', 0, 'black', 'pony', 'blue', 0, 'none', null, 0, 0, '#2fa6a0'],
 ];
 
-export const CHARACTERS = ROWS.map(([name, skin, hairName, style, eyeName, glasses, hat, hatColor, beard, mustache, shirt], id) => ({
-  id, name, skin: SKIN[skin], hairName, hair: HAIR[hairName], style, eyeName, eyes: EYES[eyeName],
+export const CHARACTERS = ROWS.map(([, skin, hairName, style, eyeName, glasses, hat, hatColor, beard, mustache, shirt], id) => ({
+  id, name: PORTRAIT_NAMES[id], skin: SKIN[skin], hairName, hair: HAIR[hairName], style, eyeName, eyes: EYES[eyeName],
   glasses: !!glasses, hat, hatColor, beard: !!beard, mustache: !!mustache, shirt,
   ...(PHOTO_TRAITS[id] ? { photo: `gw-photo-${id}`, photoTraits: PHOTO_TRAITS[id] } : {}),
 }));
 
 export const COUNT = CHARACTERS.length;
 export const PHOTO_COUNT = PHOTO_TRAITS.length;
-// Keep these four legacy NASA images bundled for old saved rooms, but deal only the Commons photos.
-const LEGACY_ONLY = new Set([12, 15, 18, 21]);
+// Keep these four legacy NASA images bundled for old saved rooms, but deal only the Commons photos. 26 is credited to a
+// Wikipedia username rather than a name, so it is not dealt either.
+const LEGACY_ONLY = new Set([12, 15, 18, 21, 26]);
 export const ROUND_PHOTOS = Array.from({ length: PHOTO_COUNT }, (_, i) => i).filter((i) => !LEGACY_ONLY.has(i));
 
 export function boardFor(photos) {
   return CHARACTERS.map((card, i) => ({
-    ...card, photo: `gw-photo-${photos[i]}`, photoTraits: PHOTO_TRAITS[photos[i]],
+    ...card, name: PORTRAIT_NAMES[photos[i]], photo: `gw-photo-${photos[i]}`, photoTraits: PHOTO_TRAITS[photos[i]],
   }));
 }
 
