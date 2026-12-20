@@ -18,7 +18,7 @@ struct GWPlayer: Decodable, Equatable, Identifiable {
     var left: Int
 }
 
-/// One face on the board, drawn from its traits (the same shapes as public/games/guesswho/shared.js, faceSvg).
+/// One face: a bundled portrait ID, with drawing traits for older game states.
 struct GWCharacter: Decodable, Equatable, Identifiable {
     var id: Int
     var name: String
@@ -34,6 +34,7 @@ struct GWCharacter: Decodable, Equatable, Identifiable {
     var hatColor: String?
     var beard: Bool
     var mustache: Bool
+    var photo: String? = nil
 }
 
 /// The guess that ended the game.

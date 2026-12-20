@@ -1,12 +1,26 @@
 import SwiftUI
 
-// A Guess Who face, drawn from its traits on a 100 x 120 picture. These are the same shapes, in the same order, as
-// public/games/guesswho/shared.js (faceSvg): keep the two in step.
+// The same real portraits as the browser and phone, bundled locally for offline games.
+// Older states without a portrait still use the drawing traits.
 
 struct GWFace: View {
     let character: GWCharacter
 
     var body: some View {
+        Group {
+            if let photo = character.photo, photo == "gw-photo-\(character.id)" {
+                Image(photo)
+                    .resizable()
+                    .scaledToFit()
+            } else {
+                drawing
+            }
+        }
+        .aspectRatio(100.0 / 120.0, contentMode: .fit)
+        .accessibilityLabel(character.name)
+    }
+
+    private var drawing: some View {
         Canvas { context, size in
             let s = min(size.width / 100, size.height / 120)
             let ox = (size.width - 100 * s) / 2
@@ -84,7 +98,5 @@ struct GWFace: View {
             default: break
             }
         }
-        .aspectRatio(100.0 / 120.0, contentMode: .fit)
-        .accessibilityLabel(character.name)
     }
 }

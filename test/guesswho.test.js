@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { Room } from '../room.js';
 import { GAMES } from '../games/index.js';
 import { CHARACTERS, COUNT } from '../games/guesswho/characters.js';
@@ -17,7 +19,7 @@ function setup({ players = 2 } = {}) {
   return { room, g, ps, msg, view };
 }
 
-test('the board is 24 different, original faces', () => {
+test('the board keeps 24 fictional card names and the legacy fallback traits', () => {
   assert.equal(COUNT, 24);
   assert.equal(new Set(CHARACTERS.map((c) => c.name)).size, 24);
   const sig = (c) => [c.skin, c.hairName, c.style, c.eyeName, c.glasses, c.hat, c.beard, c.mustache].join('|');
@@ -28,6 +30,31 @@ test('the board is 24 different, original faces', () => {
     assert.ok(['none', 'cap', 'beanie', 'top'].includes(c.hat), c.name);
     assert.equal(c.hat !== 'none', !!c.hatColor, `${c.name}: a hat has a colour`);
   }
+});
+
+test('all 24 photo cards are distinct, credited, and identical on web and Apple TV', () => {
+  const read = (p) => readFileSync(new URL(p, import.meta.url));
+  const credits = JSON.parse(read('../public/games/guesswho/photos/credits.json'));
+  assert.equal(credits.length, COUNT);
+  assert.equal(new Set(credits.map(c => c.source)).size, COUNT);
+  assert.equal(new Set(credits.map(c => c.subject?.toLowerCase())).size, COUNT);
+  const hashes = new Set();
+  for (const c of CHARACTERS) {
+    assert.equal(c.photo, `gw-photo-${c.id}`, c.name);
+    const file = `${c.photo}.jpg`;
+    const browser = read(`../public/games/guesswho/photos/${file}`);
+    const native = read(`../tv-app/FamilyGameNight/Assets.xcassets/${c.photo}.imageset/${file}`);
+    assert.ok(browser.length > 2000 && browser.length < 100_000, c.photo);
+    assert.equal(browser.readUInt16BE(0), 0xffd8, 'file has JPEG magic');
+    assert.equal(browser.compare(native), 0, c.photo);
+    hashes.add(createHash('sha256').update(browser).digest('hex'));
+    assert.ok(Object.values(c.photoTraits).every(t => typeof t === 'boolean'), c.photo);
+    const credit = credits[c.id];
+    assert.equal(credit.id, c.id);
+    assert.match(credit.source, /^https:\/\//);
+    assert.ok(credit.author && credit.license);
+  }
+  assert.equal(hashes.size, COUNT);
 });
 
 test('two players are needed, a third is not allowed in, and either one can start', () => {

@@ -1,7 +1,7 @@
-// The 24 faces on a Guess Who board. They are all original (no one's real people, no one's trademarked characters): a
-// face is a few traits, and the phone, the browser TV and the Apple TV each draw it from them (public/games/guesswho/face.js
-// and tv-app/FamilyGameNight/GuessWho/GWFace.swift draw the same shapes, so keep the trait names and the picture in step).
-//
+// Each named card keeps its existing ID. The photo deck augments those IDs; the drawing traits are
+// retained so older TV and phone builds can still understand the board during an update.
+import { PHOTO_TRAITS } from './photo-traits.js';
+
 //   skin, hair, eyes, shirt, hatColor   colours as #rrggbb
 //   hairName, eyeName                    the words a player would use ("brown hair", "blue eyes")
 //   style   short | long | bob | curly | bun | pony | mohawk | bald
@@ -43,6 +43,7 @@ const ROWS = [
 export const CHARACTERS = ROWS.map(([name, skin, hairName, style, eyeName, glasses, hat, hatColor, beard, mustache, shirt], id) => ({
   id, name, skin: SKIN[skin], hairName, hair: HAIR[hairName], style, eyeName, eyes: EYES[eyeName],
   glasses: !!glasses, hat, hatColor, beard: !!beard, mustache: !!mustache, shirt,
+  ...(PHOTO_TRAITS[id] ? { photo: `gw-photo-${id}`, photoTraits: PHOTO_TRAITS[id] } : {}),
 }));
 
 export const COUNT = CHARACTERS.length;

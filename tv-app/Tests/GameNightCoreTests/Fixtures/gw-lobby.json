@@ -62,7 +62,15 @@
         "hatColor": null,
         "beard": true,
         "mustache": false,
-        "shirt": "#3b82d6"
+        "shirt": "#3b82d6",
+        "photo": "gw-photo-0",
+        "photoTraits": {
+          "glasses": false,
+          "hat": false,
+          "beard": false,
+          "mustache": false,
+          "longHair": false
+        }
       },
       {
         "id": 1,
@@ -78,7 +86,15 @@
         "hatColor": null,
         "beard": false,
         "mustache": false,
-        "shirt": "#ec6fa6"
+        "shirt": "#ec6fa6",
+        "photo": "gw-photo-1",
+        "photoTraits": {
+          "glasses": false,
+          "hat": true,
+          "beard": false,
+          "mustache": false,
+          "longHair": true
+        }
       },
       {
         "id": 2,
@@ -94,7 +110,16 @@
         "hatColor": "#d63a3a",
         "beard": false,
         "mustache": false,
-        "shirt": "#3f9a58"
+        "shirt": "#3f9a58",
+        "photo": "gw-photo-2",
+        "photoTraits": {
+          "glasses": true,
+          "hat": false,
+          "beard": true,
+          "mustache": true,
+          "longHair": true,
+          "grayHair": false
+        }
       },
       {
         "id": 3,
@@ -110,7 +135,16 @@
         "hatColor": null,
         "beard": false,
         "mustache": false,
-        "shirt": "#8a5ad6"
+        "shirt": "#8a5ad6",
+        "photo": "gw-photo-3",
+        "photoTraits": {
+          "glasses": false,
+          "hat": false,
+          "beard": false,
+          "mustache": false,
+          "longHair": true,
+          "grayHair": false
+        }
       },
       {
         "id": 4,
@@ -126,7 +160,16 @@
         "hatColor": null,
         "beard": false,
         "mustache": true,
-        "shirt": "#f0a030"
+        "shirt": "#f0a030",
+        "photo": "gw-photo-4",
+        "photoTraits": {
+          "glasses": false,
+          "hat": false,
+          "beard": true,
+          "mustache": true,
+          "longHair": false,
+          "grayHair": true
+        }
       },
       {
         "id": 5,
@@ -142,7 +185,16 @@
         "hatColor": "#8a5ad6",
         "beard": false,
         "mustache": false,
-        "shirt": "#2fa6a0"
+        "shirt": "#2fa6a0",
+        "photo": "gw-photo-5",
+        "photoTraits": {
+          "glasses": true,
+          "hat": false,
+          "beard": false,
+          "mustache": false,
+          "longHair": false,
+          "grayHair": false
+        }
       },
       {
         "id": 6,
@@ -158,7 +210,16 @@
         "hatColor": null,
         "beard": false,
         "mustache": true,
-        "shirt": "#d6573b"
+        "shirt": "#d6573b",
+        "photo": "gw-photo-6",
+        "photoTraits": {
+          "glasses": true,
+          "hat": false,
+          "beard": false,
+          "mustache": true,
+          "longHair": false,
+          "grayHair": true
+        }
       },
       {
         "id": 7,
@@ -174,7 +235,16 @@
         "hatColor": "#25232b",
         "beard": true,
         "mustache": false,
-        "shirt": "#5a6f8c"
+        "shirt": "#5a6f8c",
+        "photo": "gw-photo-7",
+        "photoTraits": {
+          "glasses": false,
+          "hat": false,
+          "beard": false,
+          "mustache": false,
+          "longHair": true,
+          "grayHair": false
+        }
       },
       {
         "id": 8,
@@ -190,7 +260,16 @@
         "hatColor": null,
         "beard": false,
         "mustache": false,
-        "shirt": "#e5c030"
+        "shirt": "#e5c030",
+        "photo": "gw-photo-8",
+        "photoTraits": {
+          "glasses": true,
+          "hat": false,
+          "beard": true,
+          "mustache": false,
+          "longHair": false,
+          "grayHair": true
+        }
       },
       {
         "id": 9,
@@ -206,7 +285,16 @@
         "hatColor": null,
         "beard": false,
         "mustache": false,
-        "shirt": "#3f9a58"
+        "shirt": "#3f9a58",
+        "photo": "gw-photo-9",
+        "photoTraits": {
+          "glasses": false,
+          "hat": false,
+          "beard": false,
+          "mustache": false,
+          "longHair": false,
+          "grayHair": false
+        }
       },
       {
         "id": 10,
@@ -222,7 +310,14 @@
         "hatColor": null,
         "beard": false,
         "mustache": false,
-        "shirt": "#d63a3a"
+        "shirt": "#d63a3a",
+        "photo": "gw-photo-10",
+        "photoTraits": {
+          "glasses": false,
+          "hat": false,
+          "mustache": true,
+          "grayHair": false
+        }
       },
       {
         "id": 11,
@@ -238,7 +333,16 @@
         "hatColor": "#3b82d6",
         "beard": false,
         "mustache": true,
-        "shirt": "#8c6a3f"
+        "shirt": "#8c6a3f",
+        "photo": "gw-photo-11",
+        "photoTraits": {
+          "glasses": true,
+          "hat": false,
+          "beard": true,
+          "mustache": true,
+          "longHair": false,
+          "grayHair": false
+        }
       },
       {
         "id": 12,
@@ -254,7 +358,14 @@
         "hatColor": null,
         "beard": false,
         "mustache": false,
-        "shirt": "#ec6fa6"
+        "shirt": "#ec6fa6",
+        "photo": "gw-photo-12",
+        "photoTraits": {
+          "glasses": true,
+          "hat": false,
+          "beard": false,
+          "mustache": false
+        }
       },
       {
         "id": 13,
@@ -270,7 +381,14 @@
         "hatColor": null,
         "beard": true,
         "mustache": false,
-        "shirt": "#2fa6a0"
+        "shirt": "#2fa6a0",
+        "photo": "gw-photo-13",
+        "photoTraits": {
+          "glasses": false,
+          "hat": false,
+          "beard": true,
+          "mustache": true
+        }
       },
       {
         "id": 14,
@@ -286,7 +404,14 @@
         "hatColor": "#e5c030",
         "beard": false,
         "mustache": false,
-        "shirt": "#8a5ad6"
+        "shirt": "#8a5ad6",
+        "photo": "gw-photo-14",
+        "photoTraits": {
+          "glasses": false,
+          "hat": false,
+          "beard": false,
+          "mustache": false
+        }
       },
       {
         "id": 15,
@@ -302,7 +427,15 @@
         "hatColor": null,
         "beard": false,
         "mustache": false,
-        "shirt": "#3b82d6"
+        "shirt": "#3b82d6",
+        "photo": "gw-photo-15",
+        "photoTraits": {
+          "glasses": true,
+          "hat": false,
+          "beard": false,
+          "mustache": false,
+          "longHair": false
+        }
       },
       {
         "id": 16,
@@ -318,7 +451,14 @@
         "hatColor": null,
         "beard": false,
         "mustache": false,
-        "shirt": "#d6573b"
+        "shirt": "#d6573b",
+        "photo": "gw-photo-16",
+        "photoTraits": {
+          "glasses": false,
+          "hat": false,
+          "beard": false,
+          "mustache": false
+        }
       },
       {
         "id": 17,
@@ -334,7 +474,14 @@
         "hatColor": "#ec6fa6",
         "beard": false,
         "mustache": false,
-        "shirt": "#5a6f8c"
+        "shirt": "#5a6f8c",
+        "photo": "gw-photo-17",
+        "photoTraits": {
+          "glasses": false,
+          "hat": true,
+          "beard": false,
+          "mustache": false
+        }
       },
       {
         "id": 18,
@@ -350,7 +497,15 @@
         "hatColor": null,
         "beard": true,
         "mustache": false,
-        "shirt": "#f0a030"
+        "shirt": "#f0a030",
+        "photo": "gw-photo-18",
+        "photoTraits": {
+          "glasses": false,
+          "hat": false,
+          "beard": true,
+          "mustache": true,
+          "longHair": false
+        }
       },
       {
         "id": 19,
@@ -366,7 +521,14 @@
         "hatColor": "#d63a3a",
         "beard": false,
         "mustache": false,
-        "shirt": "#3f9a58"
+        "shirt": "#3f9a58",
+        "photo": "gw-photo-19",
+        "photoTraits": {
+          "glasses": false,
+          "hat": false,
+          "beard": false,
+          "mustache": false
+        }
       },
       {
         "id": 20,
@@ -382,7 +544,14 @@
         "hatColor": null,
         "beard": false,
         "mustache": false,
-        "shirt": "#e5c030"
+        "shirt": "#e5c030",
+        "photo": "gw-photo-20",
+        "photoTraits": {
+          "glasses": true,
+          "hat": true,
+          "beard": true,
+          "mustache": true
+        }
       },
       {
         "id": 21,
@@ -398,7 +567,15 @@
         "hatColor": null,
         "beard": false,
         "mustache": true,
-        "shirt": "#8a5ad6"
+        "shirt": "#8a5ad6",
+        "photo": "gw-photo-21",
+        "photoTraits": {
+          "glasses": false,
+          "hat": false,
+          "beard": false,
+          "mustache": false,
+          "longHair": false
+        }
       },
       {
         "id": 22,
@@ -414,7 +591,14 @@
         "hatColor": "#8a5ad6",
         "beard": false,
         "mustache": false,
-        "shirt": "#d63a3a"
+        "shirt": "#d63a3a",
+        "photo": "gw-photo-22",
+        "photoTraits": {
+          "glasses": true,
+          "hat": true,
+          "beard": true,
+          "mustache": true
+        }
       },
       {
         "id": 23,
@@ -430,7 +614,14 @@
         "hatColor": null,
         "beard": false,
         "mustache": false,
-        "shirt": "#2fa6a0"
+        "shirt": "#2fa6a0",
+        "photo": "gw-photo-23",
+        "photoTraits": {
+          "glasses": false,
+          "hat": false,
+          "beard": false,
+          "mustache": false
+        }
       }
     ],
     "players": [

@@ -8370,6 +8370,177 @@
     create: (room) => new BattleshipGame(room)
   };
 
+  // games/guesswho/photo-traits.js
+  var PHOTO_TRAITS = [
+    {
+      "glasses": false,
+      "hat": false,
+      "beard": false,
+      "mustache": false,
+      "longHair": false
+    },
+    {
+      "glasses": false,
+      "hat": true,
+      "beard": false,
+      "mustache": false,
+      "longHair": true
+    },
+    {
+      "glasses": true,
+      "hat": false,
+      "beard": true,
+      "mustache": true,
+      "longHair": true,
+      "grayHair": false
+    },
+    {
+      "glasses": false,
+      "hat": false,
+      "beard": false,
+      "mustache": false,
+      "longHair": true,
+      "grayHair": false
+    },
+    {
+      "glasses": false,
+      "hat": false,
+      "beard": true,
+      "mustache": true,
+      "longHair": false,
+      "grayHair": true
+    },
+    {
+      "glasses": true,
+      "hat": false,
+      "beard": false,
+      "mustache": false,
+      "longHair": false,
+      "grayHair": false
+    },
+    {
+      "glasses": true,
+      "hat": false,
+      "beard": false,
+      "mustache": true,
+      "longHair": false,
+      "grayHair": true
+    },
+    {
+      "glasses": false,
+      "hat": false,
+      "beard": false,
+      "mustache": false,
+      "longHair": true,
+      "grayHair": false
+    },
+    {
+      "glasses": true,
+      "hat": false,
+      "beard": true,
+      "mustache": false,
+      "longHair": false,
+      "grayHair": true
+    },
+    {
+      "glasses": false,
+      "hat": false,
+      "beard": false,
+      "mustache": false,
+      "longHair": false,
+      "grayHair": false
+    },
+    {
+      "glasses": false,
+      "hat": false,
+      "mustache": true,
+      "grayHair": false
+    },
+    {
+      "glasses": true,
+      "hat": false,
+      "beard": true,
+      "mustache": true,
+      "longHair": false,
+      "grayHair": false
+    },
+    {
+      "glasses": true,
+      "hat": false,
+      "beard": false,
+      "mustache": false
+    },
+    {
+      "glasses": false,
+      "hat": false,
+      "beard": true,
+      "mustache": true
+    },
+    {
+      "glasses": false,
+      "hat": false,
+      "beard": false,
+      "mustache": false
+    },
+    {
+      "glasses": true,
+      "hat": false,
+      "beard": false,
+      "mustache": false,
+      "longHair": false
+    },
+    {
+      "glasses": false,
+      "hat": false,
+      "beard": false,
+      "mustache": false
+    },
+    {
+      "glasses": false,
+      "hat": true,
+      "beard": false,
+      "mustache": false
+    },
+    {
+      "glasses": false,
+      "hat": false,
+      "beard": true,
+      "mustache": true,
+      "longHair": false
+    },
+    {
+      "glasses": false,
+      "hat": false,
+      "beard": false,
+      "mustache": false
+    },
+    {
+      "glasses": true,
+      "hat": true,
+      "beard": true,
+      "mustache": true
+    },
+    {
+      "glasses": false,
+      "hat": false,
+      "beard": false,
+      "mustache": false,
+      "longHair": false
+    },
+    {
+      "glasses": true,
+      "hat": true,
+      "beard": true,
+      "mustache": true
+    },
+    {
+      "glasses": false,
+      "hat": false,
+      "beard": false,
+      "mustache": false
+    }
+  ];
+
   // games/guesswho/characters.js
   var SKIN = ["#f6d2b5", "#e8b58a", "#c98a5e", "#8d5a3b", "#5a3a28"];
   var HAIR = { black: "#1d1b1f", brown: "#5b3a22", blond: "#e8c35a", red: "#c2501f", grey: "#9aa0a8", white: "#eceff4" };
@@ -8414,7 +8585,8 @@
     hatColor,
     beard: !!beard,
     mustache: !!mustache,
-    shirt
+    shirt,
+    ...PHOTO_TRAITS[id] ? { photo: `gw-photo-${id}`, photoTraits: PHOTO_TRAITS[id] } : {}
   }));
   var COUNT = CHARACTERS.length;
 
