@@ -35,7 +35,7 @@ button.gw-card { cursor: pointer; }
 .gw-now small { font-weight: 600; font-size: 2.2vmin; color: #cdb8f0; margin-left: 1.4vmin; }
 .gw-now.win { font-family: 'Unbounded', 'Outfit', sans-serif; font-weight: 900; font-size: 4vmin; animation: gw-hop .5s cubic-bezier(.2, .9, .3, 1.3); }
 .gw-main { display: grid; grid-template-columns: 24vmin 1fr 24vmin; align-items: center; gap: 3vmin; min-height: 0; }
-.gw-tv .gw-board { --cols: 6; --gap: 1.2vmin; --name: 2.3vmin; }
+.gw-tv .gw-board { --cols: 6; --gap: 1.2vmin; --name: 1.75vmin; }
 .gw-player { display: grid; gap: 1vmin; justify-items: center; text-align: center; padding: 2.4vmin 1.4vmin; border-radius: 2.4vmin; background: rgba(255, 255, 255, .07); border: .6vmin solid transparent; transition: all .25s; }
 .gw-player.turn { border-color: var(--gw-accent); background: rgba(255, 176, 32, .14); box-shadow: 0 0 4vmin -.6vmin var(--gw-accent); transform: scale(1.04); }
 .gw-player.won { border-color: #ffd54a; background: rgba(255, 213, 74, .16); }

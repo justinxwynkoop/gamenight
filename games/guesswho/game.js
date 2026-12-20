@@ -141,12 +141,17 @@ export class GuessWhoGame {
     this.#changed();
   }
 
+  /** The name on a slot of this round's board: the first name of the person dealt there. */
+  #faceName(slot) {
+    return boardFor(this.photos)[slot].name;
+  }
+
   #callOut(seat, face, correct) {
     const show = this.room.show;
     if (!show) return;
     const guesser = this.#player(this.seats[seat]);
     const winner = this.#player(this.seats[this.winner]);
-    const named = CHARACTERS[face].name;
+    const named = this.#faceName(face);
     if (!correct) show.say('Oh no!', { sub: `**${guesser?.name ?? 'Someone'}** guessed ${named}: wrong`, color: guesser?.color, tone: 'hot', at: 600, sounds: ['slam'] });
     crown(show, [winner].filter(Boolean), { at: correct ? 900 : 2400, sub: correct ? `**${guesser?.name ?? 'Someone'}** guessed ${named}` : `**${winner?.name ?? 'Someone'}** wins` });
   }
@@ -187,7 +192,7 @@ export class GuessWhoGame {
       case 'playing': return { text: `${name(this.turn)} to ask`, next: 'Ask a yes or no question out loud' };
       default: {
         const l = this.last;
-        return { text: `${name(this.winner)} wins!`, next: l?.correct ? `${name(l.seat)} guessed ${CHARACTERS[l.guess].name}` : `${name(l.seat)} guessed ${CHARACTERS[l.guess].name}: wrong` };
+        return { text: `${name(this.winner)} wins!`, next: l?.correct ? `${name(l.seat)} guessed ${this.#faceName(l.guess)}` : `${name(l.seat)} guessed ${this.#faceName(l.guess)}: wrong` };
       }
     }
   }

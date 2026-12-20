@@ -8731,6 +8731,61 @@
   var SKIN = ["#f6d2b5", "#e8b58a", "#c98a5e", "#8d5a3b", "#5a3a28"];
   var HAIR = { black: "#1d1b1f", brown: "#5b3a22", blond: "#e8c35a", red: "#c2501f", grey: "#9aa0a8", white: "#eceff4" };
   var EYES = { brown: "#5a3a22", blue: "#3b82d6", green: "#3f9a58" };
+  var PORTRAIT_NAMES = [
+    "Alfred",
+    "Chrissy",
+    "Rodrigo",
+    "Shannon",
+    "Arshad",
+    "Dylan",
+    "Francis",
+    "Christine",
+    "Everett",
+    "Amanda L.",
+    "Desmond",
+    "Akash",
+    "Hashima",
+    "Patrick",
+    "Felicia",
+    "Jim",
+    "Aisha",
+    "Erykah",
+    "Amit",
+    "Simone",
+    "Jamie",
+    "James",
+    "George",
+    "Yvette",
+    "Alexandra",
+    "Sarah",
+    "Peaceray",
+    "Victoria",
+    "Carmen",
+    "Adrian",
+    "Alex",
+    "Razi",
+    "Rider",
+    "Scott",
+    "Christian",
+    "Steven",
+    "Keana",
+    "Ceci",
+    "Richard",
+    "German",
+    "Brian",
+    "Ashley",
+    "Kiera",
+    "Amy",
+    "Miles",
+    "Bruce",
+    "Toyosi",
+    "Maryam",
+    "Sheryl",
+    "Lynsey",
+    "Cillian",
+    "Sesha",
+    "Amanda J."
+  ];
   var ROWS3 = [
     ["Abe", 1, "grey", "short", "brown", 1, "none", null, 1, 0, "#3b82d6"],
     ["Bea", 0, "blond", "long", "blue", 0, "none", null, 0, 0, "#ec6fa6"],
@@ -8757,9 +8812,9 @@
     ["Wes", 1, "grey", "bald", "brown", 1, "top", "#8a5ad6", 0, 0, "#d63a3a"],
     ["Zoe", 0, "black", "pony", "blue", 0, "none", null, 0, 0, "#2fa6a0"]
   ];
-  var CHARACTERS = ROWS3.map(([name, skin, hairName, style, eyeName, glasses, hat, hatColor, beard, mustache, shirt], id) => ({
+  var CHARACTERS = ROWS3.map(([, skin, hairName, style, eyeName, glasses, hat, hatColor, beard, mustache, shirt], id) => ({
     id,
-    name,
+    name: PORTRAIT_NAMES[id],
     skin: SKIN[skin],
     hairName,
     hair: HAIR[hairName],
@@ -8776,11 +8831,12 @@
   }));
   var COUNT = CHARACTERS.length;
   var PHOTO_COUNT = PHOTO_TRAITS.length;
-  var LEGACY_ONLY = /* @__PURE__ */ new Set([12, 15, 18, 21]);
+  var LEGACY_ONLY = /* @__PURE__ */ new Set([12, 15, 18, 21, 26]);
   var ROUND_PHOTOS = Array.from({ length: PHOTO_COUNT }, (_, i) => i).filter((i) => !LEGACY_ONLY.has(i));
   function boardFor(photos) {
     return CHARACTERS.map((card, i) => ({
       ...card,
+      name: PORTRAIT_NAMES[photos[i]],
       photo: `gw-photo-${photos[i]}`,
       photoTraits: PHOTO_TRAITS[photos[i]]
     }));
@@ -8814,7 +8870,7 @@
   var NAME6 = "Guess Who";
   var PLAYERS4 = 2;
   var characterView = (c) => ({ ...c });
-  var _GuessWhoGame_instances, reset_fn7, changed_fn10, seatOf_fn4, player_fn6, left_fn, begin_fn4, check_fn, face_fn, callOut_fn5, line_fn7;
+  var _GuessWhoGame_instances, reset_fn7, changed_fn10, seatOf_fn4, player_fn6, left_fn, begin_fn4, check_fn, face_fn, faceName_fn, callOut_fn5, line_fn7;
   var GuessWhoGame = class {
     constructor(room) {
       __privateAdd(this, _GuessWhoGame_instances);
@@ -9061,12 +9117,16 @@
     if (!Number.isInteger(n) || n < 0 || n >= COUNT) fail("That face is not on the board");
     return n;
   };
+  /** The name on a slot of this round's board: the first name of the person dealt there. */
+  faceName_fn = function(slot) {
+    return boardFor(this.photos)[slot].name;
+  };
   callOut_fn5 = function(seat, face, correct) {
     const show = this.room.show;
     if (!show) return;
     const guesser = __privateMethod(this, _GuessWhoGame_instances, player_fn6).call(this, this.seats[seat]);
     const winner = __privateMethod(this, _GuessWhoGame_instances, player_fn6).call(this, this.seats[this.winner]);
-    const named = CHARACTERS[face].name;
+    const named = __privateMethod(this, _GuessWhoGame_instances, faceName_fn).call(this, face);
     if (!correct) show.say("Oh no!", { sub: `**${guesser?.name ?? "Someone"}** guessed ${named}: wrong`, color: guesser?.color, tone: "hot", at: 600, sounds: ["slam"] });
     crown(show, [winner].filter(Boolean), { at: correct ? 900 : 2400, sub: correct ? `**${guesser?.name ?? "Someone"}** guessed ${named}` : `**${winner?.name ?? "Someone"}** wins` });
   };
@@ -9082,7 +9142,7 @@
         return { text: `${name(this.turn)} to ask`, next: "Ask a yes or no question out loud" };
       default: {
         const l = this.last;
-        return { text: `${name(this.winner)} wins!`, next: l?.correct ? `${name(l.seat)} guessed ${CHARACTERS[l.guess].name}` : `${name(l.seat)} guessed ${CHARACTERS[l.guess].name}: wrong` };
+        return { text: `${name(this.winner)} wins!`, next: l?.correct ? `${name(l.seat)} guessed ${__privateMethod(this, _GuessWhoGame_instances, faceName_fn).call(this, l.guess)}` : `${name(l.seat)} guessed ${__privateMethod(this, _GuessWhoGame_instances, faceName_fn).call(this, l.guess)}: wrong` };
       }
     }
   };

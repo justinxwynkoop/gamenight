@@ -463,7 +463,7 @@ play again too. Nobody can be removed from the room while a game is under way.
 
 ## Guess Who
 
-Two players, each on their own phone, no host needed. The board on the TV has **24 real portraits** with fictional card names. Each player is secretly dealt one of them; it shows
+Two players, each on their own phone, no host needed. The board on the TV has **24 real portraits** from Wikimedia Commons, each labelled with the person's first name (two Amandas carry a last initial). A new set of portraits is dealt every round, and a name always goes with its photo. Each player is secretly dealt one of them; it shows
 at the top of their phone. The aim is to be first to name the other player's face. The phone lobby links to the
 [photo credits](../public/games/guesswho/photos/credits.html).
 

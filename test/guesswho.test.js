@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { Room } from '../room.js';
 import { GAMES } from '../games/index.js';
-import { boardFor, CHARACTERS, COUNT, dealPhotos, PHOTO_COUNT, ROUND_PHOTOS } from '../games/guesswho/characters.js';
+import { boardFor, CHARACTERS, COUNT, dealPhotos, PHOTO_COUNT, PORTRAIT_NAMES, ROUND_PHOTOS } from '../games/guesswho/characters.js';
 
 function lcg(seed = 11) { let n = seed; return () => { n = (n * 1103515245 + 12345) % 2147483648; return n / 2147483648; }; }
 
@@ -19,9 +19,10 @@ function setup({ players = 2 } = {}) {
   return { room, g, ps, msg, view };
 }
 
-test('the board keeps 24 fictional card names and the legacy fallback traits', () => {
+test('the board has 24 cards, each named for the person in its portrait, and keeps the legacy fallback traits', () => {
   assert.equal(COUNT, 24);
   assert.equal(new Set(CHARACTERS.map((c) => c.name)).size, 24);
+  assert.deepEqual(CHARACTERS.map((c) => c.name), PORTRAIT_NAMES.slice(0, COUNT));
   const sig = (c) => [c.skin, c.hairName, c.style, c.eyeName, c.glasses, c.hat, c.beard, c.mustache].join('|');
   assert.equal(new Set(CHARACTERS.map(sig)).size, 24, 'no two faces share every trait');
   for (const c of CHARACTERS) {
@@ -56,6 +57,32 @@ test('all pool photos are distinct, credited, and identical on web and Apple TV'
     assert.ok(credit.subject && credit.author && credit.license && credit.licenseUrl && credit.changes);
   }
   assert.equal(hashes.size, PHOTO_COUNT);
+});
+
+test('a card is named by the first name of the person in its portrait, and the name goes with the photo', () => {
+  const credits = JSON.parse(readFileSync(new URL('../public/games/guesswho/photos/credits.json', import.meta.url), 'utf8'));
+  assert.equal(PORTRAIT_NAMES.length, PHOTO_COUNT);
+  // The first word of the credited name, except where a person goes by their middle name; two Amandas get a last initial.
+  const goesBy = { 8: 'Everett' };
+  const first = credits.map((c, i) => goesBy[i] ?? c.subject.split(' ')[0]);
+  const expected = credits.map((c, i) => (first.filter((f) => f === first[i]).length > 1 ? `${first[i]} ${c.subject.split(' ').at(-1)[0]}.` : first[i]));
+  assert.deepEqual(PORTRAIT_NAMES, expected);
+  assert.equal(new Set(PORTRAIT_NAMES).size, PHOTO_COUNT, 'no two portraits carry the same name');
+  for (const id of ROUND_PHOTOS) assert.ok(!/^\s*$/.test(PORTRAIT_NAMES[id]) && PORTRAIT_NAMES[id] !== 'Peaceray', 'only portraits of named people are dealt');
+  const board = boardFor([40, 5, 9, 52, ...Array(COUNT - 4).fill(0)]);
+  assert.deepEqual(board.slice(0, 4).map((c) => [c.id, c.name, c.photo]), [[0, 'Brian', 'gw-photo-40'], [1, 'Dylan', 'gw-photo-5'], [2, 'Amanda L.', 'gw-photo-9'], [3, 'Amanda J.', 'gw-photo-52']]);
+});
+
+test('the call-outs name the person dealt to the face, not the slot', () => {
+  const s = setup();
+  s.msg(s.ps[0], { t: 'start' });
+  s.msg(s.ps[0], { t: 'guess', id: s.g.secret[1] });
+  s.msg(s.ps[1], { t: 'play-again' });   // a new round deals every slot a different portrait
+  const board = s.g.publicView().board;
+  const face = s.g.secret[0];
+  assert.notEqual(board[face].name, CHARACTERS[face].name);
+  s.msg(s.ps[1], { t: 'guess', id: face });
+  assert.equal(s.g.publicView().lineText.next, `P2 guessed ${board[face].name}`);
 });
 
 test('rounds use as many different portraits as possible even with a constant picker', () => {
