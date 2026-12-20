@@ -1,6 +1,4 @@
-// Bits the TV, phone and host pages of Guess Who share: the stylesheet, and the faces. A face is drawn from its traits
-// (games/guesswho/characters.js) as a small SVG. The Apple TV draws the same shapes (tv-app/.../GuessWho/GWFace.swift), so keep
-// the two in step.
+// The TV and phones share the same bundled portraits. Old game states still draw their original SVG faces.
 import { h } from '../../common.js';
 
 /** Loads the Guess Who stylesheet (and the fonts the TV uses) once. */
@@ -53,7 +51,20 @@ export function faceSvg(c) {
 /** A face as an element (it is as big as the box it is put in). */
 export function faceEl(c, cls = '') {
   const s = h('span', { class: `gw-face ${cls}` });
-  s.innerHTML = faceSvg(c);
+  if (Number.isInteger(c.id) && c.photo === `gw-photo-${c.id}`) {
+    s.classList.add('gw-photo');
+    s.append(h('img', {
+      src: `/games/guesswho/photos/${c.photo}.jpg`, alt: '', width: 240, height: 288,
+      decoding: 'async', draggable: false, onerror: (event) => {
+        event.target.remove();
+        s.classList.add('unavailable');
+        s.setAttribute('aria-label', 'Portrait unavailable');
+        s.append(h('span', { 'aria-hidden': 'true' }, '?'));
+      },
+    }));
+  } else {
+    s.innerHTML = faceSvg(c);
+  }
   return s;
 }
 
@@ -67,6 +78,23 @@ export function cardEl(c, { state = '', onclick = null, ring = null, tag = null 
 
 /** Question ideas a player might ask, made from what is really on the board. */
 export function ideas(board) {
+  if (board.some((c) => c.photo)) {
+    // Require both a confirmed yes and a confirmed no. Missing/unclear photo traits are never assumed.
+    const prompts = [
+      ['glasses', 'Are they wearing glasses?'],
+      ['hat', 'Are they wearing a hat or head covering?'],
+      ['beard', 'Do they have a beard?'],
+      ['mustache', 'Do they have a mustache?'],
+      ['longHair', 'Does their hair reach their shoulders?'],
+      ['grayHair', 'Do they have gray or white hair?'],
+    ];
+    const questions = prompts.filter(([key]) => board.some((c) => c.photoTraits?.[key] === true)
+      && board.some((c) => c.photoTraits?.[key] === false)).map(([, question]) => question);
+    if (board.some((c) => c.name.toUpperCase() < 'N') && board.some((c) => c.name.toUpperCase() >= 'N')) {
+      questions.push('Is their card name in the first half of the alphabet?');
+    }
+    return questions;
+  }
   const some = (f) => board.some(f);
   const list = [];
   const trait = (q, f) => { if (some(f) && !board.every(f)) list.push(q); };

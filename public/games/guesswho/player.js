@@ -19,7 +19,8 @@ export function mount(container, { send }) {
       h('p', {}, 'You each get a secret face from the board. Take turns asking yes or no questions out loud, and be first to name the other person’s face.'),
       ...[0, 1].map((seat) => { const p = playerAt(g, seat); return h('div', { class: 'gw-seat-line' }, h('span', { class: 'gw-dot', style: { background: p?.color ?? '#4a3a6a' } }), p ? p.name : h('span', { class: 'dim' }, 'Waiting for a player…'), p && !p.connected ? h('span', { class: 'dim' }, ' (away)') : null); })),
       h('button', { type: 'button', class: 'gw-btn go', disabled: n < 2, onclick: () => send({ t: 'start' }) }, n < 2 ? 'Waiting for the other player…' : 'Start game'),
-      h('p', { class: 'dim' }, n < 2 ? 'Ask a friend to scan the code on the TV.' : 'Either of you can press Start.')];
+      h('p', { class: 'dim' }, n < 2 ? 'Ask a friend to scan the code on the TV.' : 'Either of you can press Start.'),
+      g.board.some((c) => c.photo) ? h('a', { class: 'gw-credits', href: '/games/guesswho/photos/credits.html', target: '_blank', rel: 'noopener' }, 'Photo credits') : null];
   }
 
   const endButton = () => h('button', { type: 'button', class: 'gw-btn ghost', onclick: () => { if (confirmEnd) { confirmEnd = false; send({ t: 'end-game' }); } else { confirmEnd = true; render(); } } },

@@ -28,7 +28,7 @@ sb.on('connection', (sock) => {
 const relay = { url: `http://127.0.0.1:${sb.address().port}`, key: 'sb_publishable_test' };
 
 // --- the site (web/), with the stand-in's address in config.js ---
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
 const pages = { '/': 'play.html', '/play': 'play.html', '/host': 'host.html', '/editor': 'editor.html', '/tv': 'tv.html' };
 const site = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
@@ -41,7 +41,7 @@ await new Promise((r) => site.listen(0, r));
 const base = `http://127.0.0.1:${site.address().port}`;
 
 const problems = [];
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE } : {});
 const fail = (m) => { problems.push(m); console.error('FAIL:', m); };
 const watch = (page, who) => {
   page.on('pageerror', (e) => fail(`${who} page error: ${e.message}`));
@@ -83,6 +83,11 @@ try {
   await until(async () => (await tv.locator('.gw-board .gw-card').count()) === 24, 'the board of 24 faces on the TV');
   await until(async () => (await ann.locator('.gw-board button.gw-card').count()) === 24, 'the board on the phone');
   await until(async () => (await ann.locator('.gw-secret .gw-name').count()) === 1, "Ann's secret face");
+  const allPhotos = (page, scope) => page.locator(`${scope} img`).evaluateAll((items) =>
+    items.length === 24 && items.every((im) => im.complete && im.naturalWidth === 240 && im.naturalHeight === 288));
+  await until(() => allPhotos(tv, '.gw-board'), 'all 24 actual TV photo assets loaded');
+  await until(() => allPhotos(ann, '.gw-board'), 'all 24 actual phone photo assets loaded');
+  await until(() => ann.locator('.gw-secret img').evaluate((im) => im.complete && im.naturalWidth === 240), 'the secret portrait loaded');
   // The secret face must really be drawn, on a phone and on a wider screen (a tablet).
   for (const width of [390, 820]) {
     await ann.setViewportSize({ width, height: 1180 });

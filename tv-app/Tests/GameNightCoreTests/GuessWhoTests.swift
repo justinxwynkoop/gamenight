@@ -20,9 +20,10 @@ final class GuessWhoTests: XCTestCase {
         XCTAssertNil(game.secrets)
     }
 
-    func testTheBoardIsDrawnFromTraits() throws {
+    func testTheBoardHasBundledPortraitIdentifiersAndLegacyTraits() throws {
         let game = try gw("lobby")
         XCTAssertEqual(Set(game.board.map(\.name)).count, 24)
+        XCTAssertEqual(game.board.compactMap(\.photo), game.board.map { "gw-photo-\($0.id)" })
         let abe = try XCTUnwrap(game.board.first { $0.name == "Abe" })
         XCTAssertTrue(abe.glasses)
         XCTAssertTrue(abe.beard)
