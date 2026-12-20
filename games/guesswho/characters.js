@@ -47,3 +47,36 @@ export const CHARACTERS = ROWS.map(([name, skin, hairName, style, eyeName, glass
 }));
 
 export const COUNT = CHARACTERS.length;
+export const PHOTO_COUNT = PHOTO_TRAITS.length;
+// Keep these four legacy NASA images bundled for old saved rooms, but deal only the Commons photos.
+const LEGACY_ONLY = new Set([12, 15, 18, 21]);
+export const ROUND_PHOTOS = Array.from({ length: PHOTO_COUNT }, (_, i) => i).filter((i) => !LEGACY_ONLY.has(i));
+
+export function boardFor(photos) {
+  return CHARACTERS.map((card, i) => ({
+    ...card, photo: `gw-photo-${photos[i]}`, photoTraits: PHOTO_TRAITS[photos[i]],
+  }));
+}
+
+/** Deal unseen portraits first, then fill from the previous board. No slot keeps its old portrait. */
+export function dealPhotos(previous, random, pool = ROUND_PHOTOS, size = COUNT) {
+  const shuffle = (list) => {
+    for (let i = list.length - 1; i > 0; i -= 1) {
+      const j = Math.min(i, Math.floor(random() * (i + 1)));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+    return list;
+  };
+  const seen = new Set(previous);
+  const unseen = pool.filter((i) => !seen.has(i));
+  const repeats = pool.filter((i) => seen.has(i));
+  const next = shuffle([...shuffle(unseen), ...shuffle(repeats)].slice(0, size));
+  const fixed = next.flatMap((photo, i) => photo === previous[i] ? [i] : []);
+  if (fixed.length === 1) {
+    const a = fixed[0], b = (a + 1) % size;
+    [next[a], next[b]] = [next[b], next[a]];
+  } else if (fixed.length > 1) {
+    fixed.forEach((slot, i) => { next[slot] = previous[fixed[(i + 1) % fixed.length]]; });
+  }
+  return next;
+}

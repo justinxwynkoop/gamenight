@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 // The same real portraits as the browser and phone, bundled locally for offline games.
 // Older states without a portrait still use the drawing traits.
@@ -8,8 +9,8 @@ struct GWFace: View {
 
     var body: some View {
         Group {
-            if let photo = character.photo, photo == "gw-photo-\(character.id)" {
-                Image(photo)
+            if let photo = character.portraitAsset, let portrait = UIImage(named: photo) {
+                Image(uiImage: portrait)
                     .resizable()
                     .scaledToFit()
             } else {

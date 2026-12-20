@@ -34,6 +34,18 @@ final class GuessWhoTests: XCTestCase {
         XCTAssertNotNil(cal.hatColor)
     }
 
+    func testPhotoAssetCanDifferFromItsSlotAndRejectsInvalidIDs() throws {
+        var card = try XCTUnwrap(try gw("lobby").board.first)
+        card.photo = "gw-photo-26"
+        XCTAssertEqual(card.portraitAsset, "gw-photo-26")
+        for bad in ["../extra", "gw-photo--1", "gw-photo-01", "gw-photo-2.jpg", "gw-photo-10000"] {
+            card.photo = bad
+            XCTAssertNil(card.portraitAsset)
+        }
+        card.photo = nil
+        XCTAssertNil(card.portraitAsset)
+    }
+
     func testAGameUnderWayShowsTurnsAndFacesLeftButNoSecrets() throws {
         let state = try Fixture.state("gw-play")
         XCTAssertEqual(DisplayScreen.screen(for: state), .guessWho)

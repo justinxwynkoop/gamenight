@@ -13,7 +13,7 @@
 // No sockets, files or real timers: everything happens when a message arrives.
 import { GameError, fail, int } from '../../lib.js';
 import { crown } from '../show.js';
-import { CHARACTERS, COUNT } from './characters.js';
+import { boardFor, CHARACTERS, COUNT, dealPhotos, PHOTO_COUNT } from './characters.js';
 
 const GAME = 'guesswho';
 export const NAME = 'Guess Who';
@@ -24,6 +24,7 @@ const characterView = (c) => ({ ...c });
 export class GuessWhoGame {
   constructor(room) {
     this.room = room;
+    this.photos = CHARACTERS.map((card) => card.id);
     this.#reset();
   }
 
@@ -68,6 +69,7 @@ export class GuessWhoGame {
     let b = Math.min(COUNT - 2, Math.floor(this.room.rng() * (COUNT - 1)));
     if (b >= a) b += 1;
     this.secret = [a, b];
+    this.photos = dealPhotos(this.photos, this.room.rng);
     this.down = [new Set(), new Set()];
     this.turn = this.firstMover;
     this.turns = 0; this.last = null; this.winner = null;
@@ -199,7 +201,7 @@ export class GuessWhoGame {
       game: GAME, scoreFormat: 'none', lobbyTitle: NAME,
       phase: this.phase, status: this.phase,
       minPlayers: PLAYERS, maxPlayers: PLAYERS, hosted: this.room.hosts > 0,
-      board: CHARACTERS.map(characterView),
+      board: boardFor(this.photos).map(characterView),
       players: players.filter((x) => x.p).map(({ p, seat }) => ({ id: p.id, name: p.name, color: p.color, seat, connected: this.room.connected.has(p.id), wins: this.wins[seat] ?? 0, left: this.phase === 'lobby' ? COUNT : this.#left(seat) })),
       turn: this.phase === 'playing' ? this.turn : null,
       firstMover: this.phase === 'lobby' ? null : this.firstMover,
@@ -230,10 +232,16 @@ export class GuessWhoGame {
 
   // ---------- saving ----------
   toJSON() {
-    return { phase: this.phase, seats: this.seats, secret: this.secret, down: this.down.map((s) => [...s]), turn: this.turn, firstMover: this.firstMover, turns: this.turns, last: this.last, winner: this.winner, games: this.games, wins: this.wins };
+    return { phase: this.phase, photos: [...this.photos], seats: this.seats, secret: this.secret, down: this.down.map((s) => [...s]), turn: this.turn, firstMover: this.firstMover, turns: this.turns, last: this.last, winner: this.winner, games: this.games, wins: this.wins };
   }
   restore(data) {
     this.#reset();
+    this.photos = CHARACTERS.map((card) => card.id);
+    if (Array.isArray(data.photos) && data.photos.length === COUNT
+        && new Set(data.photos).size === COUNT
+        && data.photos.every((n) => Number.isInteger(n) && n >= 0 && n < PHOTO_COUNT)) {
+      this.photos = [...data.photos];
+    }
     this.phase = ['lobby', 'playing', 'over'].includes(data.phase) ? data.phase : 'lobby';
     this.seats = Array.isArray(data.seats) ? data.seats.slice(0, 2) : [null, null];
     const face = (n) => (Number.isInteger(n) && n >= 0 && n < COUNT ? n : null);

@@ -87,6 +87,10 @@ try {
     items.length === 24 && items.every((im) => im.complete && im.naturalWidth === 240 && im.naturalHeight === 288));
   await until(() => allPhotos(tv, '.gw-board'), 'all 24 actual TV photo assets loaded');
   await until(() => allPhotos(ann, '.gw-board'), 'all 24 actual phone photo assets loaded');
+  const photos = (page) => page.locator('.gw-board img').evaluateAll((items) => items.map((im) => im.getAttribute('src')));
+  const initialPhotos = await photos(tv);
+  const shares = async (page, deck) => (await photos(page)).join('|') === deck.join('|');
+  await until(async () => await shares(ann, initialPhotos) && await shares(bo, initialPhotos), 'the first board matches across all three screens');
   await until(() => ann.locator('.gw-secret img').evaluate((im) => im.complete && im.naturalWidth === 240), 'the secret portrait loaded');
   // The secret face must really be drawn, on a phone and on a wider screen (a tablet).
   for (const width of [390, 820]) {
@@ -131,6 +135,10 @@ try {
   await ann.getByRole('button', { name: /^play again$/i }).click();
   await until(async () => (await tv.locator('.gw-now.win').count()) === 0 && (await tv.locator('.gw-card.ring').count()) === 0, 'a fresh board after Play again');
   await until(async () => (await bo.getByRole('button', { name: /^make my guess$/i }).count()) > 0, 'Bo asks first in the rematch');
+  await until(() => allPhotos(tv, '.gw-board'), 'all rematch portraits loaded on TV');
+  const rematchPhotos = await photos(tv);
+  if (rematchPhotos.some((photo) => initialPhotos.includes(photo))) fail('a rematch repeated at least one portrait from the previous round');
+  await until(async () => await shares(ann, rematchPhotos) && await shares(bo, rematchPhotos), 'the fresh board matches across all three screens');
   const target = await secret(ann);
   await bo.getByRole('button', { name: /^make my guess$/i }).click();
   const names2 = await bo.locator('.gw-board .gw-name').allInnerTexts();

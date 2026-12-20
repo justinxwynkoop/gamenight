@@ -35,6 +35,15 @@ struct GWCharacter: Decodable, Equatable, Identifiable {
     var beard: Bool
     var mustache: Bool
     var photo: String? = nil
+
+    /// Photo IDs are independent of the stable board-slot IDs.
+    var portraitAsset: String? {
+        let prefix = "gw-photo-"
+        guard let photo, photo.hasPrefix(prefix), photo.count <= prefix.count + 4,
+              let index = Int(photo.dropFirst(prefix.count)), index >= 0,
+              photo == "\(prefix)\(index)" else { return nil }
+        return photo
+    }
 }
 
 /// The guess that ended the game.

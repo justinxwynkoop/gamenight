@@ -8538,6 +8538,192 @@
       "hat": false,
       "beard": false,
       "mustache": false
+    },
+    {
+      "glasses": false,
+      "hat": false,
+      "beard": false,
+      "mustache": false
+    },
+    {
+      "longHair": true,
+      "glasses": false,
+      "hat": false,
+      "beard": false,
+      "mustache": false
+    },
+    {
+      "glasses": true,
+      "hat": true,
+      "beard": true,
+      "mustache": true,
+      "grayHair": true
+    },
+    {
+      "longHair": true,
+      "glasses": false,
+      "hat": false,
+      "beard": false,
+      "mustache": false
+    },
+    {
+      "glasses": true,
+      "hat": false,
+      "beard": false,
+      "mustache": false,
+      "longHair": false
+    },
+    {
+      "beard": true,
+      "mustache": true,
+      "glasses": false,
+      "hat": false
+    },
+    {
+      "glasses": false,
+      "hat": false,
+      "longHair": false
+    },
+    {
+      "glasses": false,
+      "hat": false,
+      "longHair": false
+    },
+    {
+      "glasses": false,
+      "hat": false,
+      "longHair": false
+    },
+    {
+      "grayHair": true,
+      "glasses": false,
+      "hat": false,
+      "beard": false,
+      "mustache": false,
+      "longHair": false
+    },
+    {
+      "beard": true,
+      "mustache": true,
+      "glasses": false,
+      "hat": false,
+      "longHair": false
+    },
+    {
+      "glasses": false,
+      "hat": false,
+      "longHair": false
+    },
+    {
+      "longHair": true,
+      "glasses": false,
+      "hat": false,
+      "beard": false,
+      "mustache": false
+    },
+    {
+      "longHair": true,
+      "glasses": false,
+      "hat": false,
+      "beard": false,
+      "mustache": false
+    },
+    {
+      "glasses": false,
+      "hat": false,
+      "beard": false,
+      "mustache": false,
+      "longHair": false
+    },
+    {
+      "glasses": false,
+      "hat": false,
+      "beard": false,
+      "mustache": false,
+      "longHair": false,
+      "grayHair": true
+    },
+    {
+      "longHair": true,
+      "beard": true,
+      "mustache": true,
+      "glasses": false,
+      "hat": false
+    },
+    {
+      "glasses": false,
+      "hat": false,
+      "beard": false,
+      "mustache": false
+    },
+    {
+      "longHair": true,
+      "glasses": false,
+      "beard": false,
+      "mustache": false
+    },
+    {
+      "glasses": true,
+      "longHair": true,
+      "hat": false,
+      "beard": false,
+      "mustache": false
+    },
+    {
+      "glasses": false,
+      "hat": false,
+      "longHair": false
+    },
+    {
+      "glasses": true,
+      "hat": false,
+      "longHair": false
+    },
+    {
+      "longHair": true,
+      "glasses": false,
+      "hat": false,
+      "beard": false,
+      "mustache": false
+    },
+    {
+      "longHair": true,
+      "glasses": false,
+      "hat": false,
+      "beard": false,
+      "mustache": false
+    },
+    {
+      "longHair": true,
+      "glasses": false,
+      "hat": false,
+      "beard": false,
+      "mustache": false
+    },
+    {
+      "glasses": false,
+      "hat": false
+    },
+    {
+      "glasses": false,
+      "hat": false,
+      "beard": false,
+      "mustache": false,
+      "longHair": false
+    },
+    {
+      "longHair": true,
+      "glasses": false,
+      "hat": false,
+      "beard": false,
+      "mustache": false
+    },
+    {
+      "glasses": false,
+      "hat": false,
+      "beard": false,
+      "mustache": false,
+      "longHair": false
     }
   ];
 
@@ -8589,6 +8775,39 @@
     ...PHOTO_TRAITS[id] ? { photo: `gw-photo-${id}`, photoTraits: PHOTO_TRAITS[id] } : {}
   }));
   var COUNT = CHARACTERS.length;
+  var PHOTO_COUNT = PHOTO_TRAITS.length;
+  var LEGACY_ONLY = /* @__PURE__ */ new Set([12, 15, 18, 21]);
+  var ROUND_PHOTOS = Array.from({ length: PHOTO_COUNT }, (_, i) => i).filter((i) => !LEGACY_ONLY.has(i));
+  function boardFor(photos) {
+    return CHARACTERS.map((card, i) => ({
+      ...card,
+      photo: `gw-photo-${photos[i]}`,
+      photoTraits: PHOTO_TRAITS[photos[i]]
+    }));
+  }
+  function dealPhotos(previous, random, pool = ROUND_PHOTOS, size = COUNT) {
+    const shuffle2 = (list) => {
+      for (let i = list.length - 1; i > 0; i -= 1) {
+        const j = Math.min(i, Math.floor(random() * (i + 1)));
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+      return list;
+    };
+    const seen = new Set(previous);
+    const unseen = pool.filter((i) => !seen.has(i));
+    const repeats = pool.filter((i) => seen.has(i));
+    const next = shuffle2([...shuffle2(unseen), ...shuffle2(repeats)].slice(0, size));
+    const fixed = next.flatMap((photo, i) => photo === previous[i] ? [i] : []);
+    if (fixed.length === 1) {
+      const a = fixed[0], b = (a + 1) % size;
+      [next[a], next[b]] = [next[b], next[a]];
+    } else if (fixed.length > 1) {
+      fixed.forEach((slot, i) => {
+        next[slot] = previous[fixed[(i + 1) % fixed.length]];
+      });
+    }
+    return next;
+  }
 
   // games/guesswho/game.js
   var GAME10 = "guesswho";
@@ -8600,6 +8819,7 @@
     constructor(room) {
       __privateAdd(this, _GuessWhoGame_instances);
       this.room = room;
+      this.photos = CHARACTERS.map((card) => card.id);
       __privateMethod(this, _GuessWhoGame_instances, reset_fn7).call(this);
     }
     // ---------- the room's side of the contract ----------
@@ -8727,7 +8947,7 @@
         minPlayers: PLAYERS4,
         maxPlayers: PLAYERS4,
         hosted: this.room.hosts > 0,
-        board: CHARACTERS.map(characterView),
+        board: boardFor(this.photos).map(characterView),
         players: players.filter((x) => x.p).map(({ p, seat }) => ({ id: p.id, name: p.name, color: p.color, seat, connected: this.room.connected.has(p.id), wins: this.wins[seat] ?? 0, left: this.phase === "lobby" ? COUNT : __privateMethod(this, _GuessWhoGame_instances, left_fn).call(this, seat) })),
         turn: this.phase === "playing" ? this.turn : null,
         firstMover: this.phase === "lobby" ? null : this.firstMover,
@@ -8760,10 +8980,14 @@
     }
     // ---------- saving ----------
     toJSON() {
-      return { phase: this.phase, seats: this.seats, secret: this.secret, down: this.down.map((s) => [...s]), turn: this.turn, firstMover: this.firstMover, turns: this.turns, last: this.last, winner: this.winner, games: this.games, wins: this.wins };
+      return { phase: this.phase, photos: [...this.photos], seats: this.seats, secret: this.secret, down: this.down.map((s) => [...s]), turn: this.turn, firstMover: this.firstMover, turns: this.turns, last: this.last, winner: this.winner, games: this.games, wins: this.wins };
     }
     restore(data) {
       __privateMethod(this, _GuessWhoGame_instances, reset_fn7).call(this);
+      this.photos = CHARACTERS.map((card) => card.id);
+      if (Array.isArray(data.photos) && data.photos.length === COUNT && new Set(data.photos).size === COUNT && data.photos.every((n) => Number.isInteger(n) && n >= 0 && n < PHOTO_COUNT)) {
+        this.photos = [...data.photos];
+      }
       this.phase = ["lobby", "playing", "over"].includes(data.phase) ? data.phase : "lobby";
       this.seats = Array.isArray(data.seats) ? data.seats.slice(0, 2) : [null, null];
       const face = (n) => Number.isInteger(n) && n >= 0 && n < COUNT ? n : null;
@@ -8813,6 +9037,7 @@
     let b = Math.min(COUNT - 2, Math.floor(this.room.rng() * (COUNT - 1)));
     if (b >= a) b += 1;
     this.secret = [a, b];
+    this.photos = dealPhotos(this.photos, this.room.rng);
     this.down = [/* @__PURE__ */ new Set(), /* @__PURE__ */ new Set()];
     this.turn = this.firstMover;
     this.turns = 0;
