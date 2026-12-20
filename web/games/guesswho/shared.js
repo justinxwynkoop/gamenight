@@ -51,7 +51,7 @@ export function faceSvg(c) {
 /** A face as an element (it is as big as the box it is put in). */
 export function faceEl(c, cls = '') {
   const s = h('span', { class: `gw-face ${cls}` });
-  if (Number.isInteger(c.id) && c.photo === `gw-photo-${c.id}`) {
+  if (typeof c.photo === 'string' && /^gw-photo-(?:0|[1-9]\d{0,3})$/.test(c.photo)) {
     s.classList.add('gw-photo');
     s.append(h('img', {
       src: `/games/guesswho/photos/${c.photo}.jpg`, alt: '', width: 240, height: 288,

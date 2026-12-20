@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { Room } from '../room.js';
 import { GAMES } from '../games/index.js';
-import { CHARACTERS, COUNT } from '../games/guesswho/characters.js';
+import { boardFor, CHARACTERS, COUNT, dealPhotos, PHOTO_COUNT, ROUND_PHOTOS } from '../games/guesswho/characters.js';
 
 function lcg(seed = 11) { let n = seed; return () => { n = (n * 1103515245 + 12345) % 2147483648; return n / 2147483648; }; }
 
@@ -32,15 +32,16 @@ test('the board keeps 24 fictional card names and the legacy fallback traits', (
   }
 });
 
-test('all 24 photo cards are distinct, credited, and identical on web and Apple TV', () => {
+test('all pool photos are distinct, credited, and identical on web and Apple TV', () => {
   const read = (p) => readFileSync(new URL(p, import.meta.url));
   const credits = JSON.parse(read('../public/games/guesswho/photos/credits.json'));
-  assert.equal(credits.length, COUNT);
-  assert.equal(new Set(credits.map(c => c.source)).size, COUNT);
-  assert.equal(new Set(credits.map(c => c.subject?.toLowerCase())).size, COUNT);
+  assert.equal(credits.length, PHOTO_COUNT);
+  assert.equal(new Set(credits.map(c => c.source)).size, PHOTO_COUNT);
+  assert.equal(new Set(credits.map(c => c.subject?.toLowerCase())).size, PHOTO_COUNT);
   const hashes = new Set();
-  for (const c of CHARACTERS) {
-    assert.equal(c.photo, `gw-photo-${c.id}`, c.name);
+  for (let i = 0; i < PHOTO_COUNT; i += 1) {
+    const c = boardFor([i])[0];
+    assert.equal(c.photo, `gw-photo-${i}`);
     const file = `${c.photo}.jpg`;
     const browser = read(`../public/games/guesswho/photos/${file}`);
     const native = read(`../tv-app/FamilyGameNight/Assets.xcassets/${c.photo}.imageset/${file}`);
@@ -49,12 +50,52 @@ test('all 24 photo cards are distinct, credited, and identical on web and Apple 
     assert.equal(browser.compare(native), 0, c.photo);
     hashes.add(createHash('sha256').update(browser).digest('hex'));
     assert.ok(Object.values(c.photoTraits).every(t => typeof t === 'boolean'), c.photo);
-    const credit = credits[c.id];
-    assert.equal(credit.id, c.id);
+    const credit = credits[i];
+    assert.equal(credit.id, i);
     assert.match(credit.source, /^https:\/\//);
-    assert.ok(credit.author && credit.license);
+    assert.ok(credit.subject && credit.author && credit.license && credit.licenseUrl && credit.changes);
   }
-  assert.equal(hashes.size, COUNT);
+  assert.equal(hashes.size, PHOTO_COUNT);
+});
+
+test('rounds use as many different portraits as possible even with a constant picker', () => {
+  for (const count of [24, 25, 47, 48, 61]) {
+    for (const rng of [() => 0, () => 0.5, () => 1, lcg(211)]) {
+      let previous = CHARACTERS.map((c) => c.id);
+      for (let i = 0; i < 12; i += 1) {
+        const next = dealPhotos(previous, rng, Array.from({ length: count }, (_, i) => i));
+        assert.equal(new Set(next).size, COUNT);
+        assert.ok(next.every((id) => id >= 0 && id < count));
+        assert.ok(next.every((id, slot) => id !== previous[slot]));
+        assert.equal(next.filter((id) => !previous.includes(id)).length, Math.min(COUNT, count - COUNT));
+        previous = next;
+      }
+    }
+  }
+});
+
+test('the room deals one shared board per round, keeps it on restart and changes it on rematch', () => {
+  const s = setup();
+  s.msg(s.ps[0], { t: 'start' });
+  const first = s.g.publicView().board;
+  assert.deepEqual(s.view(s.ps[0]).board, first);
+  assert.deepEqual(s.view(s.ps[1]).board, first);
+  assert.equal(new Set(first.map((c) => c.photo)).size, COUNT);
+  assert.ok(first.every((c) => ROUND_PHOTOS.some((id) => c.photo === `gw-photo-${id}`)));
+  const saved = JSON.parse(JSON.stringify(s.g.toJSON()));
+  const restored = setup();
+  restored.g.restore(saved);
+  assert.deepEqual(restored.g.publicView().board, first);
+  restored.g.restore({ ...saved, photos: Array(COUNT).fill(0) });
+  assert.deepEqual(restored.g.publicView().board, CHARACTERS);
+  s.msg(s.ps[0], { t: 'guess', id: s.g.secret[1] });
+  assert.deepEqual(s.g.publicView().board, first);
+  s.msg(s.ps[1], { t: 'play-again' });
+  const second = s.g.publicView().board;
+  assert.deepEqual(second.map((c) => c.id), first.map((c) => c.id));
+  assert.ok(second.every((c, i) => c.photo !== first[i].photo));
+  assert.equal(second.filter((c) => !first.some((x) => x.photo === c.photo)).length, COUNT);
+  assert.deepEqual(second, s.view(s.ps[1]).board);
 });
 
 test('two players are needed, a third is not allowed in, and either one can start', () => {

@@ -1,5 +1,4 @@
-// Visible markers on the shipped real-photo deck, indexed by existing card ID.
-// Omitted markers are unknown; the suggested questions never treat them as false.
+// Visible markers by bundled portrait ID. Omitted markers are unknown.
 export const PHOTO_TRAITS = [
   {
     "glasses": false,
@@ -167,5 +166,191 @@ export const PHOTO_TRAITS = [
     "hat": false,
     "beard": false,
     "mustache": false
+  },
+  {
+    "glasses": false,
+    "hat": false,
+    "beard": false,
+    "mustache": false
+  },
+  {
+    "longHair": true,
+    "glasses": false,
+    "hat": false,
+    "beard": false,
+    "mustache": false
+  },
+  {
+    "glasses": true,
+    "hat": true,
+    "beard": true,
+    "mustache": true,
+    "grayHair": true
+  },
+  {
+    "longHair": true,
+    "glasses": false,
+    "hat": false,
+    "beard": false,
+    "mustache": false
+  },
+  {
+    "glasses": true,
+    "hat": false,
+    "beard": false,
+    "mustache": false,
+    "longHair": false
+  },
+  {
+    "beard": true,
+    "mustache": true,
+    "glasses": false,
+    "hat": false
+  },
+  {
+    "glasses": false,
+    "hat": false,
+    "longHair": false
+  },
+  {
+    "glasses": false,
+    "hat": false,
+    "longHair": false
+  },
+  {
+    "glasses": false,
+    "hat": false,
+    "longHair": false
+  },
+  {
+    "grayHair": true,
+    "glasses": false,
+    "hat": false,
+    "beard": false,
+    "mustache": false,
+    "longHair": false
+  },
+  {
+    "beard": true,
+    "mustache": true,
+    "glasses": false,
+    "hat": false,
+    "longHair": false
+  },
+  {
+    "glasses": false,
+    "hat": false,
+    "longHair": false
+  },
+  {
+    "longHair": true,
+    "glasses": false,
+    "hat": false,
+    "beard": false,
+    "mustache": false
+  },
+  {
+    "longHair": true,
+    "glasses": false,
+    "hat": false,
+    "beard": false,
+    "mustache": false
+  },
+  {
+    "glasses": false,
+    "hat": false,
+    "beard": false,
+    "mustache": false,
+    "longHair": false
+  },
+  {
+    "glasses": false,
+    "hat": false,
+    "beard": false,
+    "mustache": false,
+    "longHair": false,
+    "grayHair": true
+  },
+  {
+    "longHair": true,
+    "beard": true,
+    "mustache": true,
+    "glasses": false,
+    "hat": false
+  },
+  {
+    "glasses": false,
+    "hat": false,
+    "beard": false,
+    "mustache": false
+  },
+  {
+    "longHair": true,
+    "glasses": false,
+    "beard": false,
+    "mustache": false
+  },
+  {
+    "glasses": true,
+    "longHair": true,
+    "hat": false,
+    "beard": false,
+    "mustache": false
+  },
+  {
+    "glasses": false,
+    "hat": false,
+    "longHair": false
+  },
+  {
+    "glasses": true,
+    "hat": false,
+    "longHair": false
+  },
+  {
+    "longHair": true,
+    "glasses": false,
+    "hat": false,
+    "beard": false,
+    "mustache": false
+  },
+  {
+    "longHair": true,
+    "glasses": false,
+    "hat": false,
+    "beard": false,
+    "mustache": false
+  },
+  {
+    "longHair": true,
+    "glasses": false,
+    "hat": false,
+    "beard": false,
+    "mustache": false
+  },
+  {
+    "glasses": false,
+    "hat": false
+  },
+  {
+    "glasses": false,
+    "hat": false,
+    "beard": false,
+    "mustache": false,
+    "longHair": false
+  },
+  {
+    "longHair": true,
+    "glasses": false,
+    "hat": false,
+    "beard": false,
+    "mustache": false
+  },
+  {
+    "glasses": false,
+    "hat": false,
+    "beard": false,
+    "mustache": false,
+    "longHair": false
   }
 ];

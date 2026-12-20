@@ -63,13 +63,12 @@
         "beard": true,
         "mustache": false,
         "shirt": "#3b82d6",
-        "photo": "gw-photo-0",
+        "photo": "gw-photo-24",
         "photoTraits": {
           "glasses": false,
           "hat": false,
           "beard": false,
-          "mustache": false,
-          "longHair": false
+          "mustache": false
         }
       },
       {
@@ -87,13 +86,12 @@
         "beard": false,
         "mustache": false,
         "shirt": "#ec6fa6",
-        "photo": "gw-photo-1",
+        "photo": "gw-photo-42",
         "photoTraits": {
+          "longHair": true,
           "glasses": false,
-          "hat": true,
           "beard": false,
-          "mustache": false,
-          "longHair": true
+          "mustache": false
         }
       },
       {
@@ -111,14 +109,12 @@
         "beard": false,
         "mustache": false,
         "shirt": "#3f9a58",
-        "photo": "gw-photo-2",
+        "photo": "gw-photo-41",
         "photoTraits": {
-          "glasses": true,
+          "glasses": false,
           "hat": false,
-          "beard": true,
-          "mustache": true,
-          "longHair": true,
-          "grayHair": false
+          "beard": false,
+          "mustache": false
         }
       },
       {
@@ -136,14 +132,13 @@
         "beard": false,
         "mustache": false,
         "shirt": "#8a5ad6",
-        "photo": "gw-photo-3",
+        "photo": "gw-photo-51",
         "photoTraits": {
+          "longHair": true,
           "glasses": false,
           "hat": false,
           "beard": false,
-          "mustache": false,
-          "longHair": true,
-          "grayHair": false
+          "mustache": false
         }
       },
       {
@@ -161,14 +156,13 @@
         "beard": false,
         "mustache": true,
         "shirt": "#f0a030",
-        "photo": "gw-photo-4",
+        "photo": "gw-photo-25",
         "photoTraits": {
+          "longHair": true,
           "glasses": false,
           "hat": false,
-          "beard": true,
-          "mustache": true,
-          "longHair": false,
-          "grayHair": true
+          "beard": false,
+          "mustache": false
         }
       },
       {
@@ -186,14 +180,13 @@
         "beard": false,
         "mustache": false,
         "shirt": "#2fa6a0",
-        "photo": "gw-photo-5",
+        "photo": "gw-photo-46",
         "photoTraits": {
-          "glasses": true,
+          "longHair": true,
+          "glasses": false,
           "hat": false,
           "beard": false,
-          "mustache": false,
-          "longHair": false,
-          "grayHair": false
+          "mustache": false
         }
       },
       {
@@ -211,14 +204,10 @@
         "beard": false,
         "mustache": true,
         "shirt": "#d6573b",
-        "photo": "gw-photo-6",
+        "photo": "gw-photo-49",
         "photoTraits": {
-          "glasses": true,
-          "hat": false,
-          "beard": false,
-          "mustache": true,
-          "longHair": false,
-          "grayHair": true
+          "glasses": false,
+          "hat": false
         }
       },
       {
@@ -236,14 +225,13 @@
         "beard": true,
         "mustache": false,
         "shirt": "#5a6f8c",
-        "photo": "gw-photo-7",
+        "photo": "gw-photo-40",
         "photoTraits": {
-          "glasses": false,
-          "hat": false,
-          "beard": false,
-          "mustache": false,
           "longHair": true,
-          "grayHair": false
+          "beard": true,
+          "mustache": true,
+          "glasses": false,
+          "hat": false
         }
       },
       {
@@ -261,13 +249,12 @@
         "beard": false,
         "mustache": false,
         "shirt": "#e5c030",
-        "photo": "gw-photo-8",
+        "photo": "gw-photo-26",
         "photoTraits": {
           "glasses": true,
-          "hat": false,
+          "hat": true,
           "beard": true,
-          "mustache": false,
-          "longHair": false,
+          "mustache": true,
           "grayHair": true
         }
       },
@@ -286,14 +273,11 @@
         "beard": false,
         "mustache": false,
         "shirt": "#3f9a58",
-        "photo": "gw-photo-9",
+        "photo": "gw-photo-44",
         "photoTraits": {
           "glasses": false,
           "hat": false,
-          "beard": false,
-          "mustache": false,
-          "longHair": false,
-          "grayHair": false
+          "longHair": false
         }
       },
       {
@@ -311,12 +295,11 @@
         "beard": false,
         "mustache": false,
         "shirt": "#d63a3a",
-        "photo": "gw-photo-10",
+        "photo": "gw-photo-45",
         "photoTraits": {
-          "glasses": false,
+          "glasses": true,
           "hat": false,
-          "mustache": true,
-          "grayHair": false
+          "longHair": false
         }
       },
       {
@@ -334,14 +317,13 @@
         "beard": false,
         "mustache": true,
         "shirt": "#8c6a3f",
-        "photo": "gw-photo-11",
+        "photo": "gw-photo-48",
         "photoTraits": {
-          "glasses": true,
+          "longHair": true,
+          "glasses": false,
           "hat": false,
-          "beard": true,
-          "mustache": true,
-          "longHair": false,
-          "grayHair": false
+          "beard": false,
+          "mustache": false
         }
       },
       {
@@ -359,9 +341,10 @@
         "beard": false,
         "mustache": false,
         "shirt": "#ec6fa6",
-        "photo": "gw-photo-12",
+        "photo": "gw-photo-27",
         "photoTraits": {
-          "glasses": true,
+          "longHair": true,
+          "glasses": false,
           "hat": false,
           "beard": false,
           "mustache": false
@@ -382,12 +365,11 @@
         "beard": true,
         "mustache": false,
         "shirt": "#2fa6a0",
-        "photo": "gw-photo-13",
+        "photo": "gw-photo-31",
         "photoTraits": {
           "glasses": false,
           "hat": false,
-          "beard": true,
-          "mustache": true
+          "longHair": false
         }
       },
       {
@@ -405,12 +387,14 @@
         "beard": false,
         "mustache": false,
         "shirt": "#8a5ad6",
-        "photo": "gw-photo-14",
+        "photo": "gw-photo-39",
         "photoTraits": {
           "glasses": false,
           "hat": false,
           "beard": false,
-          "mustache": false
+          "mustache": false,
+          "longHair": false,
+          "grayHair": true
         }
       },
       {
@@ -428,12 +412,10 @@
         "beard": false,
         "mustache": false,
         "shirt": "#3b82d6",
-        "photo": "gw-photo-15",
+        "photo": "gw-photo-32",
         "photoTraits": {
-          "glasses": true,
+          "glasses": false,
           "hat": false,
-          "beard": false,
-          "mustache": false,
           "longHair": false
         }
       },
@@ -452,12 +434,13 @@
         "beard": false,
         "mustache": false,
         "shirt": "#d6573b",
-        "photo": "gw-photo-16",
+        "photo": "gw-photo-28",
         "photoTraits": {
-          "glasses": false,
+          "glasses": true,
           "hat": false,
           "beard": false,
-          "mustache": false
+          "mustache": false,
+          "longHair": false
         }
       },
       {
@@ -475,12 +458,14 @@
         "beard": false,
         "mustache": false,
         "shirt": "#5a6f8c",
-        "photo": "gw-photo-17",
+        "photo": "gw-photo-33",
         "photoTraits": {
+          "grayHair": true,
           "glasses": false,
-          "hat": true,
+          "hat": false,
           "beard": false,
-          "mustache": false
+          "mustache": false,
+          "longHair": false
         }
       },
       {
@@ -498,13 +483,13 @@
         "beard": true,
         "mustache": false,
         "shirt": "#f0a030",
-        "photo": "gw-photo-18",
+        "photo": "gw-photo-43",
         "photoTraits": {
-          "glasses": false,
+          "glasses": true,
+          "longHair": true,
           "hat": false,
-          "beard": true,
-          "mustache": true,
-          "longHair": false
+          "beard": false,
+          "mustache": false
         }
       },
       {
@@ -522,12 +507,13 @@
         "beard": false,
         "mustache": false,
         "shirt": "#3f9a58",
-        "photo": "gw-photo-19",
+        "photo": "gw-photo-34",
         "photoTraits": {
+          "beard": true,
+          "mustache": true,
           "glasses": false,
           "hat": false,
-          "beard": false,
-          "mustache": false
+          "longHair": false
         }
       },
       {
@@ -545,12 +531,12 @@
         "beard": false,
         "mustache": false,
         "shirt": "#e5c030",
-        "photo": "gw-photo-20",
+        "photo": "gw-photo-29",
         "photoTraits": {
-          "glasses": true,
-          "hat": true,
           "beard": true,
-          "mustache": true
+          "mustache": true,
+          "glasses": false,
+          "hat": false
         }
       },
       {
@@ -568,12 +554,10 @@
         "beard": false,
         "mustache": true,
         "shirt": "#8a5ad6",
-        "photo": "gw-photo-21",
+        "photo": "gw-photo-35",
         "photoTraits": {
           "glasses": false,
           "hat": false,
-          "beard": false,
-          "mustache": false,
           "longHair": false
         }
       },
@@ -592,12 +576,13 @@
         "beard": false,
         "mustache": false,
         "shirt": "#d63a3a",
-        "photo": "gw-photo-22",
+        "photo": "gw-photo-47",
         "photoTraits": {
-          "glasses": true,
-          "hat": true,
-          "beard": true,
-          "mustache": true
+          "longHair": true,
+          "glasses": false,
+          "hat": false,
+          "beard": false,
+          "mustache": false
         }
       },
       {
@@ -615,12 +600,11 @@
         "beard": false,
         "mustache": false,
         "shirt": "#2fa6a0",
-        "photo": "gw-photo-23",
+        "photo": "gw-photo-30",
         "photoTraits": {
           "glasses": false,
           "hat": false,
-          "beard": false,
-          "mustache": false
+          "longHair": false
         }
       }
     ],
