@@ -73,6 +73,40 @@ test('a card is named by the first name of the person in its portrait, and the n
   assert.deepEqual(board.slice(0, 4).map((c) => [c.id, c.name, c.photo]), [[0, 'Brian', 'gw-photo-40'], [1, 'Dylan', 'gw-photo-5'], [2, 'Amanda L.', 'gw-photo-9'], [3, 'Amanda J.', 'gw-photo-52']]);
 });
 
+test('a room never repeats a face until the whole pool has been shown', () => {
+  for (const pool of [48, 60, 100]) {
+    const ids = Array.from({ length: pool }, (_, i) => i);
+    for (const rng of [() => 0, () => 0.99, lcg(7)]) {
+      let previous = [], seen = [];
+      for (let round = 0; round < 12; round += 1) {
+        const next = dealPhotos(previous, rng, ids, COUNT, seen);
+        assert.equal(new Set(next).size, COUNT);
+        const fresh = next.filter((id) => !seen.includes(id)).length;
+        assert.equal(fresh, Math.min(COUNT, pool - new Set(seen).size), `round ${round} of a ${pool}-face pool deals every unseen face first`);
+        seen = [...new Set([...seen, ...next])];
+        if (seen.length === pool) seen = [...next];   // the same reset the game applies
+        previous = next;
+      }
+    }
+  }
+});
+
+test('the room remembers the faces it dealt, across a save and a restore', () => {
+  const s = setup();
+  s.msg(s.ps[0], { t: 'start' });
+  const first = s.g.publicView().board.map((c) => c.photo);
+  const saved = JSON.parse(JSON.stringify(s.g.toJSON()));
+  assert.equal(saved.seen.length, COUNT);
+  const restored = setup();
+  restored.g.restore(saved);
+  restored.msg(restored.ps[0], { t: 'guess', id: restored.g.secret[1] });
+  restored.msg(restored.ps[1], { t: 'play-again' });
+  const second = restored.g.publicView().board.map((c) => c.photo);
+  assert.equal(second.filter((p) => first.includes(p)).length, Math.max(0, 2 * COUNT - ROUND_PHOTOS.length));
+  restored.g.restore({ ...saved, seen: ['junk', -1, 9999, 3, 3] });
+  assert.deepEqual(restored.g.toJSON().seen, [3]);
+});
+
 test('the call-outs name the person dealt to the face, not the slot', () => {
   const s = setup();
   s.msg(s.ps[0], { t: 'start' });

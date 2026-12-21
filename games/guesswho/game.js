@@ -13,7 +13,7 @@
 // No sockets, files or real timers: everything happens when a message arrives.
 import { GameError, fail, int } from '../../lib.js';
 import { crown } from '../show.js';
-import { boardFor, CHARACTERS, COUNT, dealPhotos, PHOTO_COUNT } from './characters.js';
+import { boardFor, CHARACTERS, COUNT, dealPhotos, PHOTO_COUNT, ROUND_PHOTOS } from './characters.js';
 
 const GAME = 'guesswho';
 export const NAME = 'Guess Who';
@@ -25,6 +25,7 @@ export class GuessWhoGame {
   constructor(room) {
     this.room = room;
     this.photos = CHARACTERS.map((card) => card.id);
+    this.seen = [];                // portraits already dealt in this room, so rounds keep bringing new faces
     this.#reset();
   }
 
@@ -69,7 +70,11 @@ export class GuessWhoGame {
     let b = Math.min(COUNT - 2, Math.floor(this.room.rng() * (COUNT - 1)));
     if (b >= a) b += 1;
     this.secret = [a, b];
-    this.photos = dealPhotos(this.photos, this.room.rng);
+    // Never repeat a face until the whole pool has been shown in this room; the board nobody has dealt yet is no history.
+    const next = dealPhotos(this.seen.length ? this.photos : [], this.room.rng, ROUND_PHOTOS, COUNT, this.seen);
+    const shown = new Set([...this.seen, ...next]);
+    this.seen = ROUND_PHOTOS.every((n) => shown.has(n)) ? [...next] : [...shown];
+    this.photos = next;
     this.down = [new Set(), new Set()];
     this.turn = this.firstMover;
     this.turns = 0; this.last = null; this.winner = null;
@@ -237,7 +242,7 @@ export class GuessWhoGame {
 
   // ---------- saving ----------
   toJSON() {
-    return { phase: this.phase, photos: [...this.photos], seats: this.seats, secret: this.secret, down: this.down.map((s) => [...s]), turn: this.turn, firstMover: this.firstMover, turns: this.turns, last: this.last, winner: this.winner, games: this.games, wins: this.wins };
+    return { phase: this.phase, photos: [...this.photos], seen: [...this.seen], seats: this.seats, secret: this.secret, down: this.down.map((s) => [...s]), turn: this.turn, firstMover: this.firstMover, turns: this.turns, last: this.last, winner: this.winner, games: this.games, wins: this.wins };
   }
   restore(data) {
     this.#reset();
@@ -247,6 +252,8 @@ export class GuessWhoGame {
         && data.photos.every((n) => Number.isInteger(n) && n >= 0 && n < PHOTO_COUNT)) {
       this.photos = [...data.photos];
     }
+    const seen = Array.isArray(data.seen) ? data.seen.filter((n) => Number.isInteger(n) && n >= 0 && n < PHOTO_COUNT) : [];
+    this.seen = [...new Set(seen)];
     this.phase = ['lobby', 'playing', 'over'].includes(data.phase) ? data.phase : 'lobby';
     this.seats = Array.isArray(data.seats) ? data.seats.slice(0, 2) : [null, null];
     const face = (n) => (Number.isInteger(n) && n >= 0 && n < COUNT ? n : null);
