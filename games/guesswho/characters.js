@@ -74,8 +74,11 @@ export function boardFor(photos) {
   }));
 }
 
-/** Deal unseen portraits first, then fill from the previous board. No slot keeps its old portrait. */
-export function dealPhotos(previous, random, pool = ROUND_PHOTOS, size = COUNT) {
+/**
+ * Deal a board of portraits nobody in the room has seen yet, then ones seen longer ago, and only then the previous
+ * board's. `history` is every portrait already shown this cycle. No slot keeps its old portrait.
+ */
+export function dealPhotos(previous, random, pool = ROUND_PHOTOS, size = COUNT, history = []) {
   const shuffle = (list) => {
     for (let i = list.length - 1; i > 0; i -= 1) {
       const j = Math.min(i, Math.floor(random() * (i + 1)));
@@ -83,10 +86,11 @@ export function dealPhotos(previous, random, pool = ROUND_PHOTOS, size = COUNT) 
     }
     return list;
   };
-  const seen = new Set(previous);
-  const unseen = pool.filter((i) => !seen.has(i));
-  const repeats = pool.filter((i) => seen.has(i));
-  const next = shuffle([...shuffle(unseen), ...shuffle(repeats)].slice(0, size));
+  const last = new Set(previous), older = new Set(history);
+  const fresh = pool.filter((i) => !last.has(i) && !older.has(i));
+  const stale = pool.filter((i) => !last.has(i) && older.has(i));
+  const repeats = pool.filter((i) => last.has(i));
+  const next = shuffle([...shuffle(fresh), ...shuffle(stale), ...shuffle(repeats)].slice(0, size));
   const fixed = next.flatMap((photo, i) => photo === previous[i] ? [i] : []);
   if (fixed.length === 1) {
     const a = fixed[0], b = (a + 1) % size;

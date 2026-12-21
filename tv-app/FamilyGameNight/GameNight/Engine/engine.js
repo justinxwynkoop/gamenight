@@ -8841,7 +8841,7 @@
       photoTraits: PHOTO_TRAITS[photos[i]]
     }));
   }
-  function dealPhotos(previous, random, pool = ROUND_PHOTOS, size = COUNT) {
+  function dealPhotos(previous, random, pool = ROUND_PHOTOS, size = COUNT, history = []) {
     const shuffle2 = (list) => {
       for (let i = list.length - 1; i > 0; i -= 1) {
         const j = Math.min(i, Math.floor(random() * (i + 1)));
@@ -8849,10 +8849,11 @@
       }
       return list;
     };
-    const seen = new Set(previous);
-    const unseen = pool.filter((i) => !seen.has(i));
-    const repeats = pool.filter((i) => seen.has(i));
-    const next = shuffle2([...shuffle2(unseen), ...shuffle2(repeats)].slice(0, size));
+    const last = new Set(previous), older = new Set(history);
+    const fresh = pool.filter((i) => !last.has(i) && !older.has(i));
+    const stale = pool.filter((i) => !last.has(i) && older.has(i));
+    const repeats = pool.filter((i) => last.has(i));
+    const next = shuffle2([...shuffle2(fresh), ...shuffle2(stale), ...shuffle2(repeats)].slice(0, size));
     const fixed = next.flatMap((photo, i) => photo === previous[i] ? [i] : []);
     if (fixed.length === 1) {
       const a = fixed[0], b = (a + 1) % size;
@@ -8876,6 +8877,7 @@
       __privateAdd(this, _GuessWhoGame_instances);
       this.room = room;
       this.photos = CHARACTERS.map((card) => card.id);
+      this.seen = [];
       __privateMethod(this, _GuessWhoGame_instances, reset_fn7).call(this);
     }
     // ---------- the room's side of the contract ----------
@@ -9036,7 +9038,7 @@
     }
     // ---------- saving ----------
     toJSON() {
-      return { phase: this.phase, photos: [...this.photos], seats: this.seats, secret: this.secret, down: this.down.map((s) => [...s]), turn: this.turn, firstMover: this.firstMover, turns: this.turns, last: this.last, winner: this.winner, games: this.games, wins: this.wins };
+      return { phase: this.phase, photos: [...this.photos], seen: [...this.seen], seats: this.seats, secret: this.secret, down: this.down.map((s) => [...s]), turn: this.turn, firstMover: this.firstMover, turns: this.turns, last: this.last, winner: this.winner, games: this.games, wins: this.wins };
     }
     restore(data) {
       __privateMethod(this, _GuessWhoGame_instances, reset_fn7).call(this);
@@ -9044,6 +9046,8 @@
       if (Array.isArray(data.photos) && data.photos.length === COUNT && new Set(data.photos).size === COUNT && data.photos.every((n) => Number.isInteger(n) && n >= 0 && n < PHOTO_COUNT)) {
         this.photos = [...data.photos];
       }
+      const seen = Array.isArray(data.seen) ? data.seen.filter((n) => Number.isInteger(n) && n >= 0 && n < PHOTO_COUNT) : [];
+      this.seen = [...new Set(seen)];
       this.phase = ["lobby", "playing", "over"].includes(data.phase) ? data.phase : "lobby";
       this.seats = Array.isArray(data.seats) ? data.seats.slice(0, 2) : [null, null];
       const face = (n) => Number.isInteger(n) && n >= 0 && n < COUNT ? n : null;
@@ -9093,7 +9097,10 @@
     let b = Math.min(COUNT - 2, Math.floor(this.room.rng() * (COUNT - 1)));
     if (b >= a) b += 1;
     this.secret = [a, b];
-    this.photos = dealPhotos(this.photos, this.room.rng);
+    const next = dealPhotos(this.seen.length ? this.photos : [], this.room.rng, ROUND_PHOTOS, COUNT, this.seen);
+    const shown = /* @__PURE__ */ new Set([...this.seen, ...next]);
+    this.seen = ROUND_PHOTOS.every((n) => shown.has(n)) ? [...next] : [...shown];
+    this.photos = next;
     this.down = [/* @__PURE__ */ new Set(), /* @__PURE__ */ new Set()];
     this.turn = this.firstMover;
     this.turns = 0;
