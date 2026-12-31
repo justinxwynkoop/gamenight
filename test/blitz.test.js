@@ -7,7 +7,13 @@ test('2026 Rewind has 180 unique prompts, including picture and timeline cards',
   assert.equal(cards.length, 180);
   assert.equal(new Set(cards.map(c => c.q)).size, cards.length);
   assert.deepEqual(cards.filter(c => c.art != null).map(c => c.art).sort((a,b)=>a-b), Array.from({length:12},(_,i)=>i));
-  assert.equal(cards.filter(c => c.kind === 'FIRST').length, 10);
+  assert.equal(cards.filter(c => c.kind === 'FIRST').length, 13);
+  const features = cards.filter(c => c.edition === 'North America 2026');
+  assert.equal(features.length, 46);
+  for (const c of features) {
+    assert.ok(c.voice);
+    if (c.kind === 'FIRST') assert.equal(new URL(c.otherSource).protocol, 'https:');
+  }
   for (const card of cards) {
     if (card.voice) assert.ok(readFileSync(new URL('../tv-app/FamilyGameNight/BallDropBlitz/'+card.voice+'.m4a', import.meta.url)).length > 1000);
     if (card.act === 2 && !card.kind) assert.deepEqual([...card.choices].sort(), ['Bluff','True']);

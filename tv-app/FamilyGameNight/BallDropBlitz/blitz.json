@@ -52,17 +52,19 @@
     "voice": "ask__3"
   },
   {
-    "category": "Viral clips",
-    "act": 0,
-    "q": "One hand solved a Rubik’s Cube in 13 seconds. What was the other hand doing?",
+    "category": "Coachella",
+    "q": "Justin Bieber opened a laptop at Coachella. Where did he pull up his old videos?",
     "choices": [
-      "Dribbling a basketball",
-      "Playing piano",
-      "Juggling two eggs"
+      "YouTube",
+      "Myspace",
+      "TikTok"
     ],
-    "fact": "He kept a basketball bouncing for the whole solve. He already had five other puzzle records.",
-    "source": "https://www.upi.com/Odd_News/2026/12/10/guinness-world-records-rubiks-cube-basketball/4921796923369/",
-    "voice": "ask__4"
+    "fact": "He sang along with his younger self in front of a festival crowd.",
+    "source": "https://www.latimes.com/entertainment-arts/music/story/2026-04-12/justin-bieber-coachella-setlist-every-song",
+    "number": null,
+    "act": 0,
+    "voice": "coast__0",
+    "edition": "North America 2026"
   },
   {
     "category": "On screen",
@@ -104,17 +106,19 @@
     "voice": "ask__7"
   },
   {
-    "category": "On screen",
-    "act": 0,
-    "q": "One Piece introduced a blue-nosed doctor on Netflix. What is he?",
+    "category": "Canadian TV",
+    "q": "The stars of Heated Rivalry got a real Olympic assignment. What were they picked to carry?",
     "choices": [
-      "A reindeer",
-      "A polar bear",
-      "A seal"
+      "The torch",
+      "Canada’s flag",
+      "The medals"
     ],
-    "fact": "Tony Tony Chopper is a talking reindeer with a knack for medicine.",
-    "source": "https://www.netflix.com/tudum/articles/one-piece-tony-tony-chopper-character-bio",
-    "voice": "ask__8"
+    "fact": "Hudson Williams and Connor Storrie got spots in the Winter Games torch relay.",
+    "source": "https://media.wbdsports.com/post/heated-rivalrys-hudson-williams-and-connor-storrie-announced-a-1",
+    "number": null,
+    "act": 0,
+    "voice": "coast__1",
+    "edition": "North America 2026"
   },
   {
     "category": "On screen",
@@ -130,30 +134,34 @@
     "voice": "ask__9"
   },
   {
-    "category": "Instant replay",
-    "act": 0,
-    "q": "Who joined Coldplay at halftime in the World Cup final?",
+    "category": "Super Bowl ads",
+    "q": "Ben Affleck turned a coffee commercial into a lost nineties sitcom. Which chain was in on it?",
     "choices": [
-      "Sesame Street characters",
-      "A choir of referees",
-      "The entire Argentine bench"
+      "Dunkin’",
+      "Tim Hortons",
+      "Starbucks"
     ],
-    "fact": "A school chorus and the Muppets joined in too. A very long way from Sesame Street.",
-    "source": "https://www.youtube.com/watch?v=E1OaW2HcyZk",
-    "voice": "ask__10"
+    "fact": "They called the fake show Good Will Dunkin’.",
+    "source": "https://news.dunkindonuts.com/news/good-will-dunkin-big-game-commercial-2026",
+    "number": null,
+    "act": 0,
+    "voice": "coast__2",
+    "edition": "North America 2026"
   },
   {
-    "category": "Instant replay",
-    "act": 0,
-    "q": "An Olympic equipment failure after the athletes won. What broke?",
+    "category": "Hockey drama",
+    "q": "What did Jack Hughes lose before scoring the golden goal against Canada?",
     "choices": [
-      "Medals fell off ribbons",
-      "Podium sank into the ice",
-      "Torch set a flag on fire"
+      "Front teeth",
+      "A skate blade",
+      "His captain’s patch"
     ],
-    "fact": "Breezy Johnson was among the winners who found out the hard way that jumping could detach a medal.",
-    "source": "https://abc7news.com/amp/post/winter-olympics-2026-athletes-medals-break-during-celebrations-milan-cortina/18581073/",
-    "voice": "ask__11"
+    "fact": "A high stick caught him in the mouth. Then he ended the game in overtime.",
+    "source": "https://www.nhl.com/news/jack-hughes-becomes-usa-hockey-hero-with-golden-goal-against-canada",
+    "number": null,
+    "act": 0,
+    "voice": "coast__3",
+    "edition": "North America 2026"
   },
   {
     "category": "Instant replay",
@@ -205,34 +213,45 @@
     "voice": "ask__15"
   },
   {
-    "category": "Scoreboard",
-    "act": 1,
-    "q": "A runner broke two hours at the London Marathon. By how many seconds?",
-    "choices": [],
-    "number": 30,
-    "fact": "He ran 26.2 miles in 1:59:30. Half a minute to spare.",
-    "source": "https://www.worldathletics.org/en/news/sawe-two-hour-assefa-world-record-london-marathon",
-    "voice": "ask__16"
+    "category": "Halftime cameos",
+    "q": "Which star of The Last of Us showed up at Bad Bunny’s halftime house party?",
+    "choices": [
+      "Pedro Pascal",
+      "Bella Ramsey",
+      "Kaitlyn Dever"
+    ],
+    "fact": "The little pink and yellow house was packed with stars, including Jessica Alba and Cardi B.",
+    "source": "https://www.netflix.com/tudum/articles/bad-bunny-halftime-show-celebrity-cameos-movies-series",
+    "number": null,
+    "act": 0,
+    "voice": "coast__4",
+    "edition": "North America 2026"
   },
   {
-    "category": "Scoreboard",
-    "act": 1,
-    "q": "Spain scored the only goal in the World Cup final. Which minute was it?",
+    "category": "Movie money",
+    "q": "In The Rip, Matt Damon and Ben Affleck find how many million dollars in cash?",
     "choices": [],
-    "number": 106,
-    "fact": "Ferran Torres scored in minute 106, just after the teams changed ends in extra time.",
-    "source": "https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/spain-argentina-final-report-highlights",
-    "voice": "ask__17"
+    "fact": "Twenty million dollars. The Miami cops have to count it before they can leave.",
+    "source": "https://www.netflix.com/tudum/articles/the-rip-trailer-ben-affleck-matt-damon",
+    "number": 20,
+    "act": 1,
+    "voice": "coast__5",
+    "edition": "North America 2026"
   },
   {
-    "category": "Scoreboard",
-    "act": 1,
-    "q": "How many matches were played in the expanded men’s World Cup?",
-    "choices": [],
-    "number": 104,
-    "fact": "104 games instead of 64. That’s 60 extra hours of soccer before stoppage time.",
-    "source": "https://www.fifa.com/en/articles/article-fifa-world-cup-2026-mexico-canada-usa-new-format-tournament-football-soccer",
-    "voice": "ask__18"
+    "category": "WrestleMania",
+    "q": "Which streamer teamed up with Logan Paul at WrestleMania this year?",
+    "choices": [
+      "IShowSpeed",
+      "Kai Cenat",
+      "Ninja"
+    ],
+    "fact": "Speed, Paul and Austin Theory took on LA Knight and the Usos.",
+    "source": "https://www.netflix.com/tudum/articles/wwe-wrestlemania-42-2026-date-news-card-matches-results",
+    "number": null,
+    "act": 0,
+    "voice": "coast__6",
+    "edition": "North America 2026"
   },
   {
     "category": "Scoreboard",
@@ -308,31 +327,51 @@
     "source": "https://www.disneyplus.com/explore/articles/the-bear-season-5"
   },
   {
-    "category": "Entertainment",
-    "act": 1,
-    "q": "End of Beginning blew up again. What year did the song first come out?",
-    "choices": [],
-    "number": 2022,
-    "fact": "Joe Keery records as Djo. His 2022 song End of Beginning came back in a very big way.",
-    "source": "https://www.hitsdailydouble.com/news/streaming/djo-dominating-dsps-2026-01-06"
+    "category": "Stream it",
+    "q": "In season two of Running Point, Kate Hudson runs which fictional LA team?",
+    "choices": [
+      "Waves",
+      "Sharks",
+      "Stars"
+    ],
+    "fact": "Isla Gordon runs the Waves. Real Lakers boss Jeanie Buss is an executive producer.",
+    "source": "https://www.netflix.com/tudum/articles/running-point-season-2-first-look-release-date",
+    "number": null,
+    "act": 0,
+    "voice": "coast__7",
+    "edition": "North America 2026"
   },
   {
-    "category": "Entertainment",
-    "act": 1,
-    "q": "When BTS reunited on stage in Seoul, how many members were there?",
-    "choices": [],
-    "number": 7,
-    "fact": "All seven were back together after nearly four years away from the stage as a group.",
-    "source": "https://www.netflix.com/tudum/features/bts-comeback-live-arirang-recap-highlights"
+    "category": "World Series",
+    "q": "The Brewers finally won it all. Who took home World Series MVP?",
+    "choices": [
+      "William Contreras",
+      "Christian Yelich",
+      "Jackson Chourio",
+      "Brice Turang"
+    ],
+    "fact": "The Brewers catcher helped deliver the first World Series title in franchise history.",
+    "source": "https://www.mlb.com/brewers/news/william-contreras-wins-2026-world-series-mvp",
+    "number": null,
+    "act": 3,
+    "voice": "coast__8",
+    "edition": "North America 2026"
   },
   {
-    "category": "Entertainment",
-    "act": 1,
-    "q": "Kendrick and SZA won a Grammy for luther. What year did that sampled duet come out?",
-    "choices": [],
-    "number": 1982,
-    "fact": "Kendrick Lamar and SZA sampled a 1982 recording by Vandross and Cheryl Lynn.",
-    "source": "https://www.grammy.com/news/2026-grammys-nominations-record-of-the-year/"
+    "category": "Canadian music",
+    "q": "Which comedian took the mic to host Canada’s Juno Awards this year?",
+    "choices": [
+      "Mae Martin",
+      "Seth Rogen",
+      "Martin Short",
+      "Russell Peters"
+    ],
+    "fact": "Mae Martin hosted the show in Hamilton, Ontario.",
+    "source": "https://junoawards.ca/mae-martin-to-host-the-2026-juno-awards-daniel-caesar-to-perform-and-receive-international-achievement-award-and-william-prince-to-perform-live-on-cbc/",
+    "number": null,
+    "act": 3,
+    "voice": "coast__9",
+    "edition": "North America 2026"
   },
   {
     "category": "Red carpet",
@@ -431,16 +470,20 @@
     "voice": "ask__37"
   },
   {
-    "category": "In your feed",
-    "act": 2,
-    "q": "The new LEGO Smart Brick can project a hologram.",
+    "category": "Country radio",
+    "q": "Who picked up a country Grammy this year for Beautifully Broken?",
     "choices": [
-      "Bluff",
-      "True"
+      "Jelly Roll",
+      "Morgan Wallen",
+      "Post Malone",
+      "Zach Bryan"
     ],
-    "fact": "It senses motion and light and makes sounds. No hologram.",
-    "source": "https://www.lego.com/en-us/aboutus/news/2026/december/lego-smart-play-announcement",
-    "voice": "ask__38"
+    "fact": "Jelly Roll won Best Contemporary Country Album.",
+    "source": "https://www.grammy.com/albums/beautifully-broken/",
+    "number": null,
+    "act": 3,
+    "voice": "coast__10",
+    "edition": "North America 2026"
   },
   {
     "category": "In your feed",
@@ -455,16 +498,20 @@
     "voice": "ask__39"
   },
   {
-    "category": "Game day",
-    "act": 2,
-    "q": "Curaçao played Brazil in its first ever World Cup match.",
+    "category": "Movie night",
+    "q": "Diego Luna looked back at which sporting event in the Netflix movie Mexico 86?",
     "choices": [
-      "Bluff",
-      "True"
+      "World Cup",
+      "Olympics",
+      "Pan American Games",
+      "World Series"
     ],
-    "fact": "Curaçao opened against Germany and was the smallest qualifier by area and population.",
-    "source": "https://www.concacaf.com/competitions/fifa-world-cup/news/curacao-makes-world-cup-debut-against-germany",
-    "voice": "ask__40"
+    "fact": "The film goes behind the scenes of Mexico landing the 1986 World Cup.",
+    "source": "https://www.netflix.com/tudum/articles/new-trailers-april-24-2026",
+    "number": null,
+    "act": 3,
+    "voice": "coast__11",
+    "edition": "North America 2026"
   },
   {
     "category": "Game day",
@@ -503,16 +550,20 @@
     "voice": "ask__43"
   },
   {
-    "category": "Game day",
-    "act": 2,
-    "q": "The man who scored the World Cup winner started the game on the bench.",
+    "category": "Hawkins",
+    "q": "Who was the new kid in the animated Stranger Things series this year?",
     "choices": [
-      "True",
-      "Bluff"
+      "Nikki Baxter",
+      "Chrissy Cunningham",
+      "Eddie Munson",
+      "Robin Buckley"
     ],
-    "fact": "Spain’s Ferran Torres came on as a substitute and ended Argentina’s bid for back-to-back titles.",
-    "source": "https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/spain-argentina-final-report-highlights",
-    "voice": "ask__44"
+    "fact": "Nikki joined the gang for a winter adventure in Hawkins.",
+    "source": "https://www.netflix.com/tudum/articles/stranger-things-tales-from-85-cast-odessa-azion",
+    "number": null,
+    "act": 3,
+    "voice": "coast__12",
+    "edition": "North America 2026"
   },
   {
     "category": "Binge watch",
@@ -585,18 +636,18 @@
     "voice": "ask__49"
   },
   {
-    "category": "On repeat",
-    "act": 3,
-    "q": "Which Stranger Things character was played by the singer behind End of Beginning?",
+    "category": "Super Bowl",
+    "q": "Ricky Martin joined Bad Bunny’s halftime show this year.",
     "choices": [
-      "Steve Harrington",
-      "Mike Wheeler",
-      "Dustin Henderson",
-      "Will Byers"
+      "True",
+      "Bluff"
     ],
-    "fact": "Joe Keery played Steve Harrington. He records as Djo.",
-    "source": "https://www.hitsdailydouble.com/news/streaming/djo-dominating-dsps-2026-01-06",
-    "voice": "ask__50"
+    "fact": "The two Puerto Rican stars shared the halftime spotlight.",
+    "source": "https://www.netflix.com/tudum/articles/bad-bunny-halftime-show-celebrity-cameos-movies-series",
+    "number": null,
+    "act": 2,
+    "voice": "coast__15",
+    "edition": "North America 2026"
   },
   {
     "category": "On repeat",
@@ -669,18 +720,19 @@
     "voice": "ask__55"
   },
   {
-    "category": "Final cut",
-    "act": 3,
-    "q": "A runner broke two hours in an official marathon. Which city saw it happen?",
+    "category": "TV comebacks",
+    "q": "Who shared the stage with Kermit and Miss Piggy in February’s Muppet Show special?",
     "choices": [
-      "London",
-      "Boston",
-      "Berlin",
-      "Chicago"
+      "Sabrina Carpenter",
+      "Chappell Roan",
+      "Ariana Grande"
     ],
-    "fact": "His winning time was 1:59:30. That’s 26.2 miles at roughly 4½ minutes per mile.",
-    "source": "https://www.worldathletics.org/en/news/sawe-two-hour-assefa-world-record-london-marathon",
-    "voice": "ask__56"
+    "fact": "Sabrina was the special guest. Maya Rudolph and Seth Rogen joined the chaos too.",
+    "source": "https://press.disneyplus.com/news/disney-plus-the-muppet-show-trailer-and-maya-rudolph-guest-star",
+    "number": null,
+    "act": 0,
+    "voice": "coast__16",
+    "edition": "North America 2026"
   },
   {
     "category": "Final cut",
@@ -697,45 +749,49 @@
     "voice": "ask__57"
   },
   {
-    "category": "Final cut",
-    "act": 3,
-    "q": "Pokémon revealed three new starters. Which animals inspired them?",
+    "category": "Canadian music",
+    "q": "Drake paid tribute to which new Canadian Music Hall of Fame inductee at the Junos?",
     "choices": [
-      "Chick, puppy, gecko",
-      "Duck, kitten, frog",
-      "Owl, fox, turtle",
-      "Parrot, wolf, newt"
+      "Nelly Furtado",
+      "Avril Lavigne",
+      "Alanis Morissette"
     ],
-    "fact": "The Winds and Waves trio includes a bean chick, a puppy and a water gecko.",
-    "source": "https://windswaves.pokemon.com/en-us/",
-    "voice": "ask__58"
-  },
-  {
-    "category": "Final cut",
-    "act": 3,
-    "q": "Which island sent the smallest nation ever to qualify for the men’s World Cup?",
-    "choices": [
-      "Curaçao",
-      "Iceland",
-      "Cape Verde",
-      "Jamaica"
-    ],
-    "fact": "Curaçao set the record for both area and population. Its first World Cup opponent was Germany.",
-    "source": "https://www.concacaf.com/competitions/fifa-world-cup/news/curacao-makes-world-cup-debut-against-germany",
-    "voice": "ask__59"
-  },
-  {
-    "category": "Viral clips",
+    "fact": "The Toronto rapper sent a video tribute for Nelly Furtado’s big night in Hamilton.",
+    "source": "https://ca.billboard.com/music/awards/juno-awards-2026-winners",
+    "number": null,
     "act": 0,
-    "q": "TikTok fans set a Guinness record by filming themselves eating what in a single hour?",
+    "voice": "coast__17",
+    "edition": "North America 2026"
+  },
+  {
+    "category": "Reality TV",
+    "q": "Which pop star got a boomerang idol named after her on Survivor 50?",
     "choices": [
-      "Instant noodles",
-      "Pickles in candy",
-      "Frozen grapes"
+      "Billie Eilish",
+      "Taylor Swift",
+      "Olivia Rodrigo"
     ],
-    "fact": "Buldak got hundreds of people to post ramen videos in the same hour. That’s a lot of spice.",
-    "source": "https://www.guinnessworldrecords.com/news/commercial/2026/10/buldak-breaks-record-after-hundreds-of-spicy-ramen-lovers-post-videos-eating-dish",
-    "voice": "ask__60"
+    "fact": "Players actually had to talk strategy about a Billie Eilish Boomerang Idol.",
+    "source": "https://www.tvline.com/2055223/survivor-50-trailer-rizo-savannah-mrbeast-zac-brown-video/",
+    "number": null,
+    "act": 0,
+    "voice": "coast__18",
+    "edition": "North America 2026"
+  },
+  {
+    "category": "Movie villains",
+    "q": "What did Pixar call the tablet that shook up Toy Story 5?",
+    "choices": [
+      "Lilypad",
+      "Pebble",
+      "Pixel"
+    ],
+    "fact": "Greta Lee gave Lilypad a voice. Even Buzz had some competition for screen time.",
+    "source": "https://movies.disney.com/Toy-Story-5",
+    "number": null,
+    "act": 0,
+    "voice": "coast__19",
+    "edition": "North America 2026"
   },
   {
     "category": "Viral clips",
@@ -842,30 +898,34 @@
     "voice": "ask__68"
   },
   {
-    "category": "On screen",
-    "act": 0,
-    "q": "Bridgerton’s masquerade hid a picture in plain sight. What was on the ballroom floor?",
+    "category": "Grammy night",
+    "q": "Justin Bieber sang Yukon at the Grammys wearing socks and what else?",
     "choices": [
-      "A starry sky",
-      "A map of London",
-      "A giant silver mask"
+      "Boxer shorts",
+      "A bathrobe",
+      "A hockey jersey"
     ],
-    "fact": "The dancers stepped across the constellation Cassiopeia.",
-    "source": "https://www.netflix.com/tudum/articles/bridgerton-season-4-masquerade-ball-explainer",
-    "voice": "ask__69"
+    "fact": "He left the red carpet look backstage for a stripped-down performance.",
+    "source": "https://www.grammy.com/news/2026-grammys-best-moments-performances/",
+    "number": null,
+    "act": 0,
+    "voice": "coast__20",
+    "edition": "North America 2026"
   },
   {
-    "category": "Instant replay",
-    "act": 0,
-    "q": "A figure skater fought for permission to skate as what at the Olympics?",
+    "category": "TV comebacks",
+    "q": "Ted Lasso came back to coach a different team in season four. Which one?",
     "choices": [
-      "A Minion",
-      "A Ninja Turtle",
-      "A Ghostbuster"
+      "A women’s team",
+      "A junior boys’ team",
+      "A national team"
     ],
-    "fact": "Tomàs Guarino Sabaté got the go-ahead for his Minions routine. Yes, there were overalls.",
-    "source": "https://www.usmagazine.com/entertainment/news/2026-olympics-ice-skating-drama-over-minions-music-explained/",
-    "voice": "ask__70"
+    "fact": "His new challenge was a second division women’s soccer club.",
+    "source": "https://www.apple.com/tv-pr/news/2026/07/apple-tvs-emmy-award-winning-and-globally-beloved-hit-series-ted-lasso-returns-to-the-pitch-in-season-four-trailer/",
+    "number": null,
+    "act": 0,
+    "voice": "coast__21",
+    "edition": "North America 2026"
   },
   {
     "category": "Instant replay",
@@ -940,14 +1000,20 @@
     "voice": "ask__76"
   },
   {
-    "category": "Scoreboard",
-    "act": 1,
-    "q": "How many goals earned Kylian Mbappé the Golden Boot at the World Cup?",
-    "choices": [],
-    "number": 10,
-    "fact": "Mbappé scored ten times in eight games, even though France missed the final.",
-    "source": "https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/award-winners",
-    "voice": "ask__77"
+    "category": "Finish the title",
+    "q": "Finish the name of this year’s Malcolm in the Middle revival. Life’s Still what?",
+    "choices": [
+      "Unfair",
+      "Weird",
+      "Complicated"
+    ],
+    "fact": "Life’s Still Unfair brought the family back to Hulu in April.",
+    "source": "https://press.disneyplus.com/news/next-on-disney-plus-april-2026",
+    "number": null,
+    "act": 0,
+    "kind": "TITLE",
+    "voice": "coast__22",
+    "edition": "North America 2026"
   },
   {
     "category": "Scoreboard",
@@ -980,14 +1046,20 @@
     "voice": "ask__80"
   },
   {
-    "category": "Big numbers",
-    "act": 1,
-    "q": "In how many countries did the BTS comeback hit number one on Netflix?",
-    "choices": [],
-    "number": 24,
-    "fact": "The show reached the Top 10 in 80 countries and took first in 24 of them.",
-    "source": "https://about.netflix.com/en/news/bts-commands-the-global-stage-as-bts-the-comeback-live-draws-18-million-viewers",
-    "voice": "ask__81"
+    "category": "Movie night",
+    "q": "Who took the lead opposite The Rock in this summer’s live-action Moana?",
+    "choices": [
+      "Catherine Lagaʻaia",
+      "Auliʻi Cravalho",
+      "Rachel Zegler",
+      "Isabela Merced"
+    ],
+    "fact": "Catherine Lagaʻaia stepped into the role for the live-action film.",
+    "source": "https://movies.disney.com/moana-2026",
+    "number": null,
+    "act": 3,
+    "voice": "coast__23",
+    "edition": "North America 2026"
   },
   {
     "category": "Big numbers",
@@ -1000,24 +1072,26 @@
     "voice": "ask__82"
   },
   {
-    "category": "Big numbers",
-    "act": 1,
-    "q": "Six months of Netflix, worldwide. How many billion hours did we watch?",
+    "category": "Game day",
+    "q": "Add both teams together. How many points went on the board in this year’s Super Bowl?",
     "choices": [],
-    "number": 97,
-    "fact": "97 billion hours in just half a year. That works out to more than 11 million years of viewing.",
-    "source": "https://www.netflix.com/tudum/articles/most-watched-shows-h1-2026",
-    "voice": "ask__83"
+    "fact": "Seattle 29, New England 13. That’s 42 points at Levi’s Stadium.",
+    "source": "https://static.www.nfl.com/image/upload/v1770624282/gamecenter/404ef5b1-fa62-11f0-9442-5911216651e2.pdf#page=1",
+    "number": 42,
+    "act": 1,
+    "voice": "coast__24",
+    "edition": "North America 2026"
   },
   {
-    "category": "Big numbers",
-    "act": 1,
-    "q": "How many people posted noodle videos for Buldak’s TikTok record?",
+    "category": "TV comebacks",
+    "q": "How many new episodes did we get when Malcolm in the Middle came back this year?",
     "choices": [],
-    "number": 355,
-    "fact": "Guinness reported 355 participants in the one-hour challenge.",
-    "source": "https://www.guinnessworldrecords.com/news/commercial/2026/10/buldak-breaks-record-after-hundreds-of-spicy-ramen-lovers-post-videos-eating-dish",
-    "voice": "ask__84"
+    "fact": "Just four episodes. You could finish the entire revival in an evening.",
+    "source": "https://press.disneyplus.com/news/next-on-disney-plus-april-2026",
+    "number": 4,
+    "act": 1,
+    "voice": "coast__25",
+    "edition": "North America 2026"
   },
   {
     "category": "Entertainment",
@@ -1030,14 +1104,20 @@
     "voice": "ask__85"
   },
   {
-    "category": "Entertainment",
-    "act": 1,
-    "q": "How many episodes were in the new live-action One Piece season?",
-    "choices": [],
-    "number": 8,
-    "fact": "All eight episodes of Into the Grand Line arrived together in March.",
-    "source": "https://www.netflix.com/tudum/articles/one-piece-season-renewed",
-    "voice": "ask__86"
+    "category": "Pop timeline",
+    "q": "Which came first this year, the Super Bowl or the Grammys?",
+    "choices": [
+      "Grammys",
+      "Super Bowl"
+    ],
+    "fact": "The Grammys aired February 1. The Super Bowl followed one Sunday later.",
+    "source": "https://www.grammy.com/news/2026-grammys-best-moments-performances/",
+    "otherSource": "https://static.www.nfl.com/image/upload/v1770624282/gamecenter/404ef5b1-fa62-11f0-9442-5911216651e2.pdf#page=1",
+    "number": null,
+    "act": 2,
+    "kind": "FIRST",
+    "voice": "coast__26",
+    "edition": "North America 2026"
   },
   {
     "category": "Entertainment",
@@ -1130,16 +1210,20 @@
     "voice": "ask__94"
   },
   {
-    "category": "In your feed",
-    "act": 2,
-    "q": "Raindance was TikTok’s number one song worldwide this year.",
+    "category": "Disney throwbacks",
+    "q": "Who made a TV comeback first this year, Hannah Montana or the Muppets?",
     "choices": [
-      "Bluff",
-      "True"
+      "The Muppets",
+      "Hannah Montana"
     ],
-    "fact": "Raindance finished second. Ariana Grande had TikTok’s top song.",
-    "source": "https://newsroom.tiktok.com/the-year-on-tiktok-2026-the-moments-we-already-miss",
-    "voice": "ask__95"
+    "fact": "Kermit returned February 4. Miley revisited Hannah on March 24.",
+    "source": "https://press.disneyplus.com/news/disney-plus-the-muppet-show-trailer-and-maya-rudolph-guest-star",
+    "otherSource": "https://thewaltdisneycompany.com/news/miley-cyrus-hannah-montana-special/",
+    "number": null,
+    "act": 2,
+    "kind": "FIRST",
+    "voice": "coast__27",
+    "edition": "North America 2026"
   },
   {
     "category": "In your feed",
@@ -1166,16 +1250,20 @@
     "voice": "ask__97"
   },
   {
-    "category": "In your feed",
-    "act": 2,
-    "q": "BTS streamed their Netflix comeback live from Tokyo.",
+    "category": "Pop timeline",
+    "q": "What came first, the Oscars or season seven of Virgin River?",
     "choices": [
-      "Bluff",
-      "True"
+      "Virgin River",
+      "Oscars"
     ],
-    "fact": "The comeback took over Gwanghwamun Square in Seoul.",
-    "source": "https://about.netflix.com/en/news/bts-commands-the-global-stage-as-bts-the-comeback-live-draws-18-million-viewers",
-    "voice": "ask__98"
+    "fact": "The new season dropped March 12. The Oscars aired three days later.",
+    "source": "https://www.netflix.com/tudum/articles/virgin-river-season-7-release-date-news",
+    "otherSource": "https://www.oscars.org/oscars/ceremonies/2026",
+    "number": null,
+    "act": 2,
+    "kind": "FIRST",
+    "voice": "coast__28",
+    "edition": "North America 2026"
   },
   {
     "category": "In your feed",
@@ -1202,16 +1290,20 @@
     "voice": "ask__100"
   },
   {
-    "category": "Game day",
-    "act": 2,
-    "q": "The new Formula One champion drove for Mercedes.",
+    "category": "Pop timeline",
+    "q": "Which aired first, the Hannah Montana anniversary or the Oscars?",
     "choices": [
-      "True",
-      "Bluff"
+      "Oscars",
+      "Hannah Montana"
     ],
-    "fact": "Kimi Antonelli took his first title with Mercedes.",
-    "source": "https://www.formula1.com/en/latest/article/this-is-just-the-beginning-antonelli-reflects-on-historic-title-triumph-as-he-receives-world-championship-trophy-at-fia-awards.2Rs13ay4pwKZsEFtaO7ndg.2Rs13ay4pwKZsEFtaO7ndg",
-    "voice": "ask__101"
+    "fact": "The Oscars aired March 15. The Disney special dropped nine days later.",
+    "source": "https://www.oscars.org/oscars/ceremonies/2026",
+    "otherSource": "https://thewaltdisneycompany.com/news/miley-cyrus-hannah-montana-special/",
+    "number": null,
+    "act": 2,
+    "kind": "FIRST",
+    "voice": "coast__29",
+    "edition": "North America 2026"
   },
   {
     "category": "Game day",
@@ -1238,16 +1330,18 @@
     "voice": "ask__103"
   },
   {
-    "category": "Game day",
-    "act": 2,
-    "q": "Spain lifted the men’s World Cup for the first time this year.",
+    "category": "Behind the scenes",
+    "q": "Seth Rogen helped produce this year’s Muppet Show special and appeared in it too.",
     "choices": [
-      "Bluff",
-      "True"
+      "True",
+      "Bluff"
     ],
-    "fact": "It was Spain’s second title. Rodri took home the Golden Ball.",
-    "source": "https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/award-winners",
-    "voice": "ask__104"
+    "fact": "He pulled double duty as executive producer and guest star.",
+    "source": "https://press.disneyplus.com/news/disney-plus-the-muppet-show-trailer-and-maya-rudolph-guest-star",
+    "number": null,
+    "act": 2,
+    "voice": "coast__30",
+    "edition": "North America 2026"
   },
   {
     "category": "Binge watch",
@@ -1278,18 +1372,18 @@
     "voice": "ask__106"
   },
   {
-    "category": "Binge watch",
-    "act": 3,
-    "q": "Finish the title of Netflix’s second One Piece season. Into the …",
+    "category": "Canadian rock",
+    "q": "Rush reunited onstage at this year’s Juno Awards.",
     "choices": [
-      "Grand Line",
-      "Red Sea",
-      "New World",
-      "East Blue"
+      "True",
+      "Bluff"
     ],
-    "fact": "The Straw Hats sailed Into the Grand Line in March.",
-    "source": "https://www.netflix.com/tudum/articles/one-piece-season-renewed",
-    "voice": "ask__107"
+    "fact": "The Canadian rock band got back together for the awards in Hamilton.",
+    "source": "https://ca.billboard.com/music/awards/juno-awards-2026-winners",
+    "number": null,
+    "act": 2,
+    "voice": "coast__31",
+    "edition": "North America 2026"
   },
   {
     "category": "Binge watch",
@@ -1404,18 +1498,21 @@
     "voice": "ask__115"
   },
   {
-    "category": "Final cut",
-    "act": 3,
-    "q": "Which country broke its own Winter Olympics medal record?",
+    "category": "Country radio",
+    "q": "Which state did Ella Langley choose in Spotify’s most streamed U.S. song of 2026?",
     "choices": [
-      "Norway",
-      "United States",
-      "Canada",
-      "Germany"
+      "Texas",
+      "Tennessee",
+      "Georgia",
+      "Oklahoma"
     ],
-    "fact": "Norway won 41 medals. Six golds came from one cross-country skier, Johannes Høsflot Klæbo.",
-    "source": "https://www.nbcolympics.com/news/final-medal-count-2026-milan-cortina-winter-olympics-and-paralympics",
-    "voice": "ask__116"
+    "fact": "Choosin’ Texas also topped YouTube’s U.S. songs list.",
+    "source": "https://newsroom.spotify.com/2026-12-02/2026-wrapped-top-artists-songs-albums-podcasts-audiobooks/",
+    "number": null,
+    "act": 3,
+    "voice": "coast__32",
+    "otherSource": "https://blog.youtube/culture-and-trends/youtube-2026-top-creators-songs-podcasts-trends/",
+    "edition": "North America 2026"
   },
   {
     "category": "Final cut",
@@ -1446,18 +1543,20 @@
     "voice": "ask__118"
   },
   {
-    "category": "Final cut",
-    "act": 3,
-    "q": "Who won his first Formula 1 drivers’ title this year?",
+    "category": "Canadian music",
+    "q": "Which Tate McRae track won Single of the Year at the Junos?",
     "choices": [
-      "Kimi Antonelli",
-      "George Russell",
-      "Charles Leclerc",
-      "Oscar Piastri"
+      "Sports car",
+      "Greedy",
+      "It’s ok I’m ok",
+      "Exes"
     ],
-    "fact": "Antonelli took the title for Mercedes. He picked up the trophy in Shanghai.",
-    "source": "https://www.formula1.com/en/latest/article/this-is-just-the-beginning-antonelli-reflects-on-historic-title-triumph-as-he-receives-world-championship-trophy-at-fia-awards.2Rs13ay4pwKZsEFtaO7ndg.2Rs13ay4pwKZsEFtaO7ndg",
-    "voice": "ask__119"
+    "fact": "Sports car won the Canadian award even though Tate missed the industry gala.",
+    "source": "https://ca.billboard.com/music/awards/juno-award-gala-winners-2026",
+    "number": null,
+    "act": 3,
+    "voice": "coast__33",
+    "edition": "North America 2026"
   },
   {
     "act": 0,
@@ -1656,18 +1755,19 @@
     "voice": "pop__1"
   },
   {
-    "category": "Viral dances",
-    "q": "Whose Lush Life dance took over TikTok again?",
+    "category": "Viral moments",
+    "q": "Timothée Chalamet got two entire art forms mad at him this year. Which two?",
     "choices": [
-      "Zara Larsson",
-      "Tate McRae",
-      "Dua Lipa"
+      "Opera and ballet",
+      "Jazz and blues",
+      "Mime and magic"
     ],
+    "fact": "He suggested audiences had stopped caring about opera and ballet. Fans had thoughts.",
+    "source": "https://theweek.com/culture-life/the-internet-obsessions-of-2026",
     "number": null,
-    "source": "https://newsroom.tiktok.com/the-year-on-tiktok-2026-the-moments-we-already-miss?lang=en&preview=true",
-    "fact": "Zara Larsson was back on dance feeds with Lush Life.",
     "act": 0,
-    "voice": "pop__2"
+    "voice": "coast__34",
+    "edition": "North America 2026"
   },
   {
     "category": "Drop the needle",
@@ -1680,14 +1780,19 @@
     "voice": "pop__3"
   },
   {
-    "category": "Drop the needle",
-    "q": "How many minutes does Apple Music list for Harry Styles’ new album?",
-    "choices": [],
-    "number": 42,
-    "source": "https://music.apple.com/us/album/kiss-all-the-time-disco-occasionally/1870984032?uo=4",
-    "fact": "Twelve songs in 42 minutes. Short enough for a lunch break.",
-    "act": 1,
-    "voice": "pop__4"
+    "category": "Only in Miami",
+    "q": "A Miami DJ ran a marathon pushing a cart. What was on it?",
+    "choices": [
+      "His mixing desk",
+      "A karaoke booth",
+      "A giant disco ball"
+    ],
+    "fact": "Eddy Palermo kept mixing music as he ran through Miami at night.",
+    "source": "https://www.guinnessworldrecords.com/news/2026/8/run-club-american-dj-runs-marathon-at-midnight-while-mixing-tunes-for-miami-passersby",
+    "number": null,
+    "act": 0,
+    "voice": "coast__35",
+    "edition": "North America 2026"
   },
   {
     "category": "The Grammys",
@@ -1825,19 +1930,20 @@
     "kind": "TITLE"
   },
   {
-    "category": "Finish the title",
-    "q": "Finish the Netflix documentary title. BTS, The what?",
+    "category": "Movie music",
+    "q": "Which pop star teamed up with Jack Antonoff for a new Toy Story 5 song?",
     "choices": [
-      "Return",
-      "Reunion",
-      "Tour"
+      "Taylor Swift",
+      "Lorde",
+      "Lana Del Rey",
+      "Sabrina Carpenter"
     ],
+    "fact": "They wrote I Knew It, I Knew You for Pixar’s fifth trip to the toy box.",
+    "source": "https://movies.disney.com/Toy-Story-5",
     "number": null,
-    "source": "https://www.netflix.com/tudum/articles/bts-the-return-documentary-trailer",
-    "fact": "BTS: The Return follows the group back into the studio.",
-    "act": 0,
-    "voice": "pop__16",
-    "kind": "TITLE"
+    "act": 3,
+    "voice": "coast__36",
+    "edition": "North America 2026"
   },
   {
     "category": "Finish the title",
@@ -1870,19 +1976,19 @@
     "kind": "FIRST"
   },
   {
-    "category": "Album race",
-    "q": "Who dropped an album first this year, BTS or Drake?",
+    "category": "Shorts",
+    "q": "Which cartoon act made YouTube’s U.S. Shorts top ten with a cover of You Spin Me Round?",
     "choices": [
-      "BTS",
-      "Drake"
+      "Alvin and the Chipmunks",
+      "The Muppets",
+      "Gorillaz"
     ],
+    "fact": "The Chipmunks squeaked into eighth place on the U.S. Shorts songs list.",
+    "source": "https://blog.youtube/culture-and-trends/youtube-2026-top-creators-songs-podcasts-trends/",
     "number": null,
-    "source": "https://music.apple.com/us/song/1885720628",
-    "otherSource": "https://music.apple.com/us/album/iceman/6769568449",
-    "fact": "Arirang arrived March 20. Iceman followed May 15.",
-    "act": 2,
-    "voice": "pop__19",
-    "kind": "FIRST"
+    "act": 0,
+    "voice": "coast__37",
+    "edition": "North America 2026"
   },
   {
     "category": "Album race",
@@ -1945,34 +2051,31 @@
     "kind": "FIRST"
   },
   {
-    "category": "Stream race",
-    "q": "Which season premiered first, One Piece two or Bridgerton four?",
+    "category": "Wrapped USA",
+    "q": "Which Canadian beat Taylor Swift to the top of Spotify’s U.S. artist list this year?",
     "choices": [
-      "Bridgerton",
-      "One Piece"
+      "Drake",
+      "The Weeknd",
+      "Justin Bieber",
+      "Tate McRae"
     ],
+    "fact": "Drake led the U.S. list. Taylor came second and Morgan Wallen finished third.",
+    "source": "https://newsroom.spotify.com/2026-12-02/2026-wrapped-top-artists-songs-albums-podcasts-audiobooks/",
     "number": null,
-    "source": "https://www.netflix.com/tudum/articles/bridgerton-season-4-cast-release-date-news",
-    "otherSource": "https://www.netflix.com/tudum/features/one-piece-season-2-release-date",
-    "fact": "Bridgerton started January 29. One Piece set sail March 10.",
-    "act": 2,
-    "voice": "pop__24",
-    "kind": "FIRST"
+    "act": 3,
+    "voice": "coast__38",
+    "edition": "North America 2026"
   },
   {
-    "category": "Stream race",
-    "q": "What hit Netflix first, the BTS comeback concert or One Piece season two?",
-    "choices": [
-      "One Piece",
-      "BTS concert"
-    ],
-    "number": null,
-    "source": "https://www.netflix.com/tudum/features/one-piece-season-2-release-date",
-    "otherSource": "https://www.netflix.com/tudum/features/how-to-watch-bts-the-comeback-live-on-netflix-date-time",
-    "fact": "The pirates won by eleven days. March 10 versus March 21.",
-    "act": 2,
-    "voice": "pop__25",
-    "kind": "FIRST"
+    "category": "Live TV",
+    "q": "How many floors did Alex Honnold set out to climb without ropes in Netflix’s live special?",
+    "choices": [],
+    "fact": "Taipei 101 is more than sixteen hundred feet tall. He took the outside route.",
+    "source": "https://www.netflix.com/tudum/articles/alex-honnold-skyscraper-live-news-release-date",
+    "number": 101,
+    "act": 1,
+    "voice": "coast__39",
+    "edition": "North America 2026"
   },
   {
     "category": "Pop timeline",
@@ -2031,17 +2134,20 @@
     "voice": "pop__29"
   },
   {
-    "category": "Behind the music",
-    "q": "BTS went to Los Angeles to work on their comeback album.",
+    "category": "YouTube USA",
+    "q": "Which Michael Jackson song made YouTube’s top five songs in America this year?",
     "choices": [
-      "True",
-      "Bluff"
+      "Beat It",
+      "Thriller",
+      "Billie Jean",
+      "Smooth Criminal"
     ],
+    "fact": "Beat It placed fifth, between tracks from Pooh Shiesty and Dominic Fike.",
+    "source": "https://blog.youtube/culture-and-trends/youtube-2026-top-creators-songs-podcasts-trends/",
     "number": null,
-    "source": "https://www.netflix.com/tudum/articles/bts-the-return-documentary-trailer",
-    "fact": "The documentary follows all seven members reuniting in LA.",
-    "act": 2,
-    "voice": "pop__30"
+    "act": 3,
+    "voice": "coast__40",
+    "edition": "North America 2026"
   },
   {
     "category": "Movie math",
@@ -2057,17 +2163,20 @@
     "voice": "pop__31"
   },
   {
-    "category": "Viral sounds",
-    "q": "Dave and Tems made TikTok’s global top two songs together.",
+    "category": "Finish the title",
+    "q": "Finish the title of Olivia Rodrigo’s 2026 album. You Seem Pretty Sad for a Girl So in what?",
     "choices": [
-      "True",
-      "Bluff"
+      "Love",
+      "Trouble",
+      "Denial"
     ],
+    "fact": "You Seem Pretty Sad for a Girl So in Love finished third on Spotify’s global albums list.",
+    "source": "https://newsroom.spotify.com/2026-12-02/2026-wrapped-top-artists-songs-albums-podcasts-audiobooks/",
     "number": null,
-    "source": "https://newsroom.tiktok.com/the-year-on-tiktok-2026-the-moments-we-already-miss?lang=en&preview=true",
-    "fact": "Raindance finished second worldwide.",
-    "act": 2,
-    "voice": "pop__32"
+    "act": 0,
+    "kind": "TITLE",
+    "voice": "coast__41",
+    "edition": "North America 2026"
   },
   {
     "category": "Wrapped",
@@ -2085,19 +2194,18 @@
     "voice": "pop__33"
   },
   {
-    "category": "Stream it",
-    "q": "Which group of assassins came after the Straw Hats in Netflix’s One Piece?",
+    "category": "TikTok USA",
+    "q": "The most liked TikTok in America this year was filmed from an airplane window.",
     "choices": [
-      "Baroque Works",
-      "The Hand",
-      "Phantom Troupe",
-      "The High Table"
+      "True",
+      "Bluff"
     ],
+    "fact": "A passenger caught the Artemis II rocket launch from the air.",
+    "source": "https://theweek.com/culture-life/the-internet-obsessions-of-2026",
     "number": null,
-    "source": "https://www.netflix.com/tudum/articles/live-action-one-piece-season-2-baroque-works-cast",
-    "fact": "Baroque Works sent agents with code names after the crew.",
-    "act": 3,
-    "voice": "pop__34"
+    "act": 2,
+    "voice": "coast__42",
+    "edition": "North America 2026"
   },
   {
     "category": "Crime TV",
@@ -2130,34 +2238,36 @@
     "voice": "pop__36"
   },
   {
-    "category": "Movie night",
-    "q": "In The Devil Wears Prada 2, which magazine gets us back into Miranda’s office?",
+    "category": "YouTube USA",
+    "q": "Which rapper landed a top three U.S. YouTube song this year with Big Guy?",
     "choices": [
-      "Runway",
-      "Vogue",
-      "Mode",
-      "Glamour"
+      "Ice Spice",
+      "Cardi B",
+      "Megan Thee Stallion",
+      "Doechii"
     ],
+    "fact": "Big Guy finished third on YouTube’s U.S. songs list.",
+    "source": "https://blog.youtube/culture-and-trends/youtube-2026-top-creators-songs-podcasts-trends/",
     "number": null,
-    "source": "https://debut.disney.com/fyc/twds/movie/devil-wears-prada-2-1777430281715",
-    "fact": "The doors to Runway opened again after two decades.",
     "act": 3,
-    "voice": "pop__37"
+    "voice": "coast__45",
+    "edition": "North America 2026"
   },
   {
-    "category": "Viral sounds",
-    "q": "Who teamed up with Dave on the viral hit Raindance?",
+    "category": "Pop timeline",
+    "q": "Which came first, Bieber’s Grammy performance or Sabrina Carpenter on The Muppet Show?",
     "choices": [
-      "Tems",
-      "Tyla",
-      "RAYE",
-      "Ayra Starr"
+      "Bieber at the Grammys",
+      "Sabrina and Kermit"
     ],
+    "fact": "Bieber sang on February 1. Sabrina joined Kermit on February 4.",
+    "source": "https://www.grammy.com/news/2026-grammys-best-moments-performances/",
+    "otherSource": "https://press.disneyplus.com/news/disney-plus-the-muppet-show-trailer-and-maya-rudolph-guest-star",
     "number": null,
-    "source": "https://newsroom.tiktok.com/the-year-on-tiktok-2026-the-moments-we-already-miss?lang=en&preview=true",
-    "fact": "Dave and Tems took Raindance to number two on TikTok worldwide.",
-    "act": 3,
-    "voice": "pop__38"
+    "act": 2,
+    "kind": "FIRST",
+    "voice": "coast__43",
+    "edition": "North America 2026"
   },
   {
     "category": "Book to screen",
@@ -2190,34 +2300,36 @@
     "voice": "pop__40"
   },
   {
-    "category": "Wrapped",
-    "q": "Who finished just behind Bad Bunny on Spotify’s global artist leaderboard?",
+    "category": "Game day",
+    "q": "Which stadium hosted the Seahawks and Patriots for Super Bowl sixty?",
     "choices": [
-      "Drake",
-      "Taylor Swift",
-      "The Weeknd",
-      "Bruno Mars"
+      "Levi’s Stadium",
+      "SoFi Stadium",
+      "Allegiant Stadium",
+      "Hard Rock Stadium"
     ],
+    "fact": "The Super Bowl returned to Santa Clara, California, for Seattle’s win.",
+    "source": "https://static.www.nfl.com/image/upload/v1770624282/gamecenter/404ef5b1-fa62-11f0-9442-5911216651e2.pdf#page=1",
     "number": null,
-    "source": "https://newsroom.spotify.com/2026-12-02/2026-wrapped-top-artists-songs-albums-podcasts-audiobooks/",
-    "fact": "Drake took second and Taylor Swift took third.",
     "act": 3,
-    "voice": "pop__41"
+    "voice": "coast__46",
+    "edition": "North America 2026"
   },
   {
-    "category": "Movie night",
-    "q": "Counting Brand New Day, how many solo Spider-Man films has Tom Holland headlined?",
+    "category": "Internet culture",
+    "q": "Which podcast beat Joe Rogan for the most U.S. watch time on YouTube this year?",
     "choices": [
-      "Four",
-      "Three",
-      "Five",
-      "Six"
+      "The MeidasTouch Podcast",
+      "Call Her Daddy",
+      "New Heights",
+      "The Diary of a CEO"
     ],
+    "fact": "The MeidasTouch Podcast finished first. YouTube excluded Shorts and clips from the count.",
+    "source": "https://blog.youtube/culture-and-trends/youtube-2026-top-creators-songs-podcasts-trends/",
     "number": null,
-    "source": "https://www.sonypictures.com/movies/spidermanbrandnewday",
-    "fact": "Three Home titles, then Brand New Day.",
     "act": 3,
-    "voice": "pop__42"
+    "voice": "coast__47",
+    "edition": "North America 2026"
   },
   {
     "category": "Internet horror",
@@ -2235,19 +2347,20 @@
     "voice": "pop__43"
   },
   {
-    "category": "Wrapped",
-    "q": "Which group took second place on Spotify’s global albums list with Arirang?",
+    "category": "Pop timeline",
+    "q": "Who showed up first this year, Hannah Montana on Disney Plus or Hoppers in U.S. theaters?",
     "choices": [
-      "BTS",
-      "BLACKPINK",
-      "Stray Kids",
-      "CORTIS"
+      "Hoppers",
+      "Hannah Montana"
     ],
+    "fact": "Hoppers opened March 6. Hannah Montana returned March 24.",
+    "source": "https://movies.disney.com/hoppers",
+    "otherSource": "https://thewaltdisneycompany.com/news/miley-cyrus-hannah-montana-special/",
     "number": null,
-    "source": "https://newsroom.spotify.com/2026-12-02/2026-wrapped-top-artists-songs-albums-podcasts-audiobooks/",
-    "fact": "Arirang was the runner-up behind Bad Bunny’s album.",
-    "act": 3,
-    "voice": "pop__44"
+    "act": 2,
+    "kind": "FIRST",
+    "voice": "coast__44",
+    "edition": "North America 2026"
   },
   {
     "category": "Reality TV",
