@@ -18,6 +18,10 @@
       "destination": "/editor.html"
     },
     {
+      "source": "/blitz",
+      "destination": "/blitz.html"
+    },
+    {
       "source": "/tv",
       "destination": "/tv.html"
     }

@@ -28,12 +28,12 @@ test('a zone with no available games is left out, and a game in no zone still sh
   assert.equal(zoneInfo('more').title, 'More');
 });
 
-test('the Apple TV app sorts the games the same way', () => {
+test('Apple TV leads Trivia with native 2026 Rewind and preserves all shared game order', () => {
   const swift = readFileSync(new URL('../tv-app/FamilyGameNight/Home/FamilyGame.swift', import.meta.url), 'utf8');
   const block = (name) => {
     const m = swift.match(new RegExp(`case \\.${name}: return \\[([^\\]]*)\\]`));
     assert.ok(m, `FamilyGame.swift has no games list for ${name}`);
     return [...m[1].matchAll(/\.(\w+)/g)].map((x) => x[1].toLowerCase());
   };
-  for (const [id, zone] of Object.entries(ZONES)) assert.deepEqual(block(id === 'twoplayer' ? 'twoPlayer' : id), zone.games, `${zone.title} differs in FamilyGame.swift`);
+  for (const [id, zone] of Object.entries(ZONES)) assert.deepEqual(block(id === 'twoplayer' ? 'twoPlayer' : id), id === 'trivia' ? ['blitz', ...zone.games] : zone.games, `${zone.title} differs in FamilyGame.swift`);
 });

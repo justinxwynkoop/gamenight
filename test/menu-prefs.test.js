@@ -7,7 +7,7 @@ const store = new Map();
 globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
 const { BACKGROUNDS, TRACKS, DEFAULTS, clean, prefs, setPref, onPrefs, step, trackFile } = await import('../public/menu-prefs.js');
 
-const swift = readFileSync(new URL('../tv-app/FamilyGameNight/Home/MenuPrefs.swift', import.meta.url), 'utf8');
+const swift = readFileSync(new URL('../tv-app/FamilyGameNight/Home/MenuPrefs.swift', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 const root = new URL('../', import.meta.url);
 
 /** The body of a Swift enum, and from it its cases (with any raw value) and the strings of one of its `switch` properties. */

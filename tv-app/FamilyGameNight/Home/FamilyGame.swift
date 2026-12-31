@@ -21,6 +21,7 @@ enum FamilyGame: String, CaseIterable, Identifiable {
     case cardgolf
     case overunder
     case nobrainer
+    case blitz
 
     var id: String { rawValue }
 
@@ -59,6 +60,7 @@ enum FamilyGame: String, CaseIterable, Identifiable {
         case .lastcard: return "Last Card"
         case .cardgolf: return "Card Golf"
         case .overunder: return "Over Under"
+        case .blitz: return "2026 Rewind"
         case .nobrainer: return "No-Brainer"
         }
     }
@@ -80,6 +82,7 @@ enum FamilyGame: String, CaseIterable, Identifiable {
         case .lastcard: return "Match the top card by colour or number and be first out. Your hand is on your phone; the table is on the TV."
         case .cardgolf: return "Nine holes of golf with cards: swap, match columns, keep your score low. Play on your phone; the table is on the TV."
         case .overunder: return "Is the real number more or less than the line? Pick on your phone, then watch the TV count up to the truth."
+        case .blitz: return "Relive 2026 in 12 questions. Double one answer and uncover the stories behind the headlines."
         case .nobrainer: return "Trivia about things you ought to know, scored backwards: a miss costs brain cells, and the easier the question, the more it costs."
         }
     }
@@ -129,6 +132,9 @@ enum FamilyGame: String, CaseIterable, Identifiable {
         case .overunder:
             return GameFacts(players: "2–12 players", host: .notNeeded, devices: .each,
                              devicesNote: "Everyone picks More or Less on their own phone")
+        case .blitz:
+            return GameFacts(players: "1–12 players or teams", host: .notNeeded, devices: .optional,
+                             devicesNote: "One phone per player or team, or use paper. Play/Pause advances the game")
         case .nobrainer:
             return GameFacts(players: "1–12 players", host: .notNeeded, devices: .each,
                              devicesNote: "Everyone answers on their own phone")
@@ -152,6 +158,7 @@ enum FamilyGame: String, CaseIterable, Identifiable {
         case .lastcard: return "Tile-LastCard"
         case .cardgolf: return "Tile-CardGolf"
         case .overunder: return "Tile-OverUnder"
+        case .blitz: return "Tile-Blitz"
         case .nobrainer: return "Tile-NoBrainer"
         }
     }
@@ -173,6 +180,7 @@ enum FamilyGame: String, CaseIterable, Identifiable {
         case .lastcard: return Color(red: 0.90, green: 0.22, blue: 0.21)
         case .cardgolf: return Color(red: 0.25, green: 0.64, blue: 0.30)
         case .overunder: return Color(red: 1.0, green: 0.48, blue: 0.10)
+        case .blitz: return Color(hexText: "#FFDA69")
         case .nobrainer: return Color(red: 1.0, green: 0.31, blue: 0.64)
         }
     }
@@ -259,7 +267,7 @@ enum GameZone: String, CaseIterable, Identifiable {
     var games: [FamilyGame] {
         switch self {
         case .music: return [.singo]
-        case .trivia: return [.jeopardy, .feud, .piechase, .nobrainer]
+        case .trivia: return [.blitz, .jeopardy, .feud, .piechase, .nobrainer]
         case .party: return [.spynight, .clue, .guysvsgals, .overunder]
         case .cards: return [.lastcard, .cardgolf]
         case .twoPlayer: return [.connectfour, .reversi, .battleship, .guesswho]

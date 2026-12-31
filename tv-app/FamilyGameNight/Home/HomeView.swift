@@ -450,6 +450,14 @@ private struct RailTile: View {
                 .resizable()
                 .aspectRatio(contentMode: .fill)
                 .frame(width: width, height: width * FamilyGame.tileAspect)
+                .overlay(alignment: .bottom) {
+                    if game == .blitz {
+                        Text("◀◀  2026 REWIND").font(BW.display(32))
+                            .foregroundColor(Color(hexText: "#FFDA69"))
+                            .padding(.vertical, 16).frame(maxWidth: .infinity)
+                            .background(Color.black.opacity(0.83))
+                    }
+                }
                 .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .overlay(
                     RoundedRectangle(cornerRadius: 22, style: .continuous)
@@ -565,6 +573,7 @@ struct GameHost: View {
 
     var body: some View {
         switch game {
+        case .blitz: BlitzView(exit: exit)
         case .singo: SingoRootView(onExit: exit)
         case .jeopardy: JeopardyRootView(title: "Jeopardy", onExit: exit)
         // Same display: it shows whichever game the host has started, so Feud needs no screen of its own here.
