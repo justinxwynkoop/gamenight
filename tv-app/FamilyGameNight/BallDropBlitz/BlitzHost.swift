@@ -278,9 +278,13 @@ final class BlitzHost: ObservableObject {
 
     func reveal() {
         guard phase == .ask else { return }
+        if rex && !local {
+            for i in entries.indices where entries[i].pick == nil { entries[i].bet = 100 }
+        }
         phase = .locked
         clock(rex ? 3.7 : 3.0)
-        sound.say(rex ? "rex__in" : guess || local ? "mc__show" : "mc__got")
+        let duel = solo || (rex && !local && entries.count == 2)
+        sound.say(duel ? "rex__in" : guess || local || rex ? "mc__show" : "mc__got")
         sound.loop(nil)
         sound.cue(local ? "swell" : "riser", 0.4)
         if !local { sound.cue("drumroll", 0.48) }
@@ -293,7 +297,7 @@ final class BlitzHost: ObservableObject {
         let answer = correct, value = points, factor = multiplier
         let closest = entries.compactMap(\.pick).map { abs($0 - answer) }.min()
         for i in entries.indices {
-            let bet = rex && !local && entries[i].pick == nil ? 100 : entries[i].bet
+            let bet = entries[i].bet
             let hit = entries[i].pick.map { guess ? abs($0 - answer) == closest : $0 == answer } ?? false
             let change = hit ? value + bet * factor : -bet
             entries[i].delta = change

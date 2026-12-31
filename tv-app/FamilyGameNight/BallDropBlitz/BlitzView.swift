@@ -187,7 +187,12 @@ struct BlitzView: View {
                     if match.phase == .locked, let pick = p.pick {
                         Text(match.guess ? String(pick) : ["A","B","C","D"][pick]).foregroundColor(gold)
                     }
-                    Text(p.name).lineLimit(1).minimumScaleFactor(0.48)
+                    VStack(alignment:.leading, spacing:0) {
+                        Text(p.name).lineLimit(1).minimumScaleFactor(0.48)
+                        if match.guess && match.phase == .reveal && !match.local, let pick = p.pick {
+                            Text("Guess \(pick)").font(BW.body(20,.bold)).lineLimit(1).minimumScaleFactor(0.65)
+                        }
+                    }
                     if !lobby {
                         Text(match.phase == .locked ? (match.guess ? "" : "Bet \(p.bet)") : "\(p.score)").bold()
                             .contentTransition(.numericText()).lineLimit(1)
@@ -313,6 +318,9 @@ struct BlitzView: View {
                 HStack(spacing: 35) {
                     if match.local { Text("Select a name to score or undo.").font(BW.body(27)) }
                     else if match.autoAdvance { Text("Continuing in \(match.seconds)s").font(BW.body(29,.bold)) }
+                    if match.rex {
+                        Rex(face: match.claim == 0 ? 0 : 2).frame(width: 94, height: 94)
+                    }
                     action(match.round + 1 == match.total ? "Show winners" : match.round % 3 == 2 ? "Next round" : "Next question", active: true) { match.advance() }
                 }
             }
