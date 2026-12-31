@@ -179,29 +179,33 @@ struct BlitzView: View {
         let lobby = match.phase == .lobby
         let scoring = match.phase == .reveal && match.local
         let list = lobby || scoring || match.phase == .locked ? match.entries : match.ranked
-        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: lobby ? 4 : 6), spacing: 15) {
+        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: lobby ? 4 : 6), spacing: lobby ? 15 : 9) {
             ForEach(list) { p in
                 let hit = match.phase == .reveal && p.delta > 0
-                let label = HStack(spacing: 8) {
-                    if hit { Image(systemName: "checkmark.circle.fill") }
-                    if match.phase == .locked, let pick = p.pick {
-                        Text(match.guess ? String(pick) : ["A","B","C","D"][pick]).foregroundColor(gold)
-                    }
-                    VStack(alignment:.leading, spacing:0) {
-                        Text(p.name).lineLimit(1).minimumScaleFactor(0.48)
-                        if match.guess && match.phase == .reveal && !match.local, let pick = p.pick {
-                            Text("Guess \(pick)").font(BW.body(20,.bold)).lineLimit(1).minimumScaleFactor(0.65)
-                        }
-                    }
+                let label = VStack(spacing: 0) {
+                    Text(p.name).font(BW.body(lobby ? 27 : 25,.bold))
+                        .lineLimit(1).minimumScaleFactor(0.5)
                     if !lobby {
-                        Text(match.phase == .locked ? (match.guess ? "" : "Bet \(p.bet)") : "\(p.score)").bold()
-                            .contentTransition(.numericText()).lineLimit(1)
-                        if match.phase == .reveal && p.delta != 0 {
-                            Text(p.delta > 0 ? "+\(p.delta)" : "\(p.delta)").font(BW.body(22,.heavy))
-                                .foregroundColor(hit ? BW.ink : hues[0])
+                        if match.phase == .locked {
+                            if let pick = p.pick {
+                                let choice = match.guess ? String(pick) : ["A","B","C","D"][pick] + "  •  Bet " + String(p.bet)
+                                Text(choice).foregroundColor(gold)
+                            } else { Text("Time’s up").foregroundColor(hues[0]) }
+                        } else {
+                            HStack(spacing: 9) {
+                                if match.guess && match.phase == .reveal && !match.local, let pick = p.pick {
+                                    Text("Guess " + String(pick)).font(BW.body(20,.semibold))
+                                }
+                                Text(String(p.score)).contentTransition(.numericText())
+                                if match.phase == .reveal && p.delta != 0 {
+                                    Text((p.delta > 0 ? "+" : "") + String(p.delta)).font(BW.body(22,.heavy))
+                                        .foregroundColor(hit ? BW.ink : hues[0])
+                                }
+                            }
                         }
                     }
-                }.font(BW.body(27, .semibold)).padding(.horizontal, 10).frame(maxWidth: .infinity).frame(height: 57)
+                }.font(BW.body(26,.heavy)).lineLimit(1).minimumScaleFactor(0.65)
+                    .padding(.horizontal, 8).frame(maxWidth:.infinity).frame(height:lobby ? 57 : 68)
                 if lobby || scoring {
                     Button {
                         if lobby { match.remove(p.id) } else { match.award(p.id) }
@@ -230,7 +234,7 @@ struct BlitzView: View {
         let asking = match.phase == .ask
         let locked = match.phase == .locked
         let reveal = match.phase == .reveal
-        return VStack(spacing: 22) {
+        return VStack(spacing: match.rex ? 16 : 22) {
             HStack {
                 Text(match.title).font(BW.title(33)).foregroundColor(gold)
                 Spacer()
