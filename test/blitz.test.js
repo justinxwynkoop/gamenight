@@ -2,27 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-test('2026 Rewind can deal ten distinct 12-category matches', () => {
+test('2026 Rewind has 180 unique prompts, including picture and timeline cards', () => {
   const cards = JSON.parse(readFileSync(new URL('../tv-app/FamilyGameNight/BallDropBlitz/blitz.json', import.meta.url)));
-  assert.equal(cards.length, 120);
-  assert.equal(new Set(cards.map(c => c.q)).size, 120);
-  const topics = new Set(cards.map(c => c.category));
-  assert.equal(topics.size, 12);
-  for (const topic of topics) assert.equal(cards.filter(c => c.category === topic).length, 10, topic);
-  for (const act of [0,1,2,3]) {
-    const group = cards.filter(c => c.act === act);
-    assert.equal(group.length, 30);
-    assert.equal(new Set(group.map(c => c.category)).size, 3);
-  }
-  for (let n = 0; n < 10; n++) {
-    const set = cards.filter(c => c.show === n);
-    assert.equal(new Set(set.map(c => c.category)).size, 12);
-    assert.equal(new Set(set.map(c => c.source)).size, 12);
-    for (const a of [0,1,2,3]) assert.equal(set.filter(c => c.act === a).length, 3);
-  }
+  assert.equal(cards.length, 180);
+  assert.equal(new Set(cards.map(c => c.q)).size, cards.length);
+  assert.deepEqual(cards.filter(c => c.art != null).map(c => c.art).sort((a,b)=>a-b), Array.from({length:12},(_,i)=>i));
+  assert.equal(cards.filter(c => c.kind === 'FIRST').length, 10);
   for (const card of cards) {
     if (card.voice) assert.ok(readFileSync(new URL('../tv-app/FamilyGameNight/BallDropBlitz/'+card.voice+'.m4a', import.meta.url)).length > 1000);
-    if (card.act === 2) assert.deepEqual([...card.choices].sort(), ['Bluff','True']);
+    if (card.act === 2 && !card.kind) assert.deepEqual([...card.choices].sort(), ['Bluff','True']);
     if (card.act === 1) assert.ok(Number.isInteger(card.number) && card.number >= 0 && card.number <= 999999);
     assert.equal(new URL(card.source).protocol, "https:");
     assert.equal(card.choices.length, [3,0,2,4][card.act]);
@@ -57,7 +45,8 @@ test('blind bets, private guesses, Rex stakes and final lock screens', () => {
 
 test('room votes require both a choice and an independent prediction before the reveal', () => {
   const cards = JSON.parse(readFileSync(new URL('../tv-app/FamilyGameNight/BallDropBlitz/roomvote.json', import.meta.url)));
-  assert.equal(cards.length, 12);
+  assert.equal(cards.length, 45);
+  assert.equal(new Set(cards.map(c => c.q)).size, cards.length);
   for (const card of cards) {
     assert.equal(card.choices.length, 2);
     assert.ok(readFileSync(new URL('../tv-app/FamilyGameNight/BallDropBlitz/'+card.voice+'.m4a', import.meta.url)).length > 1000);

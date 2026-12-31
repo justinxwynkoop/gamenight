@@ -142,5 +142,401 @@
     "voice": "poll__11",
     "fact": "",
     "number": null
+  },
+  {
+    "q": "Your ex gets a Netflix deal. Which scares you more?",
+    "choices": [
+      "A documentary",
+      "A comedy special"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__12",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "You’re on a stadium kiss cam with your boss. What do you do?",
+    "choices": [
+      "Duck under the seat",
+      "Give a high five"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__13",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "You can erase one thing from concerts forever. Pick it.",
+    "choices": [
+      "Phones in the air",
+      "Ticket fees"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__14",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "The group chat leaks. Who do you call first?",
+    "choices": [
+      "A lawyer",
+      "My mom"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__15",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "You just got cast on The Traitors. What role do you want?",
+    "choices": [
+      "Faithful",
+      "Traitor"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__16",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "One person here has to pick your next tattoo. Who gets the job?",
+    "choices": [
+      "Youngest here",
+      "Oldest here"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__17",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "You can see one secret stat about yourself. Which one?",
+    "choices": [
+      "Crushes I missed",
+      "Times I was muted"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__18",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "You win backstage passes. Which show are we going to?",
+    "choices": [
+      "Super Bowl halftime",
+      "The Grammys"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__19",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "You can only watch one kind of TV for a year. Pick your poison.",
+    "choices": [
+      "Reality dating",
+      "True crime"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__20",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "The DJ hands you the mic at a wedding. What’s your safest bet?",
+    "choices": [
+      "Rap the verse",
+      "Belt the chorus"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__21",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "You’re famous for a day. What ruins it first?",
+    "choices": [
+      "An old post",
+      "A hot mic"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__22",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "A movie gets made about this room. What genre is it?",
+    "choices": [
+      "Heist movie",
+      "Disaster comedy"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__23",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "The whole room gets free tickets. Where are we sitting?",
+    "choices": [
+      "Courtside",
+      "Front row at a concert"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__24",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "Your phone goes on the big screen. Which app can we open?",
+    "choices": [
+      "Notes",
+      "Camera roll"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__25",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "You get one power over sports. What would you change?",
+    "choices": [
+      "Reverse one bad call",
+      "Bench any one player"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__26",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "Which would you rather explain to your grandparents?",
+    "choices": [
+      "Your TikTok feed",
+      "Your last five emojis"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__27",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "You can teleport to one place on New Year’s Eve. Where are you going?",
+    "choices": [
+      "Times Square",
+      "A private beach"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__28",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "You have to survive a week on TV. Where do you go?",
+    "choices": [
+      "Love Island",
+      "Survivor"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__29",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "Which would you rather have follow you for a day?",
+    "choices": [
+      "A camera crew",
+      "A live marching band"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__30",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "Your favorite artist invites you onstage. What do you do?",
+    "choices": [
+      "Dance solo",
+      "Sing a duet"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__31",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "One of these has to disappear from streaming. Which goes?",
+    "choices": [
+      "Cliffhangers",
+      "Weekly releases"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__32",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "You can get a completely honest answer from one person. Who?",
+    "choices": [
+      "My first crush",
+      "My last boss"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__33",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "The room gets a vote on your next big decision. Which do you trust them with?",
+    "choices": [
+      "My haircut",
+      "My vacation"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__34",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "You win a million dollars on a game show. Who finds out first?",
+    "choices": [
+      "My family",
+      "My group chat"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__35",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "You have to let someone narrate your first date. Who do you pick?",
+    "choices": [
+      "A sports announcer",
+      "A nature host"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__36",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "Which is the bigger crime on movie night?",
+    "choices": [
+      "Talking through it",
+      "Looking up the ending"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__37",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "You can instantly master one party trick. What is it?",
+    "choices": [
+      "Perfect impressions",
+      "Mind-blowing magic"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__38",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "Your team just won it all. Where are you going?",
+    "choices": [
+      "Parade downtown",
+      "Locker room party"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__39",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "You can hear one thing as you walk into every room. Pick it.",
+    "choices": [
+      "My theme song",
+      "Thunderous applause"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__40",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "You get to see a secret ranking of everyone here. Which list?",
+    "choices": [
+      "Best liar",
+      "Best getaway driver"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__41",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "You get one celebrity perk for life. Which one?",
+    "choices": [
+      "Personal chef",
+      "Private jet"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__42",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "You have to perform live in ten minutes. Pick your audience.",
+    "choices": [
+      "Ten people I know",
+      "Ten thousand strangers"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__43",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "Which would you rather watch at midnight with this group?",
+    "choices": [
+      "Our best bloopers",
+      "Our first selfies"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__44",
+    "fact": "",
+    "number": null
   }
 ]
