@@ -66,15 +66,15 @@ struct NightSky: View {
         GeometryReader { geo in
             ZStack {
                 Color(hexText: "#050E1C")
-                TimelineView(.animation(minimumInterval: 1.0/30, paused: reduced || quiet)) { tick in
+                TimelineView(.animation(minimumInterval: 1.0/30, paused: reduced)) { tick in
                     Image(uiImage: skyline).resizable().scaledToFill()
                         .frame(width: geo.size.width, height: geo.size.height).clipped()
                         .colorEffect(ShaderLibrary.cityLights(.float2(geo.size),
                             .float(Float(tick.date.timeIntervalSince(start))), .float(celebrating ? 1.6 : 0.8)),
-                            isEnabled: !reduced && !quiet)
+                            isEnabled: !reduced)
                 }
                 if celebrating && !reduced { Sparks() }
-                RadialGradient(colors: [.black.opacity(quiet ? 0.88 : 0.57), .black.opacity(quiet ? 0.55 : 0.08)],
+                RadialGradient(colors: [.black.opacity(quiet ? 0.72 : 0.44), .black.opacity(quiet ? 0.18 : 0.03)],
                                center: .center, startRadius: 310, endRadius: 940)
                 LinearGradient(colors: [.clear, .black.opacity(0.68)], startPoint: .center, endPoint: .bottom)
             }

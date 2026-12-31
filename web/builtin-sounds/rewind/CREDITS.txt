@@ -1,0 +1,8 @@
+2026 Rewind uses CC0 recordings by HoliznaCC0 from the Alvana Audio library.
+https://github.com/seyedpouramir/alvana-audio/blob/main/LICENSE.md
+Lobby     music/funk/make-funk.mp3         Make Funk (Funk)
+Pulse     music/synthwave/drama.mp3        Drama (Retro Wave)
+Danger    music/synthwave/cyber-anxiety.mp3  Cyber Anxiety (Retro Wave)
+Prize     music/upbeat/bouncing.mp3        Bouncing (Happy Pop Electronic)
+Stereo excerpts trimmed with short fades and matched to -17 LUFS. The Apple TV counterparts are rewind__<name>.m4a.
+Effects and announcer recordings are from the shared show library credited in ../show/CREDITS.txt.

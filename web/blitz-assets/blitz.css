@@ -72,3 +72,8 @@ button.link{font-weight:600;text-decoration:underline;background:none;color:inhe
 @media(max-width:800px){.play{gap:12px}}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#06132455,#061324ba 48%,#061324ee),url(/blitz-assets/skyline.jpg) center/cover}
 h1,h2,h3,p,.kicker{text-shadow:0 2px 9px #000}
+.bets{display:flex;align-items:center;justify-content:center;gap:.45em;width:100%}
+.bets button{padding:.45em .7em;background:#172d49;color:#fff;border:1px solid #6080b3}
+.bets button[aria-pressed=true]{background:var(--gold);color:#051628;border-color:var(--gold)}
+.payout{color:var(--gold);font-weight:700}.play .brand{font-size:.85em}
+@media(max-height:710px){.play{gap:7px}.bets button{padding:.35em .55em}}

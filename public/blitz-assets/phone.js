@@ -1,6 +1,8 @@
 // The native TV owns the questions, clock, star and scores. This page is only a controller.
 import { Realtime } from '../relay/phoenix.js';
 
+import { liveScreen, chooseStake, selectedStake } from './live.js';
+
 const main = document.querySelector('main');
 const status = document.querySelector('#status');
 const code = (new URLSearchParams(location.search).get('join') || '').trim().toUpperCase();
@@ -43,6 +45,11 @@ function draw(){
     const winners = list.filter(p=>p.score===list[0].score).map(p=>esc(p.name));
     main.innerHTML = `<section class="stack"><div class="kicker">✦ HAPPY 2027 ✦</div>
       <h1 class="finish">${winners.join(' & ')}</h1><h3>First place · ${list[0].score} points</h3>${score}${change}</section>`;
+    return;
+  }
+  if(state.mode) {
+    main.innerHTML=liveScreen({state,me,esc,score,pending});
+    clock();
     return;
   }
   const card = deck[round], open = phase==='ask', locked = me.pick !== null;
@@ -97,9 +104,10 @@ main.addEventListener('submit',e=>{
 main.addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(!b || !me || pending || state.phase!=='ask' || me.pick!==null)return;
-  if(b.classList.contains('star'))armed=armed===state.turn?null:state.turn;
+  if(b.hasAttribute('data-bet')) chooseStake(Number(b.dataset.bet));
+  else if(b.classList.contains('star'))armed=armed===state.turn?null:state.turn;
   else if(b.hasAttribute('data-pick')){
-    pending={id,turn:state.turn,pick:Number(b.dataset.pick),star:armed===state.turn};
+    pending={id,turn:state.turn,bet:selectedStake(),pick:Number(b.dataset.pick),star:armed===state.turn};
     send();
   }
   draw();
