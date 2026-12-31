@@ -227,7 +227,7 @@ struct BlitzView: View {
                             .font(BW.display(47)).lineLimit(1).minimumScaleFactor(0.6).foregroundColor(reveal && !match.soloHit ? BW.mint : gold)
                             .id(match.phase.rawValue).modifier(Deal(delay:0, slam:true))
                     } else {
-                        Text(match.polling ? "VOTE, THEN GUESS HOW MANY PICK A" : card.category.uppercased()).tracking(5).font(BW.title(28)).foregroundColor(BW.mint)
+                        Text(match.polling ? "VOTE, THEN GUESS HOW MANY PICK A" : "2026   •   " + card.category.uppercased()).tracking(5).font(BW.title(28)).foregroundColor(BW.mint)
                     }
                     Text(reveal && !match.polling ? card.fact : card.q).font(BW.body(reveal ? 48 : 61, .heavy))
                         .lineLimit(3).minimumScaleFactor(0.68).frame(width: 1500,height:174)

@@ -7,6 +7,7 @@ final class BlitzHost: ObservableObject {
     struct Card: Decodable {
         let category: String
         let voice: String?
+        let edition: String?
         let art: Int?
         let source: String?
         let otherSource: String?
@@ -58,7 +59,7 @@ final class BlitzHost: ObservableObject {
     @Published private(set) var problem: String?
     private(set) var cards: [Card] = []
     private let trivia = RewindRotation(key: "rewind.questions")
-    var played: Int { trivia.seen.count }
+    var played: Int { trivia.seen.intersection(cards.map(\.q)).count }
     private var polls: [Card] = []
     private let votes = RewindRotation(key: "rewind.votes")
     @Published private(set) var poll: Card?
@@ -273,9 +274,13 @@ final class BlitzHost: ObservableObject {
         let segment = deck.suffix(round % 3)
         let opening = round == 0 && played == 0
         let previous = deck.last?.format
+        // One new North American story per act while stock lasts.
+        let feature = !segment.contains { $0.edition != nil }
+
         // Prefer a different challenge on every turn, even during the wager finale.
         func priority(_ c: Card) -> Int {
             var score = 0
+            if c.edition != nil { score += feature ? 8 : -8 }
             if previous == c.format { score -= 100 }
             if segment.contains(where: { $0.act == c.act }) { score -= 16 }
             if sources.contains(c.source ?? "") || sources.contains(c.otherSource ?? "") { score -= 30 }
