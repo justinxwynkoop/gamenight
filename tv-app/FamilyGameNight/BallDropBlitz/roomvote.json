@@ -1,0 +1,146 @@
+[
+  {
+    "q": "For five thousand dollars, which one goes on this TV right now?",
+    "choices": [
+      "Your last 20 photos",
+      "Your last 20 searches"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__0",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "One person here gets your phone for a minute. What can they do?",
+    "choices": [
+      "Send one text to anybody",
+      "Post one story as you"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__1",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "You have to perform at halftime. What’s your move?",
+    "choices": [
+      "Sing live, no backing track",
+      "Dance solo, no rehearsal"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__2",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "Your pet can talk for one minute. Who gets to hear it?",
+    "choices": [
+      "Only you",
+      "Everyone except you"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__3",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "You get exactly one do-over from 2026. What are you using it for?",
+    "choices": [
+      "Take back something you said",
+      "Say what you held back"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__4",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "The whole room is going on a road trip. Which job do you trust yourself with?",
+    "choices": [
+      "Drive for eight hours",
+      "Pick every song for eight hours"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__5",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "You get a million dollars, but the room picks one rule for you. Which would you rather keep?",
+    "choices": [
+      "No music for a year",
+      "No TV for a year"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__6",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "You have to go viral tomorrow. Pick your disaster.",
+    "choices": [
+      "A hot mic at work",
+      "A spectacular wedding dance fail"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__7",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "Someone here is secretly a millionaire. What gave them away?",
+    "choices": [
+      "They picked up the whole check",
+      "They still use coupons"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__8",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "For a year, you have to give up one button. Which one goes?",
+    "choices": [
+      "Skip ad",
+      "Snooze"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__9",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "Pick your midnight superpower. Which one do you want?",
+    "choices": [
+      "Read every mind in this room",
+      "Erase one memory from every mind"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__10",
+    "fact": "",
+    "number": null
+  },
+  {
+    "q": "You get a text from yourself next New Year’s Eve. What do you ask for?",
+    "choices": [
+      "One thing to do",
+      "One thing to avoid"
+    ],
+    "category": "Read the Room",
+    "act": 4,
+    "voice": "poll__11",
+    "fact": "",
+    "number": null
+  }
+]
