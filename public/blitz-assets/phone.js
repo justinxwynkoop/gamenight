@@ -1,6 +1,8 @@
 // The native TV owns the questions, clock, star and scores. This page is only a controller.
 import { Realtime } from '../relay/phoenix.js';
 
+import { liveScreen, chooseStake, selectedStake } from './live.js';
+
 const main = document.querySelector('main');
 const status = document.querySelector('#status');
 const code = (new URLSearchParams(location.search).get('join') || '').trim().toUpperCase();
@@ -39,10 +41,20 @@ function draw(){
   const rank = (players.some(p=>p.id!==id && p.score===me.score)?'Tied for ':'')+'#'+place;
   const score = `<p><strong class="rank">${rank}</strong>${esc(me.name)} · ${me.score} points</p>`;
   if (phase === 'finish') {
+    if(state.rex && players.length===1){
+      const result=me.score>1000?'You beat Rex!':me.score===1000?'Tie!':'Rex wins';
+      main.innerHTML='<section class="stack"><h1>'+result+'</h1><p>You '+me.score+' • Rex '+(2000-me.score)+'</p>'+change+'</section>';
+      return;
+    }
     const list = [...players].sort((a,b)=>b.score-a.score);
     const winners = list.filter(p=>p.score===list[0].score).map(p=>esc(p.name));
     main.innerHTML = `<section class="stack"><div class="kicker">✦ HAPPY 2027 ✦</div>
       <h1 class="finish">${winners.join(' & ')}</h1><h3>First place · ${list[0].score} points</h3>${score}${change}</section>`;
+    return;
+  }
+  if(state.mode) {
+    main.innerHTML=liveScreen({state,me,esc,score,pending});
+    clock();
     return;
   }
   const card = deck[round], open = phase==='ask', locked = me.pick !== null;
@@ -77,7 +89,7 @@ function message(channel,event,v){
   state=v;
   me=v.players.find(p=>p.id===id);
   deadline=received+v.until-v.now;
-  if(me && (pending?.join || me.pick!==null || v.phase!=='ask'))pending=null;
+  if(me && (pending?.join || me.pick!==null || (v.phase==='wager' ? me.committed : v.phase!=='ask')))pending=null;
   if(pending && !pending.join && pending.turn!==v.turn)pending=null;
   // Other players locking in must not replace buttons under a finger or interrupt name entry.
   const signature=JSON.stringify([v.turn,v.phase,v.teams,me,v.phase==='reveal'||v.phase==='finish'?v.players:null]);
@@ -89,6 +101,11 @@ main.addEventListener('submit',e=>{
   e.preventDefault();
   const name=e.target.querySelector('input').value.trim();
   if(!name)return;
+  if(e.target.id==='guess'){
+    if(!me||pending||state.phase!=='ask'||!state.guess||me.pick!==null||!/^\d{1,6}$/.test(name))return;
+    pending={id,turn:state.turn,pick:Number(name),bet:0};
+    send();draw();return;
+  }
   if(!valid){location.search='?join='+encodeURIComponent(name.toUpperCase());return;}
   status.textContent='';
   pending={id,join:true,name};
@@ -96,10 +113,16 @@ main.addEventListener('submit',e=>{
 });
 main.addEventListener('click',e=>{
   const b=e.target.closest('button');
+  if(b && me && !pending && state.phase==='wager' && !me.committed && b.hasAttribute('data-risk')){
+    pending={id,turn:state.turn,bet:Number(b.dataset.risk)};
+    send();draw();return;
+  }
+  if(state?.guess)return; // Let the numeric form submit before redrawing.
   if(!b || !me || pending || state.phase!=='ask' || me.pick!==null)return;
-  if(b.classList.contains('star'))armed=armed===state.turn?null:state.turn;
+  if(b.hasAttribute('data-bet')) chooseStake(Number(b.dataset.bet));
+  else if(b.classList.contains('star'))armed=armed===state.turn?null:state.turn;
   else if(b.hasAttribute('data-pick')){
-    pending={id,turn:state.turn,pick:Number(b.dataset.pick),star:armed===state.turn};
+    pending={id,turn:state.turn,bet:selectedStake(),pick:Number(b.dataset.pick),star:armed===state.turn};
     send();
   }
   draw();
