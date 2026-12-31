@@ -7,7 +7,18 @@ final class BlitzHost: ObservableObject {
     struct Card: Decodable {
         let category: String
         let voice: String?
-        let show: Int?
+        let art: Int?
+        let source: String?
+        let otherSource: String?
+        let kind: String?
+        var format: String {
+            if art != nil { return "PICTURE PICK" }
+            if kind == "FIRST" { return "WHICH CAME FIRST?" }
+            if kind == "TITLE" { return "FINISH THE TITLE" }
+            if number != nil { return "CLOSEST WINS" }
+            if choices.count == 2 { return "TRUE OR BLUFF" }
+            return choices.count == 4 ? "FOUR WAY" : "TRIPLE PICK"
+        }
         let number: Int?
         let act: Int
         let q: String
@@ -46,31 +57,23 @@ final class BlitzHost: ObservableObject {
     @Published private(set) var online = false
     @Published private(set) var problem: String?
     private(set) var cards: [Card] = []
-    private var shows: [Int] = []
+    private let trivia = RewindRotation(key: "rewind.questions")
+    var played: Int { trivia.seen.count }
     private var polls: [Card] = []
-    private var remainingPolls: [Card] = []
+    private let votes = RewindRotation(key: "rewind.votes")
     @Published private(set) var poll: Card?
     var polling: Bool { poll != nil }
-    var groupShow: Bool { !rex && !local && entries.count > 1 }
+    var groupShow: Bool { !local && entries.count > 1 }
     var votesA: Int { entries.filter { $0.pick == 0 }.count }
     var soloMargin: Int { correct >= 1900 && correct <= 2026 ? 1 : max(1, correct / 10) }
-    var fastest: Bool { !polling && act == 2 && !local }
+    var fastest: Bool { !polling && card?.choices.count == 2 && !local }
     var timeLimit: Int { polling ? max(25,duration) : fastest ? duration / 2 + 2 : duration }
     private var usedLines: Set<String> = []
     private func remark(_ line: String) {
         if usedLines.insert(line).inserted { sound.say("mc__" + line) }
     }
-    private var stories: [Card] = []
-    @Published var rex = false
-    private var truth = 0
-    private var spoke = false
-    private(set) var claim = 0
-    var total: Int { rex ? 3 : 12 }
-    var guess: Bool { !polling && act == 1 }
-    var solo: Bool { rex && !local && entries.count == 1 }
-    var rival: Int { 2000 - (entries.first?.score ?? 1000) }
-    var verdict: String { rival == 1000 ? "IT’S A DRAW" : rival < 1000 ? "YOU BEAT REX" : "REX WINS" }
-    var tip: String { rex ? card?.choices[claim] ?? "" : "" }
+    let total = 12
+    var guess: Bool { !polling && card?.number != nil }
     var committed: Int { entries.filter(\.committed).count }
     private var deck: [Card] = []
     private(set) var choices: [String] = []
@@ -85,7 +88,7 @@ final class BlitzHost: ObservableObject {
     var confirmingExit = false
     var card: Card? { poll ?? (deck.indices.contains(round) ? deck[round] : nil) }
     var correct: Int { polling ? -1 : card?.number ?? choices.firstIndex(of: card?.choices.first ?? "") ?? -1 }
-    var points: Int { rex && !local ? 0 : [100,150,200,300][act] }
+    var points: Int { [100,150,200,300][act] }
     var locked: Int { entries.filter { $0.pick != nil }.count }
     var ranked: [Entry] { entries.sorted { $0.score > $1.score } }
     var winners: String {
@@ -103,17 +106,13 @@ final class BlitzHost: ObservableObject {
               let pollData = try? Data(contentsOf: pollFile),
               let prompts = try? JSONDecoder().decode([Card].self, from: pollData),
               !prompts.isEmpty, prompts.allSatisfy({ $0.choices.count == 2 }),
-              let path = Bundle.main.url(forResource: "rex", withExtension: "json"),
-              let raw = try? Data(contentsOf: path),
-              let trio = try? JSONDecoder().decode([Card].self, from: raw),
-              trio.count == 3, trio.allSatisfy({ $0.choices.count == 3 }),
               let questions = try? JSONDecoder().decode([Card].self, from: data),
-              Set(questions.map(\.category)).count == 12,
-              (0..<10).allSatisfy({ set in questions.filter { $0.show == set }.count == 12 }),
-              questions.allSatisfy({ (0..<4).contains($0.act) && Set($0.choices).count == $0.choices.count && $0.choices.count == [3,0,2,4][$0.act] })
+              questions.count >= total, Set(questions.map(\.q)).count == questions.count,
+              questions.allSatisfy({ (0..<4).contains($0.act) && Set($0.choices).count == $0.choices.count &&
+                  $0.choices.count == [3,0,2,4][$0.act] && ($0.number != nil) == ($0.act == 1) &&
+                  ($0.art == nil || ($0.act == 0 && (0..<12).contains($0.art ?? -1))) })
         else { problem = "Could not load the 2026 questions."; return }
         polls = prompts
-        stories = trio
         cards = questions
         sound.mute(muted)
         sound.resume()
@@ -211,7 +210,7 @@ final class BlitzHost: ObservableObject {
             entries[i].prediction = prediction
         }
         let bet = act == 3 ? entries[i].bet : m.bet ?? 0
-        let bets = rex ? (round == 2 ? [100,300,600] : [100,200,300]) : [0,100,300,600]
+        let bets = [0,100,300,600]
         guard bets.contains(bet), bet <= maxBet, bet <= entries[i].score else { return }
         entries[i].bet = bet
         sound.cue(bet > 0 ? "coins" : "whoosh", 0.44, pan: i.isMultiple(of: 2) ? -0.5 : 0.5)
@@ -223,40 +222,34 @@ final class BlitzHost: ObservableObject {
         guard !entries.isEmpty, !cards.isEmpty, phase == .lobby || phase == .finish else { return }
         usedLines.removeAll()
         poll = nil
-        if rex {
-            deck = stories
-            truth = Int.random(in: 0..<3)
-        } else {
-            if shows.isEmpty { shows = Array(0..<10).shuffled() }
-            let show = shows.removeLast()
-            deck = []
-            for act in 0..<4 {
-                deck += cards.filter { $0.show == show && $0.act == act }.shuffled()
-            }
-        }
-        for i in entries.indices { entries[i].score = rex ? 1000 : 500 }
+        deck = []
+        for i in entries.indices { entries[i].score = 500 }
         round = 0
         prepare()
     }
 
     var act: Int { round / 3 }
-    var title: String { polling ? "READ THE ROOM" : rex ? "BEAT REX" : ["WHAT HAPPENED?", "CLOSEST WINS", "TRUE OR BLUFF", "HIGH STAKES"][act] }
+    var roundTitle: String { ["OPENING NIGHT", "THE REMIX", "BREAKAWAY", "HIGH STAKES"][act] }
+    var title: String { phase == .intro || phase == .wager ? roundTitle : polling ? "READ THE ROOM" : card?.format ?? "PARTY SHOW" }
     var rule: String {
-        if rex { return "Three tips. Two lies. " + (local ? "Write down the real answer." : "Pick a stake, then a card. Win or lose your stake.") }
         if polling { return "Vote, then predict how many picked A, including you." }
-        if guess && !local && entries.count == 1 { return "Get within 10% to score. For years, get within one year." }
-        if guess { return local ? "Write down a number. Nearest wins." : "Enter a number. Nearest wins. Ties get full points." }
-        let prompt = ["Three choices. One real answer.", "", "True or bluff? Make the call before the clock runs out.", "Four answers. One last shot at the lead."][act]
-        if local { return prompt + " Write down the letter." }
-        return act == 3 ? "Bet before you see each question. A hit pays triple. A miss costs your bet." : prompt + (act == 2 ? " Each hit is worth 200." : " Tap your answer to lock it in.")
+        if local { return "Write down a letter or a number. Closest guess wins on number questions." }
+        if act == 3 { return "Bet before each question. Win triple your bet plus 300 or lose your bet." }
+        if !groupShow { return "Tap your answer. For numbers, get within 10% or one year." }
+        return ["Only one correct answer in the room? That player gets double points.",
+                "Closest number wins. Watch for two choices. That means a shorter clock!",
+                "200 per hit. Get it right alone for 400. Then one last crowd vote."][act]
     }
-    var maxBet: Int { rex ? (round == 2 ? 600 : 300) : act == 3 ? 600 : 0 }
+    var maxBet: Int { act == 3 && !local ? 600 : 0 }
+    var soloHit: Bool {
+        groupShow && !polling && act < 3 && locked >= 2 && entries.filter { $0.delta > 0 }.count == 1
+    }
     var multiplier: Int { act == 3 ? 3 : 1 }
     var leaderBefore = ""
     var headline: String {
         if polling { return locked == 0 ? "NO VOTES" : votesA * 2 == locked ? "SPLIT DECISION" : votesA == 0 || votesA == locked ? "UNANIMOUS!" : votesA * 2 > locked ? "A TAKES IT" : "B TAKES IT" }
         if local { return "WHO GOT IT?" }
-        if rex { return claim == 0 ? "REX TOLD THE TRUTH" : "REX WAS BLUFFING" }
+        if soloHit { return "ONLY ONE GOT IT!   •   DOUBLE POINTS" }
         let count = entries.filter { $0.delta > 0 }.count
         if entries.count == 1 { return count == 0 ? "MISSED IT" : "GOT IT!" }
         if count == 0 { return "WIPEOUT!" }
@@ -270,26 +263,44 @@ final class BlitzHost: ObservableObject {
         until = Date().addingTimeInterval(length)
     }
     private func startPoll() {
-        if remainingPolls.isEmpty { remainingPolls = polls.shuffled() }
-        poll = remainingPolls.removeLast()
+        poll = votes.available(polls, id: \.q).randomElement()
         prepare()
     }
 
+    private func draw() -> Card? {
+        let pool = trivia.available(cards, id: \.q)
+        let sources = Set(deck.flatMap { [$0.source, $0.otherSource].compactMap { $0 } })
+        let segment = deck.suffix(round % 3)
+        let opening = round == 0 && played == 0
+        let previous = deck.last?.format
+        // Prefer a different challenge on every turn, even during the wager finale.
+        func priority(_ c: Card) -> Int {
+            var score = 0
+            if previous == c.format { score -= 100 }
+            if segment.contains(where: { $0.act == c.act }) { score -= 16 }
+            if sources.contains(c.source ?? "") || sources.contains(c.otherSource ?? "") { score -= 30 }
+            if deck.contains(where: { $0.category == c.category }) { score -= 6 }
+            if deck.filter({ $0.format == c.format }).count >= 3 { score -= 5 }
+            if opening && c.art != nil { score += 50 }
+            if opening && (c.art ?? 0) >= 3 { score += 5 }
+            if c.act == 3 && round == 9 { score += 3 }
+            return score
+        }
+        return pool.shuffled().max { priority($0) < priority($1) }
+    }
+
     private func prepare() {
+        if !polling, let next = draw() { deck.append(next) }
         guard let card else { return }
-        choices = polling ? card.choices : act == 2 ? ["True","Bluff"] : card.choices.shuffled()
-        spoke = false
-        claim = rex && round != truth ? Int.random(in: 1...2) : 0
+        choices = polling ? card.choices : card.choices.contains("Bluff") ? ["True","Bluff"] : card.choices.shuffled()
         turn = UUID().uuidString
         for i in entries.indices { entries[i].pick = nil; entries[i].delta = 0; entries[i].bet = 0; entries[i].committed = false; entries[i].prediction = nil }
         if !polling && round % 3 == 0 {
             phase = .intro
-            clock(rex ? 5.8 : 4.3)
+            clock(5.2)
             sound.loop(nil)
             sound.cue("slam", 0.55)
-            if rex { sound.say("rex__intro") }
-            else if act == 1 { remark("closest") }
-            else if act == 3 && !local { remark("final") }
+            if act == 3 && !local { remark("final") }
             else { sound.cue("swell", 0.45) }
             publish()
         } else { beginPrompt() }
@@ -308,8 +319,11 @@ final class BlitzHost: ObservableObject {
     private func ask() {
         turn = UUID().uuidString
         phase = .ask
-        if rex { sound.say("rex__q\(round)") }
-        else if let clip = card?.voice { sound.say(clip) }
+        if let card {
+            let rotation = polling ? votes : trivia
+            rotation.record(card.q, pool: Set((polling ? polls : cards).map(\.q)))
+            if let clip = card.voice { sound.say(clip) }
+        }
         clock(Double(timeLimit))
         sound.loop(polling ? "prize" : ["pulse","lobby","danger","pulse"][act], 0.31)
         sound.cue("whoosh", 0.72, pan: -0.55)
@@ -318,11 +332,8 @@ final class BlitzHost: ObservableObject {
 
     func reveal() {
         guard phase == .ask else { return }
-        if rex && !local {
-            for i in entries.indices where entries[i].pick == nil { entries[i].bet = 100 }
-        }
         phase = .locked
-        clock(polling ? 1.8 : fastest ? 0.85 : rex ? 2.1 : 1.55)
+        clock(polling ? 1.8 : fastest ? 0.85 : 1.55)
         sound.hush()
         sound.loop(nil)
         sound.cue(fastest ? "whoosh" : "drumroll", 0.52)
@@ -353,11 +364,14 @@ final class BlitzHost: ObservableObject {
             entries[i].delta = change
             entries[i].score += change
         }
+        if soloHit, let i = entries.firstIndex(where: { $0.delta > 0 }) {
+            entries[i].score += value
+            entries[i].delta += value
+        }
         phase = .reveal
-        clock(polling ? 10 : fastest ? 5 : 7)
+        clock(polling ? 10 : (fastest ? 5 : 7) + (soloHit ? 1.5 : 0))
         sound.cue("boom", 0.43)
-        if rex { sound.say("rex__a\(round)") }
-        else if !local && !polling && entries.count > 1 {
+        if !local && !polling && entries.count > 1 {
             let count = entries.filter { $0.delta > 0 }.count
             let previous = leaderBefore
             if previous != winners && ranked[0].score > ranked[1].score { remark("lead") }
@@ -400,8 +414,7 @@ final class BlitzHost: ObservableObject {
                 sound.loop("prize", 0.43)
                 sound.cue("cheer")
                 let tied = entries.filter { $0.score == ranked.first?.score }.count > 1
-                if solo { sound.say(rival == 1000 ? "mc__tie" : rival < 1000 ? "rex__win" : "rex__lose") }
-                else { sound.say(tied ? "mc__tie" : teams ? "mc__champ" : "mc__nye") }
+                sound.say(tied ? "mc__tie" : teams ? "mc__champ" : "mc__nye")
                 publish()
             }
         case .intro, .wager, .locked, .finish: break
@@ -421,10 +434,6 @@ final class BlitzHost: ObservableObject {
 
     private func tick() {
         if confirmingExit { return }
-        if rex && phase == .ask && !spoke && until.timeIntervalSinceNow <= Double(duration) - 5.9 {
-            spoke = true
-            sound.say("tip__\(round * 3 + claim)")
-        }
         if phase == .wager || phase == .ask || phase == .intro || phase == .locked || (phase == .reveal && !local && autoAdvance) {
             let n = max(0, Int(ceil(until.timeIntervalSinceNow)))
             if n != seconds {
@@ -461,12 +470,15 @@ final class BlitzHost: ObservableObject {
                     "prediction": hidden ? -1 : (p.prediction ?? -1), "committed": p.committed, "bet": hidden ? 0 : p.bet, "delta": p.delta]
         }
         var visible: [String: Any] = [:]
+        if phase == .wager, let card {
+            visible[String(round)] = ["category": card.category, "format": card.format]
+        }
         if let card, phase != .intro, phase != .wager {
             var item: [String: Any] = ["q": card.q, "category": card.category, "choices": choices]
             if phase == .reveal || phase == .finish { item["correct"] = correct; item["fact"] = card.fact }
             visible[String(round)] = item
         }
-        send("view", ["poll": polling, "votesA": hidden ? 0 : votesA, "mode": title, "guess": guess, "rex": rex, "tip": tip, "total": total, "rule": rule, "maxBet": maxBet, "base": points, "factor": multiplier, "room": room, "teams": teams, "phase": phase.rawValue, "round": round,
+        send("view", ["poll": polling, "votesA": hidden ? 0 : votesA, "mode": title, "soloHit": phase == .reveal && soloHit, "guess": guess, "total": total, "rule": rule, "maxBet": maxBet, "base": points, "factor": multiplier, "room": room, "teams": teams, "phase": phase.rawValue, "round": round,
                       "turn": turn, "players": players, "deck": visible, "duration": phase == .wager ? 10 : timeLimit,
                       "until": until.timeIntervalSince1970 * 1000, "now": Date().timeIntervalSince1970 * 1000])
     }

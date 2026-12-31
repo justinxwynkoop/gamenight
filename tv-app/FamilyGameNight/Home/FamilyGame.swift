@@ -82,7 +82,7 @@ enum FamilyGame: String, CaseIterable, Identifiable {
         case .lastcard: return "Match the top card by colour or number and be first out. Your hand is on your phone; the table is on the TV."
         case .cardgolf: return "Nine holes of golf with cards: swap, match columns, keep your score low. Play on your phone; the table is on the TV."
         case .overunder: return "Is the real number more or less than the line? Pick on your phone, then watch the TV count up to the truth."
-        case .blitz: return "Take on Rex in three picture bluffs or play four rounds of 2026 trivia with up to 12 players or teams."
+        case .blitz: return "Play Party Show with up to 12 players or teams. Pick pictures, predict the room and bet on a big finish."
         case .nobrainer: return "Trivia about things you ought to know, scored backwards: a miss costs brain cells, and the easier the question, the more it costs."
         }
     }
