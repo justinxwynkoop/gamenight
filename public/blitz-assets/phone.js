@@ -117,6 +117,7 @@ main.addEventListener('click',e=>{
     pending={id,turn:state.turn,bet:Number(b.dataset.risk)};
     send();draw();return;
   }
+  if(state?.guess)return; // Let the numeric form submit before redrawing.
   if(!b || !me || pending || state.phase!=='ask' || me.pick!==null)return;
   if(b.hasAttribute('data-bet')) chooseStake(Number(b.dataset.bet));
   else if(b.classList.contains('star'))armed=armed===state.turn?null:state.turn;
