@@ -2,6 +2,7 @@
 // Node's or a browser's globals, then driven only through the Engine object with JSON strings, like the Swift host does.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { readFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -9,7 +10,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 const out = path.join(mkdtempSync(path.join(tmpdir(), 'engine-')), 'engine.js');
-execFileSync(process.execPath, [new URL('../scripts/build-engine.mjs', import.meta.url).pathname, out], { stdio: 'pipe' });
+execFileSync(process.execPath, [fileURLToPath(new URL('../scripts/build-engine.mjs', import.meta.url)), out], { stdio: 'pipe' });
 const bundle = readFileSync(out, 'utf8');
 const feudSet = JSON.parse(readFileSync(new URL('../data/feud/family-night-basics.json', import.meta.url)));
 

@@ -28,6 +28,7 @@ writeFileSync(path.join(out, 'vercel.json'), JSON.stringify({
     { source: '/play', destination: '/play.html' },
     { source: '/host', destination: '/host.html' },
     { source: '/editor', destination: '/editor.html' },
+    { source: '/blitz', destination: '/blitz.html' },
     { source: '/tv', destination: '/tv.html' },
   ],
   headers: [{ source: '/(.*)', headers: [{ key: 'Cache-Control', value: 'no-cache' }] }],
