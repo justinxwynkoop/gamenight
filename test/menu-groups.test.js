@@ -28,7 +28,7 @@ test('a zone with no available games is left out, and a game in no zone still sh
   assert.equal(zoneInfo('more').title, 'More');
 });
 
-test('Apple TV leads Trivia with native Ball Drop Blitz and preserves all shared game order', () => {
+test('Apple TV leads Trivia with native 2026 Rewind and preserves all shared game order', () => {
   const swift = readFileSync(new URL('../tv-app/FamilyGameNight/Home/FamilyGame.swift', import.meta.url), 'utf8');
   const block = (name) => {
     const m = swift.match(new RegExp(`case \\.${name}: return \\[([^\\]]*)\\]`));

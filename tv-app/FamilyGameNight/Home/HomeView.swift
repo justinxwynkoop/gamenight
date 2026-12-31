@@ -452,7 +452,7 @@ private struct RailTile: View {
                 .frame(width: width, height: width * FamilyGame.tileAspect)
                 .overlay(alignment: .bottom) {
                     if game == .blitz {
-                        Text("BALL DROP BLITZ").font(BW.display(32))
+                        Text("◀◀  2026 REWIND").font(BW.display(32))
                             .foregroundColor(Color(hexText: "#FFDA69"))
                             .padding(.vertical, 16).frame(maxWidth: .infinity)
                             .background(Color.black.opacity(0.83))

@@ -60,7 +60,7 @@ enum FamilyGame: String, CaseIterable, Identifiable {
         case .lastcard: return "Last Card"
         case .cardgolf: return "Card Golf"
         case .overunder: return "Over Under"
-        case .blitz: return "Ball Drop Blitz"
+        case .blitz: return "2026 Rewind"
         case .nobrainer: return "No-Brainer"
         }
     }
@@ -82,7 +82,7 @@ enum FamilyGame: String, CaseIterable, Identifiable {
         case .lastcard: return "Match the top card by colour or number and be first out. Your hand is on your phone; the table is on the TV."
         case .cardgolf: return "Nine holes of golf with cards: swap, match columns, keep your score low. Play on your phone; the table is on the TV."
         case .overunder: return "Is the real number more or less than the line? Pick on your phone, then watch the TV count up to the truth."
-        case .blitz: return "Relive 2026 in 12 questions. Double one answer and count down to midnight together."
+        case .blitz: return "Relive 2026 in 12 questions. Double one answer and uncover the stories behind the headlines."
         case .nobrainer: return "Trivia about things you ought to know, scored backwards: a miss costs brain cells, and the easier the question, the more it costs."
         }
     }

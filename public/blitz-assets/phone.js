@@ -4,7 +4,7 @@ import { Realtime } from '../relay/phoenix.js';
 const main = document.querySelector('main');
 const status = document.querySelector('#status');
 const code = (new URLSearchParams(location.search).get('join') || '').trim().toUpperCase();
-const logo = '<h1 class="title" aria-label="Ball Drop Blitz">BALL DR<img class="ball" src="/blitz-assets/BlitzCrystal.png" alt="">P<strong>BLITZ</strong></h1>';
+const logo = '<h1 class="title" aria-label="2026 Rewind">◀◀ 2026<strong>REWIND</strong></h1>';
 const key = 'blitz-player-' + code;
 const id = localStorage.getItem(key) || crypto.randomUUID();
 const topic = 'ball-drop:' + code;
@@ -35,11 +35,6 @@ function draw(){
       <p>One phone per ${teams?'team':'player'}.</p>${change}</section>`;
     return;
   }
-  if (phase === 'count') {
-    main.innerHTML='<section class="stack"><div class="kicker">THE BALL DROP</div><div class="count" id="seconds"></div><h2>Here comes 2027!</h2></section>';
-    clock();
-    return;
-  }
   const place = players.filter(p=>p.score>me.score).length+1;
   const rank = (players.some(p=>p.id!==id && p.score===me.score)?'Tied for ':'')+'#'+place;
   const score = `<p><strong class="rank">${rank}</strong>${esc(me.name)} · ${me.score} points</p>`;
@@ -66,10 +61,10 @@ function draw(){
     `<button class="star" aria-pressed="${star}">${star?'★ Playing for '+value*2+' pts · Cancel':'☆ Double this answer · Once per game'}</button>` : '';
   const feedback = open ? (locked ? 'Locked in · '+'ABCD'[me.pick] : pending?'Sending…':'Tap your answer') :
     me.pick===card.correct ? 'Correct! +'+value*(me.starRound===round?2:1) : locked?'Answer · '+'ABCD'[card.correct]:'Time’s up';
-  main.innerHTML = `<section class="play"><header class="bar"><div class="brand">Ball Drop Blitz</div><b>${round+1} / 12</b>
+  main.innerHTML = `<section class="play"><header class="bar"><div class="brand">2026 Rewind</div><b>${round+1} / 12</b>
     ${open?'<div class="clock" id="seconds"></div>':'<b>Results</b>'}</header>
     ${open?'<div class="track"><i></i></div>':''}<div class="kicker">${esc(card.category)} · ${value} pts</div>
-    <h2>${esc(card.q)}</h2><div class="choices">${choices}</div>${bonus}<h3 role="status">${feedback}</h3>${score}</section>`;
+    <h2>${esc(open ? card.q : card.fact)}</h2><div class="choices">${choices}</div>${bonus}<h3 role="status">${feedback}</h3>${score}</section>`;
   clock();
 }
 function message(channel,event,v){

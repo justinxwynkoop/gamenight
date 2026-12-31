@@ -1,20 +1,20 @@
 import SwiftUI
 
-private let gold = Color(hexText: "#FFDA69")
-private let plum = Color(hexText: "#22133F")
-private let hues = [Color(hexText: "#FF84B6"), Color(hexText: "#86DFFF"), gold, BW.mint]
+private let gold = Color(hexText: "#FFDA96")
+private let plum = Color(hexText: "#0C1D33")
+private let hues = [Color(hexText: "#FFAD90"), Color(hexText: "#86DFFF"), gold, BW.mint]
 
 private struct BlitzLogo: View {
     var body: some View {
-        VStack(spacing: -15) {
-            HStack(spacing: 1) {
-                Text("BALL DR")
-                MirrorBall().frame(width: 80, height: 80)
-                Text("P")
-            }.font(BW.display(92))
-            Text("BLITZ").font(BW.display(134)).foregroundColor(gold)
-        }.rotationEffect(.degrees(-4)).shadow(color: .pink.opacity(0.65), radius: 0, y: 7)
-        .accessibilityElement(children: .ignore).accessibilityLabel("Ball Drop Blitz")
+        VStack(spacing: -8) {
+            HStack(spacing: 20) {
+                Image(systemName: "backward.fill").font(.system(size: 66))
+                Text("2026").font(BW.display(103)).tracking(5)
+            }.foregroundStyle(LinearGradient(colors: [.white, gold, Color(hexText:"#DC9844")],
+                                            startPoint: .top, endPoint: .bottom))
+            Text("REWIND").font(BW.display(111)).tracking(-3)
+        }.shadow(color: .black, radius: 13, y: 5)
+        .accessibilityElement(children: .ignore).accessibilityLabel("2026 Rewind")
     }
 }
 
@@ -34,14 +34,13 @@ struct BlitzView: View {
 
     var body: some View {
         ZStack {
-            NightSky(celebrating: match.phase == .finish || match.phase == .count, quiet: match.phase == .ask || match.phase == .reveal)
+            NightSky(celebrating: match.phase == .finish, quiet: match.phase == .ask || match.phase == .reveal)
             if let problem = match.problem {
                 Text(problem)
             } else {
                 switch match.phase {
                 case .lobby: lobby
                 case .ask, .reveal: question
-                case .count: BlitzDrop(seconds: match.seconds)
                 case .finish: results
                 }
             }
@@ -89,7 +88,7 @@ struct BlitzView: View {
                     roster
                     action("Start game  ·  ▶︎Ⅱ", active: true) { match.start() }
                 }
-            }.frame(width: 1030)
+            }.frame(width: 1030).shadow(color: .black, radius: 7, y: 3)
             VStack(spacing: 24) {
                 if match.local {
                     Image(systemName: "pencil.and.list.clipboard").font(.system(size: 86)).foregroundColor(gold)
@@ -109,7 +108,8 @@ struct BlitzView: View {
                 }
                 Text("Select a name to remove it.").font(BW.body(25)).foregroundColor(BW.muted)
                 action("Choose another game", exit)
-            }.padding(36).frame(width: 590).background(plum.opacity(0.96), in: RoundedRectangle(cornerRadius: 42))
+            }.padding(36).frame(width: 590).background(plum.opacity(0.89), in: RoundedRectangle(cornerRadius: 36))
+                .overlay(RoundedRectangle(cornerRadius: 36).stroke(gold.opacity(0.48), lineWidth: 2))
         }.padding(.bottom, 40)
     }
 
@@ -145,15 +145,15 @@ struct BlitzView: View {
         let asking = match.phase == .ask
         return VStack(spacing: 25) {
             HStack {
-                Text("Ball Drop Blitz").font(BW.title(35)).foregroundColor(gold)
+                Text("2026 Rewind").font(BW.title(35)).foregroundColor(gold)
                 Spacer()
                 Text("Question \(match.round + 1) of 12")
                 Spacer()
                 Text("\(match.points) points").font(BW.title(34)).foregroundColor(match.points == 200 ? gold : BW.mint)
             }
             if let card = match.card {
-                Text(card.category).font(BW.title(32)).foregroundColor(BW.mint)
-                Text(card.q).font(BW.body(59, .heavy)).lineLimit(3).minimumScaleFactor(0.73).frame(height: 195)
+                Text(asking ? card.category : "THE STORY").font(BW.title(32)).foregroundColor(gold)
+                Text(asking ? card.q : card.fact).font(BW.body(asking ? 59 : 50, .heavy)).lineLimit(3).minimumScaleFactor(0.73).frame(height: 195)
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 18) {
                     ForEach(match.choices.indices, id: \.self) { i in
                         option(i, asking: asking)
@@ -178,7 +178,7 @@ struct BlitzView: View {
                 roster
                 HStack(spacing: 35) {
                     if match.local { Text("Select correct entries to score. Select again to undo.").font(BW.body(28)) }
-                    action(match.round == 11 ? "Start the ball drop" : match.round == 8 ? "Start double points" : "Next question", active: true) { match.advance() }
+                    action(match.round == 11 ? "Show winners" : match.round == 8 ? "Start double points" : "Next question", active: true) { match.advance() }
                 }
             }
         }.frame(width: 1610).padding(.bottom, 36)

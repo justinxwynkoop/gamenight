@@ -1,9 +1,8 @@
 @font-face{font-family:Outfit;src:url(/blitz-assets/outfit-latin-wght-normal.woff2)}
 @font-face{font-family:Unbounded;src:url(/blitz-assets/unbounded-latin-wght-normal.woff2)}
 *{box-sizing:border-box}
-:root{--gold:#ffda69;--mint:#72f2d5;--ink:#190f39;--cream:#fff6df;--pink:#ff76ae}
+:root{--gold:#ffda96;--mint:#72f2d5;--ink:#061324;--cream:#fff6df;--pink:#ffad90}
 body{margin:0;color:var(--cream);background:var(--ink);font:500 clamp(17px,2.6vh,30px)/1.3 Outfit, sans-serif}
-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
 main{min-height:100svh;display:grid;align-content:center;justify-items:center;text-align:center;padding:4vh 5vw 9vh}
 h1,h2,h3,p{margin:0;text-wrap:balance}
 h1,h2,h3,.brand,.clock{font-family:Unbounded,sans-serif;font-weight:850;letter-spacing:-.04em;line-height:1.12}
@@ -19,10 +18,9 @@ button.primary{background:var(--gold);box-shadow:0 5px #cb712b;color:var(--ink);
 button.light{background:#211344de;border:1px solid #ffffff50;color:white}
 a{color:inherit}
 .stack,.play{display:grid;justify-items:center;align-content:center;gap:2.3vh;width:100%}
-.title{font-size:min(6.2vw,10.6vh);line-height:.94;letter-spacing:-.055em;font-weight:950;transform:rotate(-4deg) skew(-6deg);text-shadow:0 .055em #af3d80,0 .11em #481757;white-space:nowrap;margin:1vh 0 2vh}
-.title strong{display:block;font-size:1.58em;letter-spacing:-.04em;color:var(--gold);text-shadow:0 .045em #f48649,0 .09em #9c346e}
+.title{font-size:min(6.2vw,10.6vh);line-height:.94;letter-spacing:-.055em;font-weight:950;color:var(--gold);white-space:nowrap;margin:1vh 0 2vh}
+.title strong{display:block;font-size:1.58em;letter-spacing:-.04em;color:white}
 .kicker{font-weight:800;letter-spacing:.15em;color:var(--mint);font-size:.92em}
-.ball{height:.85em;vertical-align:-.05em;filter:drop-shadow(0 0 .13em #92ffff)}
 .row,.names,.switch{display:flex;justify-content:center;gap:.5em;align-items:center;flex-wrap:wrap}
 .names{max-height:17vh;overflow:auto}
 .names span,.names button{font-size:.95em;min-height:0;padding:.38em .8em;border-radius:2em;background:#25194a;color:white;border:1px solid #ffffff45}
@@ -36,16 +34,15 @@ button.link{font-weight:600;text-decoration:underline;background:none;color:inhe
 .track{border-radius:5px;width:100%;height:8px;background:#ffffff33;overflow:hidden}
 .track i{display:block;background:var(--mint);height:100%;transition:width .2s linear}
 .choices{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:.65em}
-.choice{--c:var(--pink);background:#1e123fe8;border:2px solid var(--c);border-radius:.6em;padding:.62em;display:flex;align-items:center;gap:.65em;text-align:left;color:white;font-size:1.38em;font-weight:700}
+.choice{--c:var(--pink);background:#0b2138ee;border:2px solid var(--c);border-radius:.6em;padding:.62em;display:flex;align-items:center;gap:.65em;text-align:left;color:white;font-size:1.38em;font-weight:700}
 .choice:nth-child(2){--c:#7fdfff}.choice:nth-child(3){--c:var(--gold)}.choice:nth-child(4){--c:var(--mint)}
 .choice b{display:grid;place-items:center;min-width:1.8em;height:1.8em;background:var(--c);border-radius:.4em;color:var(--ink)}
 .choice.right,.choice.selected{color:var(--ink);background:var(--mint);border-color:var(--mint);opacity:1}
 .choice.selected{background:var(--c);border-color:var(--c)}
 .faded{opacity:.55}
 .stack{max-width:680px}
-#status{position:fixed;bottom:0;left:0;width:100%;background:#361546;text-align:center;color:var(--gold)}
+#status{position:fixed;bottom:0;left:0;width:100%;background:#081526;text-align:center;color:var(--gold)}
 #status:not(:empty){padding:8px}
-.count{font:900 27vmin Unbounded;color:var(--gold)}
 .finish{font-size:clamp(34px,7vmin,104px);color:var(--gold);overflow-wrap:anywhere}
 @media(max-width:800px),(max-aspect-ratio:1/1){
   body{font-size:17px}
@@ -59,8 +56,6 @@ button.link{font-weight:600;text-decoration:underline;background:none;color:inhe
   .brand{font-size:1em}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-@media(max-width:800px){.drop{left:10vw}}
-@media(prefers-reduced-motion:reduce){.drop{display:none}}
 .star{border:2px solid var(--gold);color:var(--gold);background:var(--ink);font-size:.94em}
 .star[aria-pressed=true]{background:var(--gold);color:var(--ink)}
 @media(max-height:740px) and (max-width:800px){
@@ -75,3 +70,5 @@ button.link{font-weight:600;text-decoration:underline;background:none;color:inhe
 @keyframes reveal{from{transform:scale(.96)}to{transform:scale(1)}}
 .stack,.play{display:grid;justify-items:center;align-content:center;gap:2.3vh;width:100%}
 @media(max-width:800px){.play{gap:12px}}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#06132455,#061324ba 48%,#061324ee),url(/blitz-assets/skyline.jpg) center/cover}
+h1,h2,h3,p,.kicker{text-shadow:0 2px 9px #000}

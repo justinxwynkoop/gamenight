@@ -7,6 +7,7 @@ final class BlitzHost: ObservableObject {
     struct Card: Decodable {
         let category: String
         let q: String
+        let fact: String
         let choices: [String]
     }
     struct Entry: Identifiable {
@@ -24,7 +25,7 @@ final class BlitzHost: ObservableObject {
         var star: Bool?
         var pick: Int?
     }
-    enum Phase: String { case lobby, ask, reveal, count, finish }
+    enum Phase: String { case lobby, ask, reveal, finish }
     let room = String((0..<5).map { _ in "ABCDEFGHJKLMNPQRSTUVWXYZ".randomElement()! })
     var channel: String { "ball-drop:" + room }
     @Published var teams = false
@@ -201,12 +202,11 @@ final class BlitzHost: ObservableObject {
         case .reveal:
             if round < 11 { round += 1; ask() }
             else {
-                seconds = 10
-                until = Date().addingTimeInterval(10)
-                phase = .count
+                phase = .finish
+                sound.play("fanfare")
                 publish()
             }
-        case .count, .finish: break
+        case .finish: break
         }
     }
 
@@ -219,16 +219,13 @@ final class BlitzHost: ObservableObject {
     }
 
     private func tick() {
-        if phase == .ask || phase == .count {
+        if phase == .ask {
             let n = max(0, Int(ceil(until.timeIntervalSinceNow)))
             if n != seconds {
                 seconds = n
-                if n > 0 && (phase == .count || n <= 3) { sound.play("pick") }
+                if n > 0 && n <= 3 { sound.play("pick") }
             }
-            if n == 0 {
-                if phase == .ask { reveal() }
-                else { phase = .finish; sound.play("fanfare"); publish() }
-            }
+            if n == 0 { reveal() }
         }
         if Date().timeIntervalSince(lastSent) >= 1.2 { publish() }
     }
@@ -248,7 +245,7 @@ final class BlitzHost: ObservableObject {
         var visible: [String: Any] = [:]
         if let card {
             var item: [String: Any] = ["q": card.q, "category": card.category, "choices": choices]
-            if phase != .ask { item["correct"] = correct }
+            if phase != .ask { item["correct"] = correct; item["fact"] = card.fact }
             visible[String(round)] = item
         }
         send("view", ["stars": true, "room": room, "teams": teams, "phase": phase.rawValue, "round": round,
