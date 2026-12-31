@@ -1,11 +1,13 @@
 // Rewind Live shares the same join page with the original TestFlight release.
-let turnKey, stake = 0;
+let turnKey, stake = 0, vote = null;
+export function castVote(n) { vote=n; }
+export function currentVote() { return vote; }
 export function chooseStake(value) { stake = value; }
 export function selectedStake() { return stake; }
 
 export function liveScreen({state,me,esc,score,pending}) {
   const {turn,phase,round,players,deck,mode,rule,base,maxBet,factor} = state;
-  if (turnKey !== turn) { stake = state.rex ? 100 : 0; turnKey = turn; }
+  if (turnKey !== turn) { stake = state.rex ? 100 : 0; turnKey = turn; vote = null; }
   const banner = state.rex ? '<h2>Beat Rex • '+(round+1)+'/3</h2>' : '<div class="kicker">ROUND '+(Math.floor(round/3)+1)+' OF 4</div><h2>'+esc(mode)+'</h2>';
   if (phase === 'intro') return '<section class="stack">'+banner+'<p>'+esc(rule)+'</p>'+score+'</section>';
   if (phase === 'wager') {
@@ -15,8 +17,19 @@ export function liveScreen({state,me,esc,score,pending}) {
     return '<section class="stack">'+banner+'<div class="clock" id="seconds"></div>'+controls+score+'</section>';
   }
   const card = deck[round], open = phase === 'ask', locked = me.pick != null;
+  if (state.poll) {
+    const a = players.filter(p=>p.pick===0).length, b = players.filter(p=>p.pick===1).length;
+    const heading = '<section class="stack"><div class="kicker">READ THE ROOM • BONUS</div>';
+    if(phase==='reveal') return heading+'<h2>A '+a+' &nbsp; / &nbsp; B '+b+'</h2><p>'+esc(card.choices[0])+' or '+esc(card.choices[1])+'</p><h3>'+
+      (!locked?'Time’s up':a+b<2?'No contest':('You predicted '+me.prediction+' for A • +'+me.delta))+'</h3>'+score+'</section>';
+    if(locked||pending||!open)return heading+'<h2>'+(pending?'Sending…':locked?'Vote and prediction locked':'Votes are in')+'</h2>'+score+'</section>';
+    const pick = card.choices.map((answer,i)=>'<button class="choice '+(i===vote?'selected':'')+'" data-vote="'+i+'"><b>'+'AB'[i]+'</b>'+esc(answer)+'</button>').join('');
+    const guess = vote===null?'<h3>First, choose your side</h3>':'<p>How many will pick <strong>A</strong>, including you? Tap to lock.</p><div class="predictions">'+
+      Array.from({length:players.length+1},(_,i)=>'<button data-predict="'+i+'" '+(i===0&&vote===0||i===players.length&&vote===1?'disabled':'')+'>'+i+'</button>').join('')+'</div><small>Exact +500 • Off by one +200 with 4+ votes</small>';
+    return heading+'<div id="seconds" class="clock"></div><h2>'+esc(card.q)+'</h2><div class="choices">'+pick+'</div>'+guess+'</section>';
+  }
   if (phase === 'locked') return '<section class="stack">'+banner+'<h3>'+(locked?'Locked in':'Time’s up')+'</h3><p>'+
-    (locked?state.guess?'Your guess · '+me.pick:esc(card.choices[me.pick])+' · '+me.bet+' at risk':'Watch the TV')+'</p>'+score+'</section>';
+    (locked?state.guess?'Your guess · '+me.pick:esc(card.choices[me.pick])+(maxBet?' · '+me.bet+' at risk':''):'Watch the TV')+'</p>'+score+'</section>';
   if (state.guess) {
     const entry = locked || pending ? '<h3>'+(pending?'Sending…':'Guess locked')+'</h3>' :
       '<form id="guess"><input required aria-label="Your guess" placeholder="0–999999" inputmode="numeric" pattern="[0-9]{1,6}" maxlength="6" autocomplete="off"><button>Lock in</button></form>';
@@ -25,7 +38,7 @@ export function liveScreen({state,me,esc,score,pending}) {
   }
   const safe = (state.rex ? (round===2?[100,300,600]:[100,200,300]) : [0,100,300,600]).filter(w => w <= maxBet && w <= me.score);
   if (!safe.includes(stake)) stake = 0;
-  const bet = (factor===3 && state.total) || !open || locked || pending ? '' :
+  const bet = !maxBet || (factor===3 && state.total) || !open || locked || pending ? '' :
     '<div class="bets"><span>Risk</span>'+safe.map(w=>'<button data-bet="'+w+'" aria-pressed="'+(stake===w)+'">'+w+'</button>').join('')+'</div>'+
     '<p class="payout">Right +'+(base+factor*stake)+' &nbsp;·&nbsp; Wrong −'+stake+'</p>';
   const choices = card.choices.map((answer,i) => {

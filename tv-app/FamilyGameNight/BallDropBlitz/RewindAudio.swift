@@ -49,7 +49,8 @@ final class RewindAudio {
         for c in 0..<2 {
             dest[c].update(from: src[min(c,Int(source.format.channelCount)-1)], count: Int(b.frameLength))
         }
-        buffers[key] = b
+        // A question is played only once in ten shows. Keep only reusable cues resident.
+        if !key.hasPrefix("ask__") && !key.hasPrefix("poll__") { buffers[key] = b }
         return b
     }
 
@@ -62,6 +63,13 @@ final class RewindAudio {
         guard let track, engine.isRunning, let b = buffer("rewind__" + track) else { return }
         music.scheduleBuffer(b, at: nil, options: .loops, completionHandler: nil)
         music.play()
+    }
+
+    func hush() {
+        speechID += 1
+        voice.stop()
+        bus.outputVolume = 1
+        music.volume = gain
     }
 
     func say(_ line: String) {

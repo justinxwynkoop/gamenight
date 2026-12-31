@@ -2,7 +2,7 @@
   {
     "category": "Viral clips",
     "act": 0,
-    "q": "Punch the baby monkey went viral hugging an orangutan. Where did his keepers find it?",
+    "q": "Punch, the baby monkey, went viral hugging an orangutan. Where did his keepers find it?",
     "choices": [
       "IKEA",
       "A rival zoo",
@@ -10,7 +10,8 @@
     ],
     "fact": "Keepers at Ichikawa City Zoo gave Punch the plush companion after his mother rejected him.",
     "source": "https://theweek.com/culture-life/the-internet-obsessions-of-2026",
-    "show": 0
+    "show": 0,
+    "voice": "ask__0"
   },
   {
     "category": "Viral clips",
@@ -23,7 +24,8 @@
     ],
     "fact": "The cookies softened as they soaked up moisture. The viral version didn’t even need an oven.",
     "source": "https://dailydot.com/japanese-cheesecake-tiktok-trend",
-    "show": 1
+    "show": 1,
+    "voice": "ask__1"
   },
   {
     "category": "Viral clips",
@@ -36,7 +38,8 @@
     ],
     "fact": "A robot got a little too into its routine in Cupertino. Staff had to hold it back.",
     "source": "https://www.sfgate.com/food/article/viral-dancing-robot-haidilao-22088101.php",
-    "show": 2
+    "show": 2,
+    "voice": "ask__2"
   },
   {
     "category": "Viral clips",
@@ -49,7 +52,8 @@
     ],
     "fact": "Kane Parsons took his Backrooms videos to the big screen. The empty office maze got an A24 movie.",
     "source": "https://blog.youtube/culture-and-trends/youtube-2026-top-creators-songs-podcasts-trends/",
-    "show": 3
+    "show": 3,
+    "voice": "ask__3"
   },
   {
     "category": "Viral clips",
@@ -62,7 +66,8 @@
     ],
     "fact": "He kept a basketball bouncing for the whole solve. He already had five other puzzle records.",
     "source": "https://www.upi.com/Odd_News/2026/12/10/guinness-world-records-rubiks-cube-basketball/4921796923369/",
-    "show": 4
+    "show": 4,
+    "voice": "ask__4"
   },
   {
     "category": "On screen",
@@ -75,7 +80,8 @@
     ],
     "fact": "The song was luther by Kendrick Lamar and SZA. Cher announced Luther Vandross, whose voice is on the track.",
     "source": "https://au.variety.com/2026/music/news/cher-luther-vandross-grammys-32644/",
-    "show": 0
+    "show": 0,
+    "voice": "ask__5"
   },
   {
     "category": "On screen",
@@ -88,7 +94,8 @@
     ],
     "fact": "The Paralympic champion had a mishap with his prosthetic leg mid-dance. He and Daniella still took the Mirrorball.",
     "source": "https://abcnews.com/GMA/Culture/dancing-with-the-stars-season-35-champion/story?id=138388712",
-    "show": 1
+    "show": 1,
+    "voice": "ask__6"
   },
   {
     "category": "On screen",
@@ -101,7 +108,8 @@
     ],
     "fact": "Gaten Matarazzo and Caleb McLaughlin showed up. That’s Dustin and Lucas joining Mike.",
     "source": "https://latenighter.com/news/snl-stranger-things-monologue-surprise-gaten-matarazzo-caleb-mclaughlin-finn-wolfhard/",
-    "show": 2
+    "show": 2,
+    "voice": "ask__7"
   },
   {
     "category": "On screen",
@@ -114,7 +122,8 @@
     ],
     "fact": "Tony Tony Chopper is a talking reindeer with a knack for medicine.",
     "source": "https://www.netflix.com/tudum/articles/one-piece-tony-tony-chopper-character-bio",
-    "show": 3
+    "show": 3,
+    "voice": "ask__8"
   },
   {
     "category": "On screen",
@@ -127,12 +136,13 @@
     ],
     "fact": "Call Her Daddy host Alex Cooper got the interview in a trip back to the Stewart house.",
     "source": "https://www.disneyplus.com/whats-on/entity-0737c890-b6b2-44ed-bd90-e651d8e670ee",
-    "show": 4
+    "show": 4,
+    "voice": "ask__9"
   },
   {
     "category": "Instant replay",
     "act": 0,
-    "q": "Who shared the World Cup halftime bill with Coldplay?",
+    "q": "Who joined Coldplay at halftime in the World Cup final?",
     "choices": [
       "Sesame Street characters",
       "A choir of referees",
@@ -140,12 +150,13 @@
     ],
     "fact": "A school chorus and the Muppets joined in too. A very long way from Sesame Street.",
     "source": "https://www.youtube.com/watch?v=E1OaW2HcyZk",
-    "show": 0
+    "show": 0,
+    "voice": "ask__10"
   },
   {
     "category": "Instant replay",
     "act": 0,
-    "q": "Which Olympic equipment malfunction happened AFTER the athletes won?",
+    "q": "An Olympic equipment failure after the athletes won. What broke?",
     "choices": [
       "Medals fell off ribbons",
       "Podium sank into the ice",
@@ -153,12 +164,13 @@
     ],
     "fact": "Breezy Johnson was among the winners who found out the hard way that jumping could detach a medal.",
     "source": "https://abc7news.com/amp/post/winter-olympics-2026-athletes-medals-break-during-celebrations-milan-cortina/18581073/",
-    "show": 1
+    "show": 1,
+    "voice": "ask__11"
   },
   {
     "category": "Instant replay",
     "act": 0,
-    "q": "Canada and Sweden got into it at the Olympics. Over what?",
+    "q": "Canada and Sweden got into it at the Olympics. What started the fight?",
     "choices": [
       "A fingertip on a curling stone",
       "A maple leaf on a helmet",
@@ -166,7 +178,8 @@
     ],
     "fact": "Sweden argued a Canadian player touched the stone twice. One tiny tap became an international incident.",
     "source": "https://www.nbcolympics.com/news/world-curling-steps-rules-clarification-after-canada-sweden-incident-olympics",
-    "show": 2
+    "show": 2,
+    "voice": "ask__12"
   },
   {
     "category": "Instant replay",
@@ -179,12 +192,13 @@
     ],
     "fact": "A high stick caught Hughes in the mouth. He still buried the shot that gave the U.S. men gold.",
     "source": "https://www.nhl.com/news/jack-hughes-becomes-usa-hockey-hero-with-golden-goal-against-canada",
-    "show": 3
+    "show": 3,
+    "voice": "ask__13"
   },
   {
     "category": "Instant replay",
     "act": 0,
-    "q": "Seattle’s Jason Myers outscored the entire Patriots team in the Super Bowl. What’s his job?",
+    "q": "One Seahawk outscored the whole Patriots team. What position did he play?",
     "choices": [
       "Kicker",
       "Running back",
@@ -192,7 +206,8 @@
     ],
     "fact": "Five field goals and two extra points put Myers at 17. New England finished with 13.",
     "source": "https://www.profootballhof.com/news/jason-myers-caps-record-setting-season-with-record-setting-super-bowl",
-    "show": 4
+    "show": 4,
+    "voice": "ask__14"
   },
   {
     "category": "Scoreboard",
@@ -202,17 +217,19 @@
     "number": 53,
     "fact": "They came back from 16 down against San Antonio to end a 53-year wait.",
     "source": "https://www.nba.com/news/knicks-rally-win-nba-title",
-    "show": 0
+    "show": 0,
+    "voice": "ask__15"
   },
   {
     "category": "Scoreboard",
     "act": 1,
-    "q": "By how many seconds did Sabastian Sawe beat the two-hour mark in London?",
+    "q": "A runner broke two hours at the London Marathon. By how many seconds?",
     "choices": [],
     "number": 30,
     "fact": "He ran 26.2 miles in 1:59:30. Half a minute to spare.",
     "source": "https://www.worldathletics.org/en/news/sawe-two-hour-assefa-world-record-london-marathon",
-    "show": 1
+    "show": 1,
+    "voice": "ask__16"
   },
   {
     "category": "Scoreboard",
@@ -222,7 +239,8 @@
     "number": 106,
     "fact": "Ferran Torres scored in minute 106, just after the teams changed ends in extra time.",
     "source": "https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/spain-argentina-final-report-highlights",
-    "show": 2
+    "show": 2,
+    "voice": "ask__17"
   },
   {
     "category": "Scoreboard",
@@ -232,7 +250,8 @@
     "number": 104,
     "fact": "104 games instead of 64. That’s 60 extra hours of soccer before stoppage time.",
     "source": "https://www.fifa.com/en/articles/article-fifa-world-cup-2026-mexico-canada-usa-new-format-tournament-football-soccer",
-    "show": 3
+    "show": 3,
+    "voice": "ask__18"
   },
   {
     "category": "Scoreboard",
@@ -242,12 +261,13 @@
     "number": 7,
     "fact": "Liu landed seven triples to Donna Summer’s MacArthur Park Suite.",
     "source": "https://www.isu-skating.com/en/figure-skating/news/incredible-alysa-liu-strikes-gold-in-spectacular-finale/",
-    "show": 4
+    "show": 4,
+    "voice": "ask__19"
   },
   {
     "category": "Big numbers",
     "act": 1,
-    "q": "How many MILLION viewers watched Bad Bunny’s halftime show in the US? Round to the nearest million.",
+    "q": "How many million Americans watched Bad Bunny’s halftime show? Round to the nearest million.",
     "choices": [],
     "number": 128,
     "fact": "128.2 million watched halftime. The game averaged 125.6 million.",
@@ -257,7 +277,7 @@
   {
     "category": "Big numbers",
     "act": 1,
-    "q": "How many MILLION people watched the Oscars in the US? Round to the nearest million.",
+    "q": "How many million people watched the Oscars in the US? Round to the nearest million.",
     "choices": [],
     "number": 18,
     "fact": "17.9 million tuned in. That’s about one Oscars audience for every seven Super Bowl viewers.",
@@ -267,7 +287,7 @@
   {
     "category": "Big numbers",
     "act": 1,
-    "q": "That TikTok of a rocket launch filmed from a plane. How many MILLION likes on the year-end list, rounded?",
+    "q": "A passenger filmed a rocket launch from a plane. How many million TikTok likes, rounded?",
     "choices": [],
     "number": 23,
     "fact": "It was a passenger’s window view of Artemis II blasting off. Nearly 23 million likes.",
@@ -277,9 +297,9 @@
   {
     "category": "Big numbers",
     "act": 1,
-    "q": "How many dollars did Rob walk away with on The Traitors US? Guess the entire pot.",
+    "q": "Rob won The Traitors. How much did he win in thousands of dollars, rounded?",
     "choices": [],
-    "number": 220800,
+    "number": 221,
     "fact": "$220,800. Rob Rausch took the whole pot.",
     "source": "https://www.peacocktv.com/blog/who-won-the-traitors-season-4-finale-recap",
     "show": 3
@@ -287,17 +307,17 @@
   {
     "category": "Big numbers",
     "act": 1,
-    "q": "Logan Paul sold his Pikachu card. How many HUNDREDS OF THOUSANDS of dollars did he get?",
+    "q": "Logan Paul sold one Pokémon card. How many million dollars, rounded to the nearest million?",
     "choices": [],
-    "number": 165,
-    "fact": "$16.5 million. That’s 165 stacks of $100,000 for a single card.",
+    "number": 17,
+    "fact": "The Pikachu Illustrator sold for $16.5 million. That rounds up to 17.",
     "source": "https://www.latimes.com/entertainment-arts/story/2026-02-17/logan-paul-rare-pikachu-illustrator-pokemon-card-record-auction",
     "show": 4
   },
   {
     "category": "Entertainment",
     "act": 1,
-    "q": "How many Oscar nominations did Sinners rack up?",
+    "q": "Sinners broke the Oscar nominations record. How many did it get?",
     "choices": [],
     "number": 16,
     "fact": "16 nominations. Titanic, La La Land and All About Eve had shared the old record of 14.",
@@ -307,7 +327,7 @@
   {
     "category": "Entertainment",
     "act": 1,
-    "q": "How many episodes did you need to binge to finish the last season of The Bear?",
+    "q": "How many episodes did it take to binge the final season of The Bear?",
     "choices": [],
     "number": 8,
     "fact": "All eight episodes of season five dropped at once.",
@@ -317,7 +337,7 @@
   {
     "category": "Entertainment",
     "act": 1,
-    "q": "Djo’s End of Beginning roared back up the charts. What YEAR did it first come out?",
+    "q": "End of Beginning blew up again. What year did the song first come out?",
     "choices": [],
     "number": 2022,
     "fact": "Joe Keery records as Djo. His 2022 song End of Beginning came back in a very big way.",
@@ -337,7 +357,7 @@
   {
     "category": "Entertainment",
     "act": 1,
-    "q": "Kendrick and SZA won a Grammy for luther. What YEAR was the duet they sampled released?",
+    "q": "Kendrick and SZA won a Grammy for luther. What year did that sampled duet come out?",
     "choices": [],
     "number": 1982,
     "fact": "Kendrick Lamar and SZA sampled a 1982 recording by Vandross and Cheryl Lynn.",
@@ -347,197 +367,197 @@
   {
     "category": "Red carpet",
     "act": 2,
-    "q": "Oscar night ended in a tie. Spot the lie.",
+    "q": "Two movies tied for the very same Oscar this year.",
     "choices": [
-      "Both winners were documentaries",
-      "Two short films won",
-      "Kumail Nanjiani announced it"
+      "True",
+      "Bluff"
     ],
-    "fact": "Two scripted short films won. The presenter had to convince the audience it really was a tie.",
+    "fact": "Two scripted short films tied. The presenter had to convince the audience it was real.",
     "source": "https://www.youtube.com/watch?v=0vf2u-m0ViU",
-    "show": 0
+    "show": 0,
+    "voice": "ask__30"
   },
   {
     "category": "Red carpet",
     "act": 2,
-    "q": "About the new Oscar for casting, which detail did we make up?",
+    "q": "Fans voted online to decide the first Oscar for casting.",
     "choices": [
-      "The public chose the winner",
-      "It was the first ever awarded",
-      "One Battle After Another won"
+      "Bluff",
+      "True"
     ],
     "fact": "Academy voters picked Cassandra Kulukundis for putting together the cast.",
     "source": "https://www.oscars.org/oscars/ceremonies/2026",
-    "show": 1
+    "show": 1,
+    "voice": "ask__31"
   },
   {
     "category": "Red carpet",
     "act": 2,
-    "q": "KPop Demon Hunters at the Oscars. Find the fake.",
+    "q": "KPop Demon Hunters won Best Picture.",
     "choices": [
-      "It won Best Picture",
-      "Golden made K-pop history",
-      "It won Animated Feature"
+      "Bluff",
+      "True"
     ],
-    "fact": "It took two Oscars. Best Picture went to One Battle After Another.",
+    "fact": "It won Animated Feature and Original Song. Best Picture went to One Battle After Another.",
     "source": "https://www.netflix.com/tudum/articles/netflix-oscar-winners-2026",
-    "show": 2
+    "show": 2,
+    "voice": "ask__32"
   },
   {
     "category": "Red carpet",
     "act": 2,
-    "q": "Bad Bunny’s Grammy night. What’s the lie?",
+    "q": "Bad Bunny won Album of the Year with a Spanish-language record.",
     "choices": [
-      "He won for an English album",
-      "He won Album of the Year",
-      "The Super Bowl was a week away"
+      "True",
+      "Bluff"
     ],
-    "fact": "His record made history as the first Spanish-language Album of the Year.",
+    "fact": "Bad Bunny made history with the first Spanish-language Album of the Year.",
     "source": "https://www.guinnessworldrecords.com/world-records/782166-first-spanish-language-album-to-win-a-grammy-award-for-album-of-the-year",
-    "show": 4
+    "show": 4,
+    "voice": "ask__33"
   },
   {
     "category": "Red carpet",
     "act": 2,
-    "q": "Miley revisited Hannah Montana. What’s fake?",
+    "q": "Miley celebrated twenty-five years of Hannah Montana.",
     "choices": [
-      "She marked 25 years",
-      "The old living room was back",
-      "Disney+ aired it"
+      "Bluff",
+      "True"
     ],
-    "fact": "It was the 20th anniversary. Yes, it’s already been two decades.",
+    "fact": "Miley was celebrating 20 years of Hannah Montana.",
     "source": "https://www.disneyplus.com/whats-on/entity-0737c890-b6b2-44ed-bd90-e651d8e670ee",
-    "show": 3
+    "show": 3,
+    "voice": "ask__34"
   },
   {
     "category": "In your feed",
     "act": 2,
-    "q": "A snack went viral aboard Artemis II. Pick the fake detail.",
+    "q": "A jar of peanut butter went floating through the Artemis Two cabin.",
     "choices": [
-      "It was a jar of peanut butter",
-      "It drifted across the cabin",
-      "It happened on a lunar mission"
+      "Bluff",
+      "True"
     ],
     "fact": "It was Nutella. The jar floated through the shot while the crew made history.",
     "source": "https://www.imm.com.pl/en/knowledge-base/news/space-reach-of-nutella-during-artemis-ii-mission/",
-    "show": 0
+    "show": 0,
+    "voice": "ask__35"
   },
   {
     "category": "In your feed",
     "act": 2,
-    "q": "Dumpling lasagna went viral. Which recipe step is fake?",
+    "q": "Viral dumpling lasagna uses wonton wrappers instead of pasta sheets.",
     "choices": [
-      "Fold every dumpling first",
-      "Stack the filling in layers",
-      "Use wonton wrappers"
+      "True",
+      "Bluff"
     ],
-    "fact": "Cooks stacked layers of wrappers and dumpling filling in a bowl, skipping all that individual folding.",
+    "fact": "Wonton wrappers replace the pasta. Stack the filling in layers and skip the folding.",
     "source": "https://www.homemadeinterest.com/dumpling-lasagna/",
-    "show": 1
+    "show": 1,
+    "voice": "ask__36"
   },
   {
     "category": "In your feed",
     "act": 2,
-    "q": "Google’s year in searches featured a squishy toy. Pick the lie.",
+    "q": "A giant squishy dumpling made Google’s year-end search list.",
     "choices": [
-      "It looked like a burger",
-      "It copied a takeout food",
-      "You could squeeze it"
+      "True",
+      "Bluff"
     ],
     "fact": "The giant dumpling squishy turned a piece of pretend dim sum into a stress toy.",
     "source": "https://trends.withgoogle.com/year-in-search/2026/us/?list_id=1f4f96f8-527c-41b5-8c8b-a8d50f61bf9a&source=social_redirect",
-    "show": 2
+    "show": 2,
+    "voice": "ask__37"
   },
   {
     "category": "In your feed",
     "act": 2,
-    "q": "LEGO’s new Smart Brick. What did we make up?",
+    "q": "The new LEGO Smart Brick can project a hologram.",
     "choices": [
-      "It projects a hologram",
-      "It senses motion",
-      "It makes sounds"
+      "Bluff",
+      "True"
     ],
-    "fact": "The brick senses motion and light, then generates sounds as you play.",
+    "fact": "It senses motion and light and makes sounds. No hologram.",
     "source": "https://www.lego.com/en-us/aboutus/news/2026/december/lego-smart-play-announcement",
-    "show": 3
+    "show": 3,
+    "voice": "ask__38"
   },
   {
     "category": "In your feed",
     "act": 2,
-    "q": "An astronaut called tech support from Artemis II. Spot the lie.",
+    "q": "An astronaut called Houston because neither copy of Outlook worked.",
     "choices": [
-      "They lost access to Google Maps",
-      "They had two copies of Outlook",
-      "Neither copy worked"
+      "True",
+      "Bluff"
     ],
-    "fact": "Commander Wiseman radioed Houston about his email. Navigation was a different matter.",
+    "fact": "Commander Wiseman had two copies of Outlook and neither worked. Even astronauts need tech support.",
     "source": "https://www.wired.com/story/artemis-ii-microsoft-outlook-problems/",
-    "show": 4
+    "show": 4,
+    "voice": "ask__39"
   },
   {
     "category": "Game day",
     "act": 2,
-    "q": "Curaçao reached the World Cup. Spot the lie.",
+    "q": "Curaçao played Brazil in its first ever World Cup match.",
     "choices": [
-      "Its first opponent was Brazil",
-      "It made its tournament debut",
-      "It set a record for smallest population"
+      "Bluff",
+      "True"
     ],
     "fact": "Curaçao opened against Germany and was the smallest qualifier by area and population.",
     "source": "https://www.concacaf.com/competitions/fifa-world-cup/news/curacao-makes-world-cup-debut-against-germany",
-    "show": 0
+    "show": 0,
+    "voice": "ask__40"
   },
   {
     "category": "Game day",
     "act": 2,
-    "q": "Mexico City’s World Cup stadium. Which claim is false?",
+    "q": "Mexico City hosted the men’s World Cup final this year.",
     "choices": [
-      "It hosted this year’s final",
-      "It hosted the 1970 final",
-      "It hosted the 1986 final"
+      "Bluff",
+      "True"
     ],
     "fact": "The Azteca became the first stadium to host three men’s World Cups. This year’s final was in New Jersey.",
     "source": "https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/estadio-azteca-mexico-city-host-opening-match-world-cup-2026",
-    "show": 1
+    "show": 1,
+    "voice": "ask__41"
   },
   {
     "category": "Game day",
     "act": 2,
-    "q": "Cadillac hit Formula 1. Find the fake.",
+    "q": "Cadillac brought Sergio Pérez back to Formula One.",
     "choices": [
-      "It signed Lewis Hamilton",
-      "Sergio Pérez joined",
-      "Valtteri Bottas joined"
+      "True",
+      "Bluff"
     ],
-    "fact": "The two veteran drivers returned to the grid with the brand-new American team.",
+    "fact": "Sergio Pérez and Valtteri Bottas returned as teammates for Cadillac.",
     "source": "https://www.formula1.com/en/teams/cadillac",
-    "show": 2
+    "show": 2,
+    "voice": "ask__42"
   },
   {
     "category": "Game day",
     "act": 2,
-    "q": "World Baseball Classic final. Spot the lie.",
+    "q": "Team USA won the World Baseball Classic in Miami.",
     "choices": [
-      "The US took the title",
-      "Miami hosted the final",
-      "One run settled it"
+      "Bluff",
+      "True"
     ],
     "fact": "Venezuela beat the Americans on their own turf to claim its first Classic title.",
     "source": "https://www.mlb.com/news/how-to-watch-the-2026-world-baseball-classic",
-    "show": 3
+    "show": 3,
+    "voice": "ask__43"
   },
   {
     "category": "Game day",
     "act": 2,
-    "q": "Spain’s World Cup winner. Which claim is fake?",
+    "q": "The man who scored the World Cup winner started the game on the bench.",
     "choices": [
-      "The scorer started the game",
-      "Argentina were the opponents",
-      "Ferran Torres scored"
+      "True",
+      "Bluff"
     ],
     "fact": "Spain’s Ferran Torres came on as a substitute and ended Argentina’s bid for back-to-back titles.",
     "source": "https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/spain-argentina-final-report-highlights",
-    "show": 4
+    "show": 4,
+    "voice": "ask__44"
   },
   {
     "category": "Binge watch",
@@ -551,7 +571,8 @@
     ],
     "fact": "A mask lets Sophie slip into the Bridgertons’ ball and keeps Benedict guessing afterward.",
     "source": "https://www.netflix.com/tudum/articles/bridgerton-season-4-masquerade-ball-explainer",
-    "show": 4
+    "show": 4,
+    "voice": "ask__45"
   },
   {
     "category": "Binge watch",
@@ -565,7 +586,8 @@
     ],
     "fact": "The documentary followed the making of the fifth and final season of Stranger Things.",
     "source": "https://www.netflix.com/tudum/articles/stranger-things-5-documentary-trailer-release-date",
-    "show": 0
+    "show": 0,
+    "voice": "ask__46"
   },
   {
     "category": "Binge watch",
@@ -579,7 +601,8 @@
     ],
     "fact": "Fireworks and a packed emergency room. The shift took place on July 4.",
     "source": "https://thepittfanpage.com/news/noah-wyle-on-why-season-2-of-the-pitt-is-set-on-the-fourth-of-july-and-long-term-plans-for-show",
-    "show": 3
+    "show": 3,
+    "voice": "ask__47"
   },
   {
     "category": "Binge watch",
@@ -593,12 +616,13 @@
     ],
     "fact": "Rob traded the villa for the castle and made it to the end as a Traitor.",
     "source": "https://www.peacocktv.com/blog/who-won-the-traitors-season-4-finale-recap",
-    "show": 1
+    "show": 1,
+    "voice": "ask__48"
   },
   {
     "category": "Binge watch",
     "act": 3,
-    "q": "Which show served its last season in June?",
+    "q": "Which hit series served up its final season in June?",
     "choices": [
       "The Bear",
       "The Pitt",
@@ -607,7 +631,8 @@
     ],
     "fact": "Carmy and the Chicago crew got five seasons. Season five was the last.",
     "source": "https://www.disneyplus.com/explore/articles/the-bear-season-5",
-    "show": 2
+    "show": 2,
+    "voice": "ask__49"
   },
   {
     "category": "On repeat",
@@ -621,7 +646,8 @@
     ],
     "fact": "Joe Keery played Steve Harrington. He records as Djo.",
     "source": "https://www.hitsdailydouble.com/news/streaming/djo-dominating-dsps-2026-01-06",
-    "show": 1
+    "show": 1,
+    "voice": "ask__50"
   },
   {
     "category": "On repeat",
@@ -635,7 +661,8 @@
     ],
     "fact": "Die With a Smile was her duet with Bruno Mars.",
     "source": "https://abcnews.com/GMA/Culture/super-bowl-2026-bad-bunny-halftime-show/story?id=129787954",
-    "show": 0
+    "show": 0,
+    "voice": "ask__51"
   },
   {
     "category": "On repeat",
@@ -649,12 +676,13 @@
     ],
     "fact": "Olivia Dean won the Grammy. Her breakout year also included Nice to Each Other.",
     "source": "https://www.grammy.com/artists/olivia-dean/61201/",
-    "show": 4
+    "show": 4,
+    "voice": "ask__52"
   },
   {
     "category": "On repeat",
     "act": 3,
-    "q": "Alysa Liu wore gold and won gold. Whose disco classic powered her Olympic free skate?",
+    "q": "Alysa Liu wore gold and won gold. Whose disco hit powered her free skate?",
     "choices": [
       "Donna Summer’s",
       "Diana Ross’s",
@@ -663,7 +691,8 @@
     ],
     "fact": "Liu landed seven triple jumps while skating to Donna Summer’s MacArthur Park Suite.",
     "source": "https://www.isu-skating.com/en/figure-skating/news/incredible-alysa-liu-strikes-gold-in-spectacular-finale/",
-    "show": 3
+    "show": 3,
+    "voice": "ask__53"
   },
   {
     "category": "On repeat",
@@ -677,7 +706,8 @@
     ],
     "fact": "The track borrows from a 1982 duet by Luther Vandross and Cheryl Lynn.",
     "source": "https://www.grammy.com/news/2026-grammys-nominations-record-of-the-year/",
-    "show": 2
+    "show": 2,
+    "voice": "ask__54"
   },
   {
     "category": "Final cut",
@@ -691,12 +721,13 @@
     ],
     "fact": "The couple invited him to their wedding. He brought it to the Super Bowl and signed as a witness.",
     "source": "https://abcnews.com/culture/story/bad-bunnys-super-bowl-halftime-show-included-real/?id=129980769",
-    "show": 1
+    "show": 1,
+    "voice": "ask__55"
   },
   {
     "category": "Final cut",
     "act": 3,
-    "q": "Sabastian Sawe broke the two-hour marathon barrier. Which city did he race through?",
+    "q": "A runner broke two hours in an official marathon. Which city saw it happen?",
     "choices": [
       "London",
       "Boston",
@@ -705,12 +736,13 @@
     ],
     "fact": "His winning time was 1:59:30. That’s 26.2 miles at roughly 4½ minutes per mile.",
     "source": "https://www.worldathletics.org/en/news/sawe-two-hour-assefa-world-record-london-marathon",
-    "show": 0
+    "show": 0,
+    "voice": "ask__56"
   },
   {
     "category": "Final cut",
     "act": 3,
-    "q": "A 16-point comeback ended which NBA team’s 53-year championship drought?",
+    "q": "Down sixteen, they came back to win their first NBA title in fifty-three years. Who did it?",
     "choices": [
       "New York Knicks",
       "Indiana Pacers",
@@ -719,12 +751,13 @@
     ],
     "fact": "New York rallied against San Antonio to win its first title since 1973.",
     "source": "https://www.nba.com/news/knicks-rally-win-nba-title",
-    "show": 2
+    "show": 2,
+    "voice": "ask__57"
   },
   {
     "category": "Final cut",
     "act": 3,
-    "q": "Browt, Pombon and Gecqua are the new starter Pokémon. Which trio of animals inspired them?",
+    "q": "Pokémon revealed three new starters. Which animals inspired them?",
     "choices": [
       "Chick, puppy, gecko",
       "Duck, kitten, frog",
@@ -733,7 +766,8 @@
     ],
     "fact": "The Winds and Waves trio includes a bean chick, a puppy and a water gecko.",
     "source": "https://windswaves.pokemon.com/en-us/",
-    "show": 4
+    "show": 4,
+    "voice": "ask__58"
   },
   {
     "category": "Final cut",
@@ -747,7 +781,8 @@
     ],
     "fact": "Curaçao set the record for both area and population. Its first World Cup opponent was Germany.",
     "source": "https://www.concacaf.com/competitions/fifa-world-cup/news/curacao-makes-world-cup-debut-against-germany",
-    "show": 3
+    "show": 3,
+    "voice": "ask__59"
   },
   {
     "category": "Viral clips",
@@ -760,12 +795,13 @@
     ],
     "fact": "Buldak got hundreds of people to post ramen videos in the same hour. That’s a lot of spice.",
     "source": "https://www.guinnessworldrecords.com/news/commercial/2026/10/buldak-breaks-record-after-hundreds-of-spicy-ramen-lovers-post-videos-eating-dish",
-    "show": 5
+    "show": 5,
+    "voice": "ask__60"
   },
   {
     "category": "Viral clips",
     "act": 0,
-    "q": "After going viral on America’s Got Talent, a tiny dog called Twinkie set a record. For what?",
+    "q": "Twinkie the dog went viral on America’s Got Talent. What did she set a record for?",
     "choices": [
       "Jumping through arms",
       "Stacking plastic cups",
@@ -773,7 +809,8 @@
     ],
     "fact": "The Pomeranian did ten jumps through a human’s arms in 7.48 seconds.",
     "source": "https://www.guinnessworldrecords.com/news/2026/12/amazing-animals-who-set-records-in-2026-talented-pets-and-oldest-ever-of-their-species",
-    "show": 6
+    "show": 6,
+    "voice": "ask__61"
   },
   {
     "category": "Viral clips",
@@ -786,7 +823,8 @@
     ],
     "fact": "Glitch Productions brought its animated circus off YouTube and onto the big screen for the finale.",
     "source": "https://blog.youtube/culture-and-trends/youtube-2026-top-creators-songs-podcasts-trends/",
-    "show": 7
+    "show": 7,
+    "voice": "ask__62"
   },
   {
     "category": "Viral clips",
@@ -799,12 +837,13 @@
     ],
     "fact": "The ad paired a horse with a bald eagle. The soundtrack practically gave it away with Free Bird.",
     "source": "https://www.usatodayco.com/pr/budweiser-wins-usa-todays-38th-annual-ad-meter-competition/",
-    "show": 8
+    "show": 8,
+    "voice": "ask__63"
   },
   {
     "category": "Viral clips",
     "act": 0,
-    "q": "Finish the nostalgia meme. “2026 is the new …”",
+    "q": "Finish the meme. 2026 is the new…",
     "choices": [
       "2016",
       "1999",
@@ -812,7 +851,8 @@
     ],
     "fact": "The throwback trend sent people digging through their camera rolls for photos from ten years ago.",
     "source": "https://knowyourmeme.com/memes/2016-trend-2026-is-the-new-2016",
-    "show": 9
+    "show": 9,
+    "voice": "ask__64"
   },
   {
     "category": "On screen",
@@ -825,7 +865,8 @@
     ],
     "fact": "Sweeney filmed a fitting with Emily Blunt’s character. Naomi Campbell made it into the movie beside Miranda.",
     "source": "https://au.variety.com/2026/film/news/the-devil-wears-prada-2-sydney-sweeney-cameos-cuts-35743/",
-    "show": 5
+    "show": 5,
+    "voice": "ask__65"
   },
   {
     "category": "On screen",
@@ -838,7 +879,8 @@
     ],
     "fact": "Lilypad is a tablet voiced by Greta Lee. Even the toys have to compete with screen time.",
     "source": "https://movies.disney.com/Toy-Story-5",
-    "show": 6
+    "show": 6,
+    "voice": "ask__66"
   },
   {
     "category": "On screen",
@@ -851,7 +893,8 @@
     ],
     "fact": "Hal and Lois insist Malcolm show up for their 40th anniversary in Life’s Still Unfair.",
     "source": "https://www.disneyplus.com/whats-on/entity-3ce925e9-e441-44af-8888-a655c9e88109",
-    "show": 7
+    "show": 7,
+    "voice": "ask__67"
   },
   {
     "category": "On screen",
@@ -864,7 +907,8 @@
     ],
     "fact": "The crossover course added Survivor obstacles and even mid-challenge bribes.",
     "source": "https://www.aboutamazon.com/news/entertainment/mr-beast-prime-video-season-2-beast-games",
-    "show": 8
+    "show": 8,
+    "voice": "ask__68"
   },
   {
     "category": "On screen",
@@ -877,7 +921,8 @@
     ],
     "fact": "The dancers stepped across the constellation Cassiopeia.",
     "source": "https://www.netflix.com/tudum/articles/bridgerton-season-4-masquerade-ball-explainer",
-    "show": 9
+    "show": 9,
+    "voice": "ask__69"
   },
   {
     "category": "Instant replay",
@@ -890,7 +935,8 @@
     ],
     "fact": "Tomàs Guarino Sabaté got the go-ahead for his Minions routine. Yes, there were overalls.",
     "source": "https://www.usmagazine.com/entertainment/news/2026-olympics-ice-skating-drama-over-minions-music-explained/",
-    "show": 5
+    "show": 5,
+    "voice": "ask__70"
   },
   {
     "category": "Instant replay",
@@ -903,7 +949,8 @@
     ],
     "fact": "IShowSpeed took the field for an event that drew over ten million live views worldwide.",
     "source": "https://blog.youtube/culture-and-trends/youtube-2026-top-creators-songs-podcasts-trends/",
-    "show": 6
+    "show": 6,
+    "voice": "ask__71"
   },
   {
     "category": "Instant replay",
@@ -916,7 +963,8 @@
     ],
     "fact": "Liu’s blonde rings ran around her hair in bands. Fans called it raccoon hair.",
     "source": "https://sports.yahoo.com/articles/see-fans-raccoon-hair-inspired-201736143.html",
-    "show": 7
+    "show": 7,
+    "voice": "ask__72"
   },
   {
     "category": "Instant replay",
@@ -929,7 +977,8 @@
     ],
     "fact": "Megan Keller ended it in overtime. The US took gold 2–1.",
     "source": "https://www.nbcolympics.com/news/live/2026-usa-vs-canada-olympic-womens-hockey-live-updates-thurs-feb-19-highlights-scores-results",
-    "show": 8
+    "show": 8,
+    "voice": "ask__73"
   },
   {
     "category": "Instant replay",
@@ -942,17 +991,19 @@
     ],
     "fact": "The Hoosiers went 16–0 under Curt Cignetti. That’s a basketball school with a football crown.",
     "source": "https://insider.espn.com/college-football/story/_/id/47611483/miami-indiana-college-football-playoff-national-championship-2026-scenes",
-    "show": 9
+    "show": 9,
+    "voice": "ask__74"
   },
   {
     "category": "Scoreboard",
     "act": 1,
-    "q": "How many yards did Super Bowl MVP Kenneth Walker III rush for?",
+    "q": "How many yards did Super Bowl MVP Kenneth Walker rush for?",
     "choices": [],
     "number": 135,
     "fact": "He ran for 135 yards on 27 carries. That’s exactly five yards a carry.",
     "source": "https://www.nfl.com/news/seahawks-rb-kenneth-walker-iii-named-super-bowl-lx-mvp",
-    "show": 5
+    "show": 5,
+    "voice": "ask__75"
   },
   {
     "category": "Scoreboard",
@@ -962,7 +1013,8 @@
     "number": 33,
     "fact": "The US took second with 33. Norway set a Winter Games record with 41.",
     "source": "https://www.nbcolympics.com/news/final-medal-count-2026-milan-cortina-winter-olympics-and-paralympics",
-    "show": 6
+    "show": 6,
+    "voice": "ask__76"
   },
   {
     "category": "Scoreboard",
@@ -972,7 +1024,8 @@
     "number": 10,
     "fact": "Mbappé scored ten times in eight games, even though France missed the final.",
     "source": "https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/award-winners",
-    "show": 7
+    "show": 7,
+    "voice": "ask__77"
   },
   {
     "category": "Scoreboard",
@@ -982,7 +1035,8 @@
     "number": 20,
     "fact": "The Hurricanes lifted the Cup in 2006 and again in 2026, after beating Vegas in six games.",
     "source": "https://www.nhl.com/news/2026-stanley-cup-final-schedule-television-results",
-    "show": 8
+    "show": 8,
+    "voice": "ask__78"
   },
   {
     "category": "Scoreboard",
@@ -992,27 +1046,30 @@
     "number": 5,
     "fact": "New York finished the series in Game 5. Jalen Brunson took Finals MVP.",
     "source": "https://www.nba.com/news/jalen-brunson-wins-bill-russell-trophy-as-2026-nba-finals-mvp",
-    "show": 9
+    "show": 9,
+    "voice": "ask__79"
   },
   {
     "category": "Big numbers",
     "act": 1,
-    "q": "MrBeast threw a June livestream for a subscriber milestone. How many MILLION subscribers?",
+    "q": "MrBeast went live for a milestone in June. How many million subscribers?",
     "choices": [],
     "number": 500,
     "fact": "Half a billion. He called the stream 500 Million Subscriber Livestream.",
     "source": "https://www.youtube.com/watch?v=A9TikdsD5eg",
-    "show": 5
+    "show": 5,
+    "voice": "ask__80"
   },
   {
     "category": "Big numbers",
     "act": 1,
-    "q": "In how many countries did the BTS comeback hit NUMBER ONE on Netflix’s weekly charts?",
+    "q": "In how many countries did the BTS comeback hit number one on Netflix?",
     "choices": [],
     "number": 24,
     "fact": "The show reached the Top 10 in 80 countries and took first in 24 of them.",
     "source": "https://about.netflix.com/en/news/bts-commands-the-global-stage-as-bts-the-comeback-live-draws-18-million-viewers",
-    "show": 6
+    "show": 6,
+    "voice": "ask__81"
   },
   {
     "category": "Big numbers",
@@ -1022,27 +1079,30 @@
     "number": 200,
     "fact": "Two hundred players went after a $5 million prize in Beast City.",
     "source": "https://www.aboutamazon.com/news/entertainment/mr-beast-prime-video-season-2-beast-games",
-    "show": 7
+    "show": 7,
+    "voice": "ask__82"
   },
   {
     "category": "Big numbers",
     "act": 1,
-    "q": "Netflix added up everyone’s watch time for January through June. How many BILLION hours?",
+    "q": "Six months of Netflix, worldwide. How many billion hours did we watch?",
     "choices": [],
     "number": 97,
     "fact": "97 billion hours in just half a year. That works out to more than 11 million years of viewing.",
     "source": "https://www.netflix.com/tudum/articles/most-watched-shows-h1-2026",
-    "show": 8
+    "show": 8,
+    "voice": "ask__83"
   },
   {
     "category": "Big numbers",
     "act": 1,
-    "q": "How many people answered Buldak’s call to post noodle videos for its TikTok record?",
+    "q": "How many people posted noodle videos for Buldak’s TikTok record?",
     "choices": [],
     "number": 355,
     "fact": "Guinness reported 355 participants in the one-hour challenge.",
     "source": "https://www.guinnessworldrecords.com/news/commercial/2026/10/buldak-breaks-record-after-hundreds-of-spicy-ramen-lovers-post-videos-eating-dish",
-    "show": 9
+    "show": 9,
+    "voice": "ask__84"
   },
   {
     "category": "Entertainment",
@@ -1052,7 +1112,8 @@
     "number": 25,
     "fact": "She won at 25. She’d been singing since she was nine.",
     "source": "https://abcnews.com/GMA/Culture/american-idol-season-24-winner-hannah-harper/story?id=132875184",
-    "show": 5
+    "show": 5,
+    "voice": "ask__85"
   },
   {
     "category": "Entertainment",
@@ -1062,7 +1123,8 @@
     "number": 8,
     "fact": "All eight episodes of Into the Grand Line arrived together in March.",
     "source": "https://www.netflix.com/tudum/articles/one-piece-season-renewed",
-    "show": 6
+    "show": 6,
+    "voice": "ask__86"
   },
   {
     "category": "Entertainment",
@@ -1072,7 +1134,8 @@
     "number": 6,
     "fact": "It won six on the night, including Outstanding Comedy Series. That excludes the separate Creative Arts ceremonies.",
     "source": "https://www.televisionacademy.com/features/news/awards-news/78th-emmys-winners-recap",
-    "show": 7
+    "show": 7,
+    "voice": "ask__87"
   },
   {
     "category": "Entertainment",
@@ -1082,212 +1145,214 @@
     "number": 20,
     "fact": "Two decades went by. The new title still says Life’s Still Unfair.",
     "source": "https://www.disneyplus.com/whats-on/entity-3ce925e9-e441-44af-8888-a655c9e88109",
-    "show": 8
+    "show": 8,
+    "voice": "ask__88"
   },
   {
     "category": "Entertainment",
     "act": 1,
-    "q": "Twinkie the dog did ten jumps through a person’s arms. How many SECONDS did it take, rounded?",
+    "q": "Twinkie the dog did ten jumps through a person’s arms. How many seconds, rounded?",
     "choices": [],
     "number": 7,
     "fact": "Her time was 7.48 seconds. Two hundredths of a second more and you’d round up to eight.",
     "source": "https://www.guinnessworldrecords.com/news/2026/12/amazing-animals-who-set-records-in-2026-talented-pets-and-oldest-ever-of-their-species",
-    "show": 9
+    "show": 9,
+    "voice": "ask__89"
   },
   {
     "category": "Red carpet",
     "act": 2,
-    "q": "Lady Gaga’s Grammy haul. Spot the lie.",
+    "q": "Lady Gaga took home Album of the Year for MAYHEM.",
     "choices": [
-      "MAYHEM won Album of the Year",
-      "Abracadabra won a dance award",
-      "MAYHEM won Pop Vocal Album"
+      "Bluff",
+      "True"
     ],
     "fact": "MAYHEM was nominated for the big prize. Its album win was in pop.",
     "source": "https://www.grammy.com/albums/mayhem/",
-    "show": 5
+    "show": 5,
+    "voice": "ask__90"
   },
   {
     "category": "Red carpet",
     "act": 2,
-    "q": "Billie Eilish won Song of the Year. Which detail is fake?",
+    "q": "Billie Eilish wrote the Grammy winner WILDFLOWER entirely on her own.",
     "choices": [
-      "She wrote it alone",
-      "The song was WILDFLOWER",
-      "It was a Grammy"
+      "Bluff",
+      "True"
     ],
     "fact": "Her brother Finneas shared the songwriting win.",
     "source": "https://www.grammy.com/awards/categories/song-of-the-year/2026/",
-    "show": 6
+    "show": 6,
+    "voice": "ask__91"
   },
   {
     "category": "Red carpet",
     "act": 2,
-    "q": "Widow’s Bay at the Emmys. Find the fake.",
+    "q": "Widow’s Bay won the Emmy for best drama series.",
     "choices": [
-      "It won for drama",
-      "It streamed on Apple TV",
-      "It led the main telecast in wins"
+      "Bluff",
+      "True"
     ],
     "fact": "It won Outstanding Comedy Series and led the broadcast with six wins.",
     "source": "https://www.televisionacademy.com/features/news/awards-news/78th-emmys-winners-recap",
-    "show": 9
+    "show": 9,
+    "voice": "ask__92"
   },
   {
     "category": "Red carpet",
     "act": 2,
-    "q": "This year’s American Idol winner. What’s the lie?",
+    "q": "This year’s American Idol winner was already a mom of three.",
     "choices": [
-      "She came from Tennessee",
-      "She’s a mom of three",
-      "She sang about motherhood"
+      "True",
+      "Bluff"
     ],
-    "fact": "Hannah Harper came from Willow Springs, Missouri.",
+    "fact": "Hannah Harper was already raising three kids when she won American Idol.",
     "source": "https://abcnews.com/GMA/Culture/american-idol-season-24-winner-hannah-harper/story?id=132875184",
-    "show": 8
+    "show": 8,
+    "voice": "ask__93"
   },
   {
     "category": "Red carpet",
     "act": 2,
-    "q": "Netflix confirmed a KPop Demon Hunters sequel. What did we invent?",
+    "q": "Both directors signed on for the KPop Demon Hunters sequel.",
     "choices": [
-      "The original got zero Oscar nods",
-      "Both directors are returning",
-      "Sony made the original"
+      "True",
+      "Bluff"
     ],
     "fact": "The original earned two Oscar nominations. Maggie Kang and Chris Appelhans are coming back.",
     "source": "https://www.netflix.com/tudum/articles/kpop-demon-hunters-sequel",
-    "show": 7
+    "show": 7,
+    "voice": "ask__94"
   },
   {
     "category": "In your feed",
     "act": 2,
-    "q": "TikTok’s year in music. Which claim is fake?",
+    "q": "Raindance was TikTok’s number one song worldwide this year.",
     "choices": [
-      "Raindance ranked first globally",
-      "CORTIS topped the artist list",
-      "Lush Life had a dance trend"
+      "Bluff",
+      "True"
     ],
-    "fact": "Dave and Tems danced into second with Raindance. Ariana Grande had the top song.",
+    "fact": "Raindance finished second. Ariana Grande had TikTok’s top song.",
     "source": "https://newsroom.tiktok.com/the-year-on-tiktok-2026-the-moments-we-already-miss",
-    "show": 5
+    "show": 5,
+    "voice": "ask__95"
   },
   {
     "category": "In your feed",
     "act": 2,
-    "q": "The Super Bowl ad with the Clydesdales. Find the lie.",
+    "q": "The Super Bowl ad with the horses and the eagle played Free Bird.",
     "choices": [
-      "It played Born in the USA",
-      "It featured a bald eagle",
-      "It was called American Icons"
+      "True",
+      "Bluff"
     ],
     "fact": "The soundtrack was Lynyrd Skynyrd’s Free Bird.",
     "source": "https://www.usatodayco.com/pr/budweiser-wins-usa-todays-38th-annual-ad-meter-competition/",
-    "show": 6
+    "show": 6,
+    "voice": "ask__96"
   },
   {
     "category": "In your feed",
     "act": 2,
-    "q": "MrBeast’s subscriber milestone stream. What did we make up?",
+    "q": "MrBeast celebrated a billion subscribers on his June livestream.",
     "choices": [
-      "It celebrated a billion subscribers",
-      "It happened in June",
-      "It was on YouTube"
+      "Bluff",
+      "True"
     ],
     "fact": "The stream celebrated half a billion subscribers. He’d need to double that for a billion.",
     "source": "https://www.youtube.com/watch?v=A9TikdsD5eg",
-    "show": 7
+    "show": 7,
+    "voice": "ask__97"
   },
   {
     "category": "In your feed",
     "act": 2,
-    "q": "BTS went live on Netflix. Spot the lie.",
+    "q": "BTS streamed their Netflix comeback live from Tokyo.",
     "choices": [
-      "They played in Tokyo",
-      "The show was called ARIRANG",
-      "It went No. 1 in 24 countries"
+      "Bluff",
+      "True"
     ],
     "fact": "The comeback took over Gwanghwamun Square in Seoul.",
     "source": "https://about.netflix.com/en/news/bts-commands-the-global-stage-as-bts-the-comeback-live-draws-18-million-viewers",
-    "show": 8
+    "show": 8,
+    "voice": "ask__98"
   },
   {
     "category": "In your feed",
     "act": 2,
-    "q": "Stranger Things returned as Tales From ’85. What’s fake?",
+    "q": "Stranger Things came back as a cartoon.",
     "choices": [
-      "It’s live action",
-      "It takes us back to Hawkins",
-      "Eleven is in it"
+      "True",
+      "Bluff"
     ],
     "fact": "The gang went animated. The trailer even brought back D&D and snowball fights.",
     "source": "https://www.netflix.com/tudum/videos/stranger-things-tales-from-85-trailer-video",
-    "show": 9
+    "show": 9,
+    "voice": "ask__99"
   },
   {
     "category": "Game day",
     "act": 2,
-    "q": "The World Series MVP. What did we make up?",
+    "q": "This year’s World Series MVP was a pitcher.",
     "choices": [
-      "He was a pitcher",
-      "He played for Milwaukee",
-      "His last name was Contreras"
+      "Bluff",
+      "True"
     ],
-    "fact": "William Contreras was the catcher. He was on the other end of those pitches.",
+    "fact": "William Contreras was the catcher for Milwaukee. Right team, other end of the pitch.",
     "source": "https://www.mlb.com/awards/postseason",
-    "show": 5
+    "show": 5,
+    "voice": "ask__100"
   },
   {
     "category": "Game day",
     "act": 2,
-    "q": "Formula 1’s new world champion. Spot the lie.",
+    "q": "The new Formula One champion drove for Mercedes.",
     "choices": [
-      "He drove for Ferrari",
-      "He won his first title",
-      "He collected the trophy in Shanghai"
+      "True",
+      "Bluff"
     ],
-    "fact": "Kimi Antonelli won with Mercedes. His team took the constructors’ title too.",
+    "fact": "Kimi Antonelli took his first title with Mercedes.",
     "source": "https://www.formula1.com/en/latest/article/this-is-just-the-beginning-antonelli-reflects-on-historic-title-triumph-as-he-receives-world-championship-trophy-at-fia-awards.2Rs13ay4pwKZsEFtaO7ndg.2Rs13ay4pwKZsEFtaO7ndg",
-    "show": 6
+    "show": 6,
+    "voice": "ask__101"
   },
   {
     "category": "Game day",
     "act": 2,
-    "q": "Stanley Cup Final. Which detail is fake?",
+    "q": "It took seven games to settle the Stanley Cup Final.",
     "choices": [
-      "It went to Game 7",
-      "Carolina lifted the Cup",
-      "Vegas lost the series"
+      "Bluff",
+      "True"
     ],
     "fact": "Carolina closed it out in six games, 4–2.",
     "source": "https://www.nhl.com/news/2026-stanley-cup-final-schedule-television-results",
-    "show": 7
+    "show": 7,
+    "voice": "ask__102"
   },
   {
     "category": "Game day",
     "act": 2,
-    "q": "The Super Bowl MVP. What’s the lie?",
+    "q": "The Super Bowl MVP caught two passes and ran for over a hundred yards.",
     "choices": [
-      "He was a quarterback",
-      "He ran for over 100 yards",
-      "He caught two passes"
+      "True",
+      "Bluff"
     ],
-    "fact": "Seattle running back Kenneth Walker III added 26 receiving yards to 135 on the ground.",
+    "fact": "Kenneth Walker III ran for 135 yards and added another 26 through the air.",
     "source": "https://www.nfl.com/news/seahawks-rb-kenneth-walker-iii-named-super-bowl-lx-mvp",
-    "show": 8
+    "show": 8,
+    "voice": "ask__103"
   },
   {
     "category": "Game day",
     "act": 2,
-    "q": "The World Cup awards. Which claim is fake?",
+    "q": "Spain lifted the men’s World Cup for the first time this year.",
     "choices": [
-      "Spain won its first title",
-      "Rodri took the Golden Ball",
-      "Mbappé took the Golden Boot"
+      "Bluff",
+      "True"
     ],
-    "fact": "It was Spain’s second title. The ball went to the best player and the boot to the top scorer.",
+    "fact": "It was Spain’s second title. Rodri took home the Golden Ball.",
     "source": "https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/award-winners",
-    "show": 9
+    "show": 9,
+    "voice": "ask__104"
   },
   {
     "category": "Binge watch",
@@ -1301,7 +1366,8 @@
     ],
     "fact": "Toph Beifong made her entrance as a master earthbender in season two.",
     "source": "https://www.netflix.com/tudum/articles/avatar-the-last-airbender-live-action-toph-miya-cech",
-    "show": 5
+    "show": 5,
+    "voice": "ask__105"
   },
   {
     "category": "Binge watch",
@@ -1315,7 +1381,8 @@
     ],
     "fact": "Antibes on the French Riviera stood in for Greece. Even Emily’s vacation got a French accent.",
     "source": "https://www.netflix.com/tudum/articles/emily-in-paris-travel-guide-all-6-seasons-locations",
-    "show": 6
+    "show": 6,
+    "voice": "ask__106"
   },
   {
     "category": "Binge watch",
@@ -1329,12 +1396,13 @@
     ],
     "fact": "The Straw Hats sailed Into the Grand Line in March.",
     "source": "https://www.netflix.com/tudum/articles/one-piece-season-renewed",
-    "show": 7
+    "show": 7,
+    "voice": "ask__107"
   },
   {
     "category": "Binge watch",
     "act": 3,
-    "q": "Hawkins got an animated spinoff. What year fills in the title Stranger Things: Tales From …?",
+    "q": "Hawkins got a cartoon. Finish the title. Stranger Things, Tales From…",
     "choices": [
       "’85",
       "’83",
@@ -1343,7 +1411,8 @@
     ],
     "fact": "Tales From ’85 brings the gang back for snowball fights, D&D and another mystery.",
     "source": "https://www.netflix.com/tudum/videos/stranger-things-tales-from-85-trailer-video",
-    "show": 8
+    "show": 8,
+    "voice": "ask__108"
   },
   {
     "category": "Binge watch",
@@ -1357,12 +1426,13 @@
     ],
     "fact": "Dwayne Johnson took the role alongside Catherine Lagaʻaia as Moana.",
     "source": "https://movies.disney.com/moana-2026",
-    "show": 9
+    "show": 9,
+    "voice": "ask__109"
   },
   {
     "category": "On repeat",
     "act": 3,
-    "q": "Who landed the same song at No. 1 on TikTok’s US AND global year-end lists?",
+    "q": "Who topped both the US and global TikTok song charts for the year?",
     "choices": [
       "Ariana Grande",
       "Zara Larsson",
@@ -1371,7 +1441,8 @@
     ],
     "fact": "Ariana Grande pulled off the double with hate that i made you love me.",
     "source": "https://newsroom.tiktok.com/the-year-on-tiktok-2026-the-moments-we-already-miss",
-    "show": 8
+    "show": 8,
+    "voice": "ask__110"
   },
   {
     "category": "On repeat",
@@ -1385,7 +1456,8 @@
     ],
     "fact": "Bad Bunny also had the most-streamed album worldwide for a second year running.",
     "source": "https://newsroom.spotify.com/2026-12-02/2026-wrapped-top-artists-songs-albums-podcasts-audiobooks/",
-    "show": 6
+    "show": 6,
+    "voice": "ask__111"
   },
   {
     "category": "On repeat",
@@ -1399,7 +1471,8 @@
     ],
     "fact": "Abracadabra won the dance category. Its parent album MAYHEM won Best Pop Vocal Album.",
     "source": "https://www.grammy.com/albums/mayhem/",
-    "show": 9
+    "show": 9,
+    "voice": "ask__112"
   },
   {
     "category": "On repeat",
@@ -1413,7 +1486,8 @@
     ],
     "fact": "WILDFLOWER brought both siblings to the winner’s circle as writers.",
     "source": "https://www.grammy.com/awards/categories/song-of-the-year/2026/",
-    "show": 5
+    "show": 5,
+    "voice": "ask__113"
   },
   {
     "category": "On repeat",
@@ -1427,7 +1501,8 @@
     ],
     "fact": "Gaga traded the original duet’s slow groove for a salsa arrangement during Bad Bunny’s set.",
     "source": "https://abcnews.com/GMA/Culture/super-bowl-2026-bad-bunny-halftime-show/story?id=129787954",
-    "show": 7
+    "show": 7,
+    "voice": "ask__114"
   },
   {
     "category": "Final cut",
@@ -1441,7 +1516,8 @@
     ],
     "fact": "Keshad Johnson brought the dunk title back to Miami.",
     "source": "https://www.nba.com/news/history-slam-dunk-contest",
-    "show": 7
+    "show": 7,
+    "voice": "ask__115"
   },
   {
     "category": "Final cut",
@@ -1455,7 +1531,8 @@
     ],
     "fact": "Norway won 41 medals. Six golds came from one cross-country skier, Johannes Høsflot Klæbo.",
     "source": "https://www.nbcolympics.com/news/final-medal-count-2026-milan-cortina-winter-olympics-and-paralympics",
-    "show": 8
+    "show": 8,
+    "voice": "ask__116"
   },
   {
     "category": "Final cut",
@@ -1469,7 +1546,8 @@
     ],
     "fact": "Jalen Brunson clinched the award as the Knicks closed out the series in Game 5.",
     "source": "https://www.nba.com/news/jalen-brunson-wins-bill-russell-trophy-as-2026-nba-finals-mvp",
-    "show": 5
+    "show": 5,
+    "voice": "ask__117"
   },
   {
     "category": "Final cut",
@@ -1483,7 +1561,8 @@
     ],
     "fact": "Megan Keller scored the golden goal to beat Canada 2–1.",
     "source": "https://www.nbcolympics.com/news/live/2026-usa-vs-canada-olympic-womens-hockey-live-updates-thurs-feb-19-highlights-scores-results",
-    "show": 6
+    "show": 6,
+    "voice": "ask__118"
   },
   {
     "category": "Final cut",
@@ -1497,6 +1576,7 @@
     ],
     "fact": "Antonelli took the title for Mercedes. He picked up the trophy in Shanghai.",
     "source": "https://www.formula1.com/en/latest/article/this-is-just-the-beginning-antonelli-reflects-on-historic-title-triumph-as-he-receives-world-championship-trophy-at-fia-awards.2Rs13ay4pwKZsEFtaO7ndg.2Rs13ay4pwKZsEFtaO7ndg",
-    "show": 9
+    "show": 9,
+    "voice": "ask__119"
   }
 ]

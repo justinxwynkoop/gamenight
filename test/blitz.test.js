@@ -21,14 +21,16 @@ test('2026 Rewind can deal ten distinct 12-category matches', () => {
     for (const a of [0,1,2,3]) assert.equal(set.filter(c => c.act === a).length, 3);
   }
   for (const card of cards) {
+    if (card.voice) assert.ok(readFileSync(new URL('../tv-app/FamilyGameNight/BallDropBlitz/'+card.voice+'.m4a', import.meta.url)).length > 1000);
+    if (card.act === 2) assert.deepEqual([...card.choices].sort(), ['Bluff','True']);
     if (card.act === 1) assert.ok(Number.isInteger(card.number) && card.number >= 0 && card.number <= 999999);
     assert.equal(new URL(card.source).protocol, "https:");
-    assert.equal(card.choices.length, [3,0,3,4][card.act]);
+    assert.equal(card.choices.length, [3,0,2,4][card.act]);
     assert.equal(new Set(card.choices).size, card.choices.length);
     assert.ok([card.q, card.category, card.fact, ...card.choices].every(s => s.trim().length));
   }
 });
-import {liveScreen, selectedStake} from '../public/blitz-assets/live.js';
+import {liveScreen, selectedStake, castVote} from '../public/blitz-assets/live.js';
 
 test('blind bets, private guesses, Rex stakes and final lock screens', () => {
   const me = {score:500, pick:null, committed:false};
@@ -51,4 +53,26 @@ test('blind bets, private guesses, Rex stakes and final lock screens', () => {
   assert.match(screen(), /data-bet="200"/);
   assert.doesNotMatch(screen(), /data-bet="0"/);
   assert.equal(selectedStake(), 100);
+});
+
+test('room votes require both a choice and an independent prediction before the reveal', () => {
+  const cards = JSON.parse(readFileSync(new URL('../tv-app/FamilyGameNight/BallDropBlitz/roomvote.json', import.meta.url)));
+  assert.equal(cards.length, 12);
+  for (const card of cards) {
+    assert.equal(card.choices.length, 2);
+    assert.ok(readFileSync(new URL('../tv-app/FamilyGameNight/BallDropBlitz/'+card.voice+'.m4a', import.meta.url)).length > 1000);
+  }
+  const me = {pick:null,score:500};
+  const state = {players:[me,{pick:null}],poll:true,round:2,turn:'poll',phase:'ask',deck:{2:cards[0]}};
+  const screen = () => liveScreen({state,me,esc:String,score:''});
+  assert.match(screen(), /data-vote="0"/);
+  assert.doesNotMatch(screen(), /data-predict/);
+  castVote(0);
+  assert.match(screen(), /data-predict="0" disabled/);
+  assert.match(screen(), /data-predict="2"/);
+  me.pick=-1;
+  assert.match(screen(), /Vote and prediction locked/);
+  state.phase='reveal';
+  me.pick=0;me.prediction=1;me.delta=500;state.players[1].pick=1;
+  assert.match(screen(), /You predicted 1 for A • \+500/);
 });

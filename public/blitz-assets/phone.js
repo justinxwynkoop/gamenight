@@ -1,7 +1,7 @@
 // The native TV owns the questions, clock, star and scores. This page is only a controller.
 import { Realtime } from '../relay/phoenix.js';
 
-import { liveScreen, chooseStake, selectedStake } from './live.js';
+import { castVote, currentVote, liveScreen, chooseStake, selectedStake } from './live.js';
 
 const main = document.querySelector('main');
 const status = document.querySelector('#status');
@@ -119,6 +119,14 @@ main.addEventListener('click',e=>{
   }
   if(state?.guess)return; // Let the numeric form submit before redrawing.
   if(!b || !me || pending || state.phase!=='ask' || me.pick!==null)return;
+  if(state.poll){
+    if(b.hasAttribute('data-vote'))castVote(Number(b.dataset.vote));
+    if(b.hasAttribute('data-predict') && currentVote()!==null){
+      pending={id,turn:state.turn,pick:currentVote(),prediction:Number(b.dataset.predict),bet:0};
+      send();
+    }
+    draw();return;
+  }
   if(b.hasAttribute('data-bet')) chooseStake(Number(b.dataset.bet));
   else if(b.classList.contains('star'))armed=armed===state.turn?null:state.turn;
   else if(b.hasAttribute('data-pick')){

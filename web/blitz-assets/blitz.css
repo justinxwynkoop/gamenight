@@ -77,3 +77,7 @@ h1,h2,h3,p,.kicker{text-shadow:0 2px 9px #000}
 .bets button[aria-pressed=true]{background:var(--gold);color:#051628;border-color:var(--gold)}
 .payout{color:var(--gold);font-weight:700}.play .brand{font-size:.85em}
 @media(max-height:710px){.play{gap:7px}.bets button{padding:.35em .55em}}
+
+.predictions{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+.predictions button{min-width:47px;padding:.38em .57em;background:var(--mint)}
+.predictions button:disabled{opacity:.24}
