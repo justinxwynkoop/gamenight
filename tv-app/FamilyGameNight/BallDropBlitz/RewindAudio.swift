@@ -15,6 +15,7 @@ final class RewindAudio {
     private var bed: String?
     private var gain: Float = 0.45
     private var muted = false
+    private var speechID = 0
 
     init() {
         hall.loadFactoryPreset(.mediumHall)
@@ -25,9 +26,9 @@ final class RewindAudio {
         engine.connect(hall, to: engine.mainMixerNode, format: format)
         for node in effects + [voice, music] {
             engine.attach(node)
-            engine.connect(node, to: node === music ? engine.mainMixerNode : bus, format: format)
+            engine.connect(node, to: node === music || node === voice ? engine.mainMixerNode : bus, format: format)
         }
-        voice.volume = 0.84
+        voice.volume = 1.0
     }
 
     func resume() {
@@ -54,7 +55,7 @@ final class RewindAudio {
 
     func loop(_ track: String?, _ level: Float = 0.45) {
         gain = level
-        music.volume = level
+        music.volume = level * bus.outputVolume
         if bed == track && music.isPlaying { return }
         bed = track
         music.stop()
@@ -63,9 +64,29 @@ final class RewindAudio {
         music.play()
     }
 
+    func say(_ line: String) {
+        guard engine.isRunning, let clip = buffer(line) else { return }
+        voice.stop()
+        speechID += 1
+        let id = speechID
+        bus.outputVolume = 0.2
+        music.volume = gain * 0.2
+        let length = Double(clip.frameLength) / clip.format.sampleRate
+        for step in 1...10 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + length + Double(step) * 0.04) { [weak self] in
+                guard let self, id == self.speechID else { return }
+                let level = 0.2 + Float(step) * 0.08
+                self.bus.outputVolume = level
+                self.music.volume = self.gain * level
+            }
+        }
+        voice.scheduleBuffer(clip, completionHandler: nil)
+        voice.play()
+    }
+
     func cue(_ name: String, _ level: Float = 0.75, pan: Float = 0) {
         guard engine.isRunning, let b = buffer("show__" + name) else { return }
-        let node = name.hasPrefix("vo-") ? voice : effects[slot]
+        let node = effects[slot]
         slot = (slot + 1) % effects.count
         node.stop()
         node.pan = pan
@@ -81,6 +102,8 @@ final class RewindAudio {
 
     func stop() {
         for node in effects + [music, voice] { node.stop() }
+        speechID += 1
+        bus.outputVolume = 1
         engine.stop()
         bed = nil
     }

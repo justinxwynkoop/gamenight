@@ -4,17 +4,40 @@ private let gold = Color(hexText: "#FFDA96")
 private let plum = Color(hexText: "#0C1D33")
 private let hues = [Color(hexText: "#FFAD90"), Color(hexText: "#86DFFF"), gold, BW.mint]
 
+enum RewindArt {
+    static let marquee = UIImage(named: "RewindMarquee") ?? UIImage()
+    static let faces = slices("RexFaces", rows: 1)
+    static let pictures = slices("RexCards", rows: 3)
+
+    private static func slices(_ name: String, rows: Int) -> [UIImage] {
+        guard let sheet = UIImage(named: name)?.cgImage else { return Array(repeating: UIImage(), count: rows * 3) }
+        let w = sheet.width / 3, h = sheet.height / rows
+        return (0..<(rows * 3)).map { i in
+            let rect = CGRect(x: i % 3 * w + 4, y: i / 3 * h + 4, width: w - 8, height: h - 8)
+            guard let image = sheet.cropping(to: rect) else { return UIImage() }
+            return UIImage(cgImage: image)
+        }
+    }
+}
+
+private struct Rex: View {
+    var face = 0
+    @State private var lifted = false
+    @Environment(\.accessibilityReduceMotion) private var reduced
+    var body: some View {
+        Image(uiImage: RewindArt.faces[face]).resizable().scaledToFit()
+            .rotationEffect(.degrees(lifted ? 2 : -2), anchor: .bottom)
+            .offset(y: lifted ? -10 : 0)
+            .onAppear {
+                if !reduced { withAnimation(.easeInOut(duration:1.65).repeatForever()) { lifted = true } }
+            }
+    }
+}
+
 private struct BlitzLogo: View {
     var body: some View {
-        VStack(spacing: -8) {
-            HStack(spacing: 20) {
-                Image(systemName: "backward.fill").font(.system(size: 66))
-                Text("2026").font(BW.display(103)).tracking(5)
-            }.foregroundStyle(LinearGradient(colors: [.white, gold, Color(hexText:"#DC9844")],
-                                            startPoint: .top, endPoint: .bottom))
-            Text("REWIND").font(BW.display(111)).tracking(-3)
-        }.shadow(color: .black, radius: 13, y: 5)
-        .accessibilityElement(children: .ignore).accessibilityLabel("2026 Rewind")
+        Image(uiImage: RewindArt.marquee).resizable().scaledToFit()
+            .accessibilityLabel("2026 Rewind")
     }
 }
 
@@ -28,6 +51,7 @@ struct BlitzView: View {
     @StateObject private var match = BlitzHost()
     @Environment(\.scenePhase) private var scene
     @Environment(\.accessibilityReduceMotion) private var reduced
+    @State private var selecting = true
     @State private var leaving = false
     @State private var changing = false
     let exit: () -> Void
@@ -37,10 +61,11 @@ struct BlitzView: View {
             NightSky(celebrating: match.phase == .finish || match.phase == .intro, quiet: match.phase == .ask || match.phase == .reveal)
             if let problem = match.problem {
                 Text(problem)
-            } else {
+            } else if selecting { cover } else {
                 switch match.phase {
                 case .lobby: lobby
                 case .intro: intro
+                case .wager: wager
                 case .ask, .locked, .reveal: question.id(match.round)
                 case .finish: results
                 }
@@ -51,9 +76,10 @@ struct BlitzView: View {
         .onDisappear { match.close(); UIApplication.shared.isIdleTimerDisabled = false }
         .onChange(of: scene) { _, value in if value == .active { match.resume() } }
         .onChange(of: leaving) { _, value in match.confirmingExit = value }
-        .onPlayPauseCommand { if !leaving && !changing { match.advance() } }
+        .onPlayPauseCommand { if !selecting && !leaving && !changing { match.advance() } }
         .onExitCommand {
-            if match.phase == .lobby || match.phase == .finish { exit() }
+            if selecting { exit() }
+            else if match.phase == .lobby || match.phase == .finish { match.reset(); selecting = true }
             else { leaving = true }
         }
         .alert("End this match?", isPresented: $leaving) {
@@ -66,15 +92,44 @@ struct BlitzView: View {
         }
     }
 
+    private var cover: some View {
+        HStack(spacing: 18) {
+            VStack(spacing: 29) {
+                BlitzLogo().frame(width: 910, height: 560).modifier(Deal(delay: 0, slam: true))
+                Text("1–12 PLAYERS OR TEAMS").tracking(5).font(BW.title(28)).foregroundColor(gold)
+                HStack(spacing: 28) {
+                    action("Party Show  •  12", active: true) { match.rex = false; selecting = false }
+                    action("Beat Rex  •  3") { match.rex = true; selecting = false }
+                }
+                Text("Four rounds of trivia   /   Three picture bluffs").font(BW.body(29,.semibold))
+            }
+            VStack {
+                Rex().frame(width: 670,height: 670).modifier(Deal(delay: 0.25))
+                Text("“Would I lie to you?”").font(BW.title(37)).foregroundColor(gold)
+            }
+        }.shadow(color:.black,radius:14,y:5)
+    }
+
+    private var wager: some View {
+        VStack(spacing: 28) {
+            Text("HIGH STAKES   •   \(match.round + 1) / 12").font(BW.title(35)).foregroundColor(BW.mint)
+            Text("PLACE YOUR BETS").font(BW.display(100)).foregroundColor(gold).modifier(Deal(delay:0,slam:true))
+            Text("Bet on your phone before the question appears. Skip for a safe bet of 0.")
+            Text("\(match.seconds)").font(BW.display(130)).monospacedDigit().contentTransition(.numericText())
+            Text("\(match.committed) / \(match.entries.count) locked in").font(BW.title(33))
+            roster
+        }.frame(width:1540).shadow(color:.black,radius:12,y:4)
+    }
+
     private var lobby: some View {
         HStack(spacing: 65) {
             VStack(spacing: 30) {
                 Text("✦   NEW YEAR’S EVE  2026   ✦").font(BW.title(27)).foregroundColor(BW.mint)
-                BlitzLogo().modifier(Deal(delay:0.1, slam:true))
+                BlitzLogo().frame(height:260).modifier(Deal(delay:0.1, slam:true))
                 VStack(spacing: 6) {
-                    Text("4 rounds  •  12 questions  •  Start with 500 points")
+                    Text(match.rex ? "Beat Rex  •  3 stories  •  1 true tip" : "Party Show  •  4 rounds  •  12 questions")
                     if !match.local {
-                        Text("Pick a wager, then lock in your answer.").font(BW.body(27,.semibold)).foregroundColor(gold)
+                        Text(match.rex ? "Start with 1,000. A missed turn costs 100." : "Start with 500. Everyone answers together.").font(BW.body(27,.semibold)).foregroundColor(gold)
                     }
                 }
                 HStack(spacing: 24) {
@@ -95,7 +150,7 @@ struct BlitzView: View {
                 if match.local {
                     Image(systemName: "pencil.and.list.clipboard").font(.system(size: 86)).foregroundColor(gold)
                     Text("Pencil & paper").font(BW.title(43))
-                    Text("Write down A, B, C or D. After the reveal, select each correct \(match.teams ? "team" : "player") to score.")
+                    Text("Write down the letter or number. After the reveal, select each correct \(match.teams ? "team" : "player") to score.")
                     if match.entries.count < 12 {
                         action(match.teams ? "Add team" : "Add player") { match.addSeat() }
                     }
@@ -114,7 +169,7 @@ struct BlitzView: View {
                         action(match.autoAdvance ? "Auto" : "Manual") { match.autoAdvance.toggle() }
                     }
                 }
-                action("Choose another game", exit)
+                action("Switch show") { selecting = true }
             }.padding(36).frame(width: 590).background(plum.opacity(0.89), in: RoundedRectangle(cornerRadius: 36))
                 .overlay(RoundedRectangle(cornerRadius: 36).stroke(gold.opacity(0.48), lineWidth: 2))
         }.padding(.bottom, 40)
@@ -126,15 +181,15 @@ struct BlitzView: View {
         let list = lobby || scoring || match.phase == .locked ? match.entries : match.ranked
         return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: lobby ? 4 : 6), spacing: 15) {
             ForEach(list) { p in
-                let hit = match.phase == .reveal && p.pick == match.correct
+                let hit = match.phase == .reveal && p.delta > 0
                 let label = HStack(spacing: 8) {
                     if hit { Image(systemName: "checkmark.circle.fill") }
                     if match.phase == .locked, let pick = p.pick {
-                        Text(["A","B","C","D"][pick]).foregroundColor(gold)
+                        Text(match.guess ? String(pick) : ["A","B","C","D"][pick]).foregroundColor(gold)
                     }
                     Text(p.name).lineLimit(1).minimumScaleFactor(0.48)
                     if !lobby {
-                        Text(match.phase == .locked ? "Bet \(p.bet)" : "\(p.score)").bold()
+                        Text(match.phase == .locked ? (match.guess ? "" : "Bet \(p.bet)") : "\(p.score)").bold()
                             .contentTransition(.numericText()).lineLimit(1)
                         if match.phase == .reveal && p.delta != 0 {
                             Text(p.delta > 0 ? "+\(p.delta)" : "\(p.delta)").font(BW.body(22,.heavy))
@@ -157,12 +212,12 @@ struct BlitzView: View {
 
     private var intro: some View {
         VStack(spacing: 30) {
-            Text("ROUND  0\(match.act + 1)   /   04").font(BW.title(34)).tracking(7).foregroundColor(BW.mint)
+            Text(match.rex ? "ONE TRUE TIP" : "ROUND  0\(match.act + 1)   /   04").font(BW.title(34)).tracking(7).foregroundColor(BW.mint)
             Text(match.title).font(BW.display(117)).lineLimit(1).minimumScaleFactor(0.62)
                 .foregroundStyle(LinearGradient(colors: [.white, gold, Color.orange], startPoint: .top, endPoint: .bottom))
                 .modifier(Deal(delay: 0, slam: true))
             Text(match.rule).font(BW.body(45,.bold)).frame(width: 1210).modifier(Deal(delay: 0.38))
-            Text("▶  \(match.points) POINTS PER HIT").font(BW.title(30)).foregroundColor(gold).modifier(Deal(delay: 0.65))
+            Text(match.rex && !match.local ? "100  •  200  •  300     /     FINAL BET UP TO 600" : "▶  \(match.points) POINTS PER HIT").font(BW.title(30)).foregroundColor(gold).modifier(Deal(delay: 0.65))
         }.frame(width: 1540).shadow(color: .black, radius: 10, y: 6)
     }
 
@@ -174,9 +229,9 @@ struct BlitzView: View {
             HStack {
                 Text(match.title).font(BW.title(33)).foregroundColor(gold)
                 Spacer()
-                Text("\(match.round + 1) / 12").font(BW.title(31))
+                Text("\(match.round + 1) / \(match.total)").font(BW.title(31))
                 Spacer()
-                Text("+\(match.points)").font(BW.display(36)).foregroundColor(BW.mint)
+                Text(match.solo ? "REX  \(match.rival)" : match.rex && !match.local ? "± BET" : "+\(match.points)").font(BW.display(36)).foregroundColor(BW.mint)
                 if match.act == 3 && !match.local {
                     Text("3× BET").font(BW.title(29)).foregroundColor(gold)
                 }
@@ -194,12 +249,20 @@ struct BlitzView: View {
                         .lineLimit(3).minimumScaleFactor(0.68).frame(width: 1500,height:174)
                         .id(reveal).modifier(Deal(delay:0.07))
                 }.shadow(color:.black,radius:9,y:4)
+                if match.guess {
+                    Text(reveal ? String(match.correct) : locked ? "GUESSES IN" : "HOW CLOSE CAN YOU GET?")
+                        .font(BW.display(reveal ? 112 : 62)).foregroundColor(gold)
+                        .frame(height:210).id(reveal).modifier(Deal(delay:0.16,slam:true))
+                } else if match.rex {
+                    pictures
+                } else {
                 HStack(spacing: 19) {
                     ForEach(match.choices.indices, id: \.self) { i in
                         option(i, reveal: reveal)
                             .modifier(Deal(delay: 0.12 + Double(i)*0.105))
                     }
                 }.frame(height: 256)
+                }
             }
             if asking {
                 GeometryReader { geo in
@@ -218,8 +281,14 @@ struct BlitzView: View {
                     Text(match.local ? "Write down your answer" : match.online ? "\(match.locked) / \(match.entries.count) locked in" : "Reconnecting…")
                     action("Reveal answer") { match.reveal() }
                 }
-                if !match.local {
-                    HStack(spacing:12) {
+                if match.rex {
+                    HStack {
+                        Rex().frame(width:145, height:145)
+                        Text("“I’d go with \(match.tip).”").font(BW.title(36)).foregroundColor(plum)
+                            .padding(20).background(gold,in:RoundedRectangle(cornerRadius:20))
+                    }
+                } else if !match.local {
+                    LazyVGrid(columns:Array(repeating:GridItem(.flexible()),count:6),spacing:9) {
                         ForEach(match.entries) { p in
                             HStack(spacing:6) {
                                 Image(systemName:p.pick == nil ? "circle" : "lock.fill")
@@ -235,7 +304,7 @@ struct BlitzView: View {
                 if match.local {
                     Text("Here comes the answer…").font(BW.title(35))
                 } else {
-                    Text("\(match.entries.reduce(0) { $0 + $1.bet }) POINTS AT RISK")
+                    Text(match.guess ? "NEAREST GUESS WINS" : "\(match.entries.reduce(0) { $0 + $1.bet }) POINTS AT RISK")
                         .font(BW.title(34)).foregroundColor(gold).modifier(Deal(delay:0.15))
                     roster
                 }
@@ -244,10 +313,36 @@ struct BlitzView: View {
                 HStack(spacing: 35) {
                     if match.local { Text("Select a name to score or undo.").font(BW.body(27)) }
                     else if match.autoAdvance { Text("Continuing in \(match.seconds)s").font(BW.body(29,.bold)) }
-                    action(match.round == 11 ? "Show winners" : match.round % 3 == 2 ? "Next round" : "Next question", active: true) { match.advance() }
+                    action(match.round + 1 == match.total ? "Show winners" : match.round % 3 == 2 ? "Next round" : "Next question", active: true) { match.advance() }
                 }
             }
         }.frame(width: 1560, height: 904,alignment: .top).shadow(color:.black.opacity(0.66),radius:6,y:3)
+    }
+
+    private var pictures: some View {
+        HStack(spacing: 42) {
+            ForEach(match.choices.indices, id: \.self) { i in
+                let col = match.card?.choices.firstIndex(of: match.choices[i]) ?? 0
+                let reveal = match.phase == .reveal
+                let hit = reveal && col == 0
+                ZStack(alignment: .bottom) {
+                    Image(uiImage: RewindArt.pictures[match.round * 3 + col])
+                        .resizable().scaledToFill().frame(width:340,height:292).clipped()
+                    LinearGradient(colors:[.clear,.black.opacity(0.95)],startPoint:.center,endPoint:.bottom)
+                    Text(match.choices[i]).font(BW.body(38,.heavy)).lineLimit(1).minimumScaleFactor(0.7).padding(17)
+                }.frame(width:340,height:292).clipShape(RoundedRectangle(cornerRadius:26))
+                .overlay(alignment:.topLeading) {
+                    Text(hit ? "✓" : ["A","B","C"][i]).font(BW.title(35)).frame(width:62,height:62)
+                        .background(plum,in:Circle()).padding(11)
+                }
+                .overlay(RoundedRectangle(cornerRadius:26).stroke(hit ? BW.mint : gold,lineWidth:5))
+                .shadow(color:hit ? BW.mint : .black,radius:15,y:6)
+                .rotationEffect(.degrees(reveal ? 0 : Double(i-1)*3))
+                .opacity(reveal && !hit ? 0.36 : 1).scaleEffect(hit ? 1.07 : 1)
+                .animation(reduced ? nil : .spring, value:reveal)
+                .modifier(Deal(delay:0.15*Double(i)))
+            }
+        }.frame(height:310)
     }
 
     private func option(_ i: Int, reveal: Bool) -> some View {
@@ -279,15 +374,22 @@ struct BlitzView: View {
     private var results: some View {
         VStack(spacing: 30) {
             Text("✦   HAPPY 2027   ✦").modifier(Deal(delay: 0.1)).font(BW.title(40)).foregroundColor(BW.mint)
-            Text(match.winners).modifier(Deal(delay:0.5, slam:true)).font(BW.display(85)).lineLimit(1).minimumScaleFactor(0.4).foregroundColor(gold)
+            Text(match.solo ? match.verdict : match.winners).modifier(Deal(delay:0.5, slam:true)).font(BW.display(85)).lineLimit(1).minimumScaleFactor(0.4).foregroundColor(gold)
                 .shadow(color: .black, radius: 8, y: 6)
             HStack(alignment:.bottom, spacing: 18) {
                 if match.entries.count > 1 { podiumPlace(1) }
                 podiumPlace(0)
+                if match.solo {
+                    VStack {
+                        Rex(face: match.rival > 1000 ? 2 : 1).frame(height:245)
+                        Text("REX  •  \(match.rival)").font(BW.title(37)).foregroundColor(gold)
+                    }
+                }
                 if match.entries.count > 2 { podiumPlace(2) }
             }.frame(height: 380, alignment: .bottom)
             roster
             HStack(spacing: 30) {
+                action("Switch show") { match.reset(); selecting = true }
                 action("Play again") { match.start() }
                 action("Change players") { match.reset() }
                 action("Choose game", exit)
