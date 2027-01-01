@@ -8,7 +8,8 @@ export function selectedStake() { return stake; }
 export function liveScreen({state,me,esc,score,pending}) {
   const {turn,phase,round,players,deck,mode,rule,base,maxBet,factor} = state;
   if (turnKey !== turn) { stake = state.rex ? 100 : 0; turnKey = turn; vote = null; }
-  const banner = state.rex ? '<h2>Beat Rex • '+(round+1)+'/3</h2>' : '<div class="kicker">ROUND '+(Math.floor(round/3)+1)+' OF 4</div><h2>'+esc(mode)+'</h2>';
+  const heading = state.total === 0 ? 'ENDLESS' : 'ROUND '+((state.stage ?? Math.floor(round/3))+1)+' OF 4';
+  const banner = state.rex ? '<h2>Beat Rex • '+(round+1)+'/3</h2>' : '<div class="kicker">'+heading+'</div><h2>'+esc(mode)+'</h2>';
   if (phase === 'intro') return '<section class="stack">'+banner+'<p>'+esc(rule)+'</p>'+score+'</section>';
   if (phase === 'wager') {
     const clue = deck?.[round];
@@ -53,7 +54,7 @@ export function liveScreen({state,me,esc,score,pending}) {
   }).join('');
   const feedback = open ? (locked?'Locked in':pending?'Sending…':'Tap an answer to lock in') :
     (me.delta>0?(state.soloHit?'Only hit! Double points +':'Correct! +')+me.delta:me.delta<0?'Lost '+(-me.delta):locked?'Miss · No points lost':'Time’s up');
-  return '<section class="play"><header class="bar"><div class="brand">'+esc(mode)+'</div><b>'+(round+1)+'/'+(state.total||12)+'</b>'+
+  return '<section class="play"><header class="bar"><div class="brand">'+esc(mode)+'</div><b>'+(round+1)+'/'+(state.total===0?'∞':state.total||12)+'</b>'+
     (open?'<div class="clock" id="seconds"></div>':'')+'</header>'+
     (open?'<div class="track"><i></i></div>':'')+
     '<h2>'+esc(open?card.q:card.fact)+'</h2>'+(state.rex && open?'<p class="payout">Rex says “'+esc(state.tip)+'”</p>':'')+bet+'<div class="choices">'+choices+'</div>'+

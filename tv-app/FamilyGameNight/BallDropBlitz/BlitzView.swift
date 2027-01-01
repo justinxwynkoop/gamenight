@@ -73,6 +73,9 @@ struct BlitzView: View {
         }
         .alert("End this match?", isPresented: $leaving) {
             Button("Keep playing", role: .cancel) {}
+            if match.length.endless {
+                Button("Start finale after this question") { match.queueFinale() }
+            }
             Button("Return to lobby", role: .destructive) { match.reset() }
         }
         .alert("Switch controls and clear the roster?", isPresented: $changing) {
@@ -83,7 +86,7 @@ struct BlitzView: View {
 
     private var wager: some View {
         VStack(spacing: 28) {
-            Text("HIGH STAKES   •   \(match.round + 1) / 12").font(BW.title(35)).foregroundColor(BW.mint)
+            Text("HIGH STAKES   •   \(match.progress)").font(BW.title(35)).foregroundColor(BW.mint)
             Text("PLACE YOUR BETS").font(BW.display(100)).foregroundColor(gold).modifier(Deal(delay:0,slam:true))
             Text("\(match.card?.category.uppercased() ?? "")   •   \(match.card?.format ?? "")")
                 .font(BW.title(38)).foregroundColor(BW.mint).modifier(Deal(delay:0.25))
@@ -98,9 +101,17 @@ struct BlitzView: View {
         HStack(spacing: 65) {
             VStack(spacing: 30) {
                 Text("✦   NEW YEAR’S EVE  2026   ✦").font(BW.title(27)).foregroundColor(BW.mint)
-                BlitzLogo().frame(height:260).modifier(Deal(delay:0.1, slam:true))
+                BlitzLogo().frame(height:205).modifier(Deal(delay:0.1, slam:true))
                 VStack(spacing: 6) {
-                    Text("Party Show  •  12 questions  •  4 rounds")
+                    Text(match.length.endless ? "Endless  •  Back to start the finale" : "Party Show  •  \(match.total) questions")
+                    HStack(spacing: 16) {
+                        ForEach(RewindLength.options, id: \.self) { count in
+                            let selected = match.length.selected == count
+                            action((count == 0 ? "Endless" : String(count)) + (selected ? " ✓" : ""), active: selected) {
+                                match.selectLength(count)
+                            }
+                        }
+                    }.padding(.vertical, 10)
                     Text("\(match.played) / \(match.cards.count) played on this TV" + (match.local ? "" : "   •   2+ phones unlock crowd votes"))
                         .font(BW.body(25,.semibold)).foregroundColor(gold).lineLimit(1).minimumScaleFactor(0.75)
                 }
@@ -196,7 +207,7 @@ struct BlitzView: View {
 
     private var intro: some View {
         VStack(spacing: 30) {
-            Text("ROUND  0\(match.act + 1)   /   04").font(BW.title(34)).tracking(7).foregroundColor(BW.mint)
+            Text(match.length.endless ? "ENDLESS" : "ROUND  0\(match.act + 1)   /   04").font(BW.title(34)).tracking(7).foregroundColor(BW.mint)
             Text(match.title).font(BW.display(117)).lineLimit(1).minimumScaleFactor(0.62)
                 .foregroundStyle(LinearGradient(colors: [.white, gold, Color.orange], startPoint: .top, endPoint: .bottom))
                 .modifier(Deal(delay: 0, slam: true))
@@ -213,7 +224,7 @@ struct BlitzView: View {
             HStack {
                 Text(match.title).font(BW.title(33)).foregroundColor(gold)
                 Spacer()
-                Text(match.polling ? "BONUS VOTE" : "\(match.round + 1) / \(match.total)").font(BW.title(31))
+                Text(match.polling ? "BONUS VOTE" : match.progress).font(BW.title(31))
                 Spacer()
                 Text(match.polling ? "500 PTS" : "+\(match.points)").font(BW.display(36)).foregroundColor(BW.mint)
                 if match.act == 3 && !match.local {
@@ -280,7 +291,7 @@ struct BlitzView: View {
                 HStack(spacing: 35) {
                     if match.local { Text("Select a name to score or undo.").font(BW.body(27)) }
                     else if match.autoAdvance { Text("Continuing in \(match.seconds)s").font(BW.body(29,.bold)) }
-                    action(match.round + 1 == match.total ? "Show winners" : match.round % 3 == 2 ? (match.groupShow && !match.polling ? "Read the Room" : "Next round") : "Next question", active: true) { match.advance() }
+                    action(match.nextLabel, active: true) { match.advance() }
                 }
             }
         }.frame(width: 1560, height: 904,alignment: .top).shadow(color:.black.opacity(0.66),radius:6,y:3)
