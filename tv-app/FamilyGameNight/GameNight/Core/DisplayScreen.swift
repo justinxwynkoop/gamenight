@@ -24,6 +24,7 @@ enum DisplayScreen: Equatable {
     case cardGolf
     case overUnder
     case noBrainer
+    case wordParty
     case unsupported(id: String)
 
     static func screen(for state: ServerState) -> DisplayScreen {
@@ -58,6 +59,8 @@ enum DisplayScreen: Equatable {
             return overUnderScreen(for: game, inProgress: state.room.inProgress)   // GameNight/Core/OverUnderState.swift
         case .noBrainer(let game):
             return noBrainerScreen(for: game, inProgress: state.room.inProgress)   // GameNight/Core/NoBrainerState.swift
+        case .wordParty(let game):
+            return state.room.inProgress && game.phase != "lobby" ? .wordParty : .lobby
         case .jeopardy(let game):
             switch game.phase {
             case .lobby: return .lobby

@@ -215,6 +215,12 @@ struct JeopardyDisplayView: View {
             OverUnderContent(state: state, receivedAt: client.stateReceivedAt)   // OverUnder/OverUnderScreens.swift
         case .noBrainer:
             NoBrainerContent(state: state)   // NoBrainer/NoBrainerScreens.swift
+        case .wordParty:
+            if let game = state.wordParty {
+                WordPartyScreen(game: game, units: state.room.units.filter { unit in
+                    game.players.contains { $0.id == unit.id }
+                }, receivedAt: client.stateReceivedAt)
+            }
         case .unsupported(let id):
             UnsupportedGameScreen(id: id)
         case .board, .clue, .dailyDouble, .roundEnd, .finalRound, .winner:

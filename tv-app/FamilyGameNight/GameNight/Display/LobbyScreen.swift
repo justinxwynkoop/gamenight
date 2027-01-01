@@ -8,6 +8,9 @@ struct LobbyScreen: View {
     private var title: String { state.lobbyTitle }
 
     private var prompt: String {
+        if let game = state.wordParty {
+            return game.ready ? "Start the game from any phone." : "Waiting for at least \(game.minPlayers) connected players."
+        }
         if case .noGame = state.game { return "Waiting for the host to pick a game." }
         return state.room.isTeamMode
             ? "Pick a team and get ready to play."

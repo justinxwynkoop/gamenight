@@ -57,6 +57,8 @@ struct ServerState: Decodable, Equatable {
             game = .overUnder(try container.decode(OverUnderState.self, forKey: .game))
         case "nobrainer":
             game = .noBrainer(try container.decode(NoBrainerState.self, forKey: .game))
+        case "wordlink", "oddonein":
+            game = .wordParty(try container.decode(WordPartyState.self, forKey: .game))
         default:
             game = .unsupported(id: header.game)
         }
@@ -98,6 +100,11 @@ struct ServerState: Decodable, Equatable {
         return nil
     }
 
+    var wordParty: WordPartyState? {
+        if case .wordParty(let state) = game { return state }
+        return nil
+    }
+
     /// Whether the active game has left its lobby (the game menu then offers End game). Feud and Singo end from their own screens.
     var gameHasStarted: Bool {
         switch game {
@@ -114,6 +121,7 @@ struct ServerState: Decodable, Equatable {
         case .cardGolf(let state): return state.phase != "lobby"
         case .overUnder(let state): return state.phase != "lobby"
         case .noBrainer(let state): return state.phase != "lobby"
+        case .wordParty(let state): return state.phase != "lobby"
         default: return false
         }
     }
@@ -183,6 +191,7 @@ struct ServerState: Decodable, Equatable {
         case .cardGolf(let state): return state.lobbyTitle
         case .overUnder(let state): return state.lobbyTitle
         case .noBrainer(let state): return state.lobbyTitle
+        case .wordParty(let state): return state.lobbyTitle
         default: return "Game Night"
         }
     }
@@ -219,6 +228,7 @@ enum ActiveGame: Equatable {
     case cardGolf(CardGolfState)
     case overUnder(OverUnderState)
     case noBrainer(NoBrainerState)
+    case wordParty(WordPartyState)
     /// A game the server runs that this app has no screens for yet.
     case unsupported(id: String)
 }
