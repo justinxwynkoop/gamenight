@@ -29,24 +29,35 @@ function clock(){
 }
 function draw(){
   const { phase, teams, round, players, deck, turn } = state;
+  const picking = teams && state.teamNames?.length;
+  if (picking && phase === 'lobby' && me) {
+    const buttons = state.teamNames.map((team,i)=>{
+      const members=players.filter(p=>p.team===team).map(p=>esc(p.name));
+      return '<button class="choice '+(me.team===team?'selected':'')+'" style="min-width:0;overflow-wrap:anywhere" data-team="'+i+'" aria-pressed="'+(me.team===team)+'"><span>'+esc(team)+(me.team===team?' ✓':'')+'<small style="display:block;white-space:normal;overflow-wrap:anywhere;font-size:.68em">'+(members.join(', ')||'Join first')+'</small></span></button>';
+    }).join('');
+    main.innerHTML='<section class="stack"><h2>'+esc(me.name)+(me.team?' · '+esc(me.team):', pick a team')+'</h2><div class="choices">'+buttons+'</div><p>Switch until the game starts. Everyone answers. Team scores are averages.</p>'+change+'</section>';
+    return;
+  }
   if (phase === 'lobby' || !me) {
-    const prompt = teams ? 'Team name' : 'Your name';
+    const prompt = teams && !picking ? 'Team name' : 'Your name';
     const content = me ? `<h2>${esc(me.name)}, you’re in!</h2><p>Watch the TV for the first question.</p>` :
       phase === 'lobby' ? form(prompt,18) : '<h3>Match in progress</h3><p>Join when the lobby reopens.</p>';
     main.innerHTML = `<section class="stack">${logo}<h3>${teams?'Teams':'Individuals'} · ${code}</h3>${content}
-      <p>One phone per ${teams?'team':'player'}.</p>${change}</section>`;
+      <p>One phone per ${teams&&!picking?'team':'player'}.</p>${change}</section>`;
     return;
   }
-  const place = players.filter(p=>p.score>me.score).length+1;
-  const rank = (players.some(p=>p.id!==id && p.score===me.score)?'Tied for ':'')+'#'+place;
-  const score = `<p><strong class="rank">${rank}</strong>${esc(me.name)} · ${me.score} points</p>`;
+  const board = picking ? state.standings : players;
+  const team = picking && board.find(t=>t.name===me.team);
+  const place = board.filter(p=>p.score>(team||me).score).length+1;
+  const rank = (board.filter(p=>p.score===(team||me).score).length>1?'Tied for ':'')+'#'+place;
+  const score = `<p><strong class="rank">${rank}</strong>${team?esc(team.name)+' · '+team.score+' avg<br>':''}${esc(me.name)} · ${me.score} points</p>`;
   if (phase === 'finish') {
     if(state.rex && players.length===1){
       const result=me.score>1000?'You beat Rex!':me.score===1000?'Tie!':'Rex wins';
       main.innerHTML='<section class="stack"><h1>'+result+'</h1><p>You '+me.score+' • Rex '+(2000-me.score)+'</p>'+change+'</section>';
       return;
     }
-    const list = [...players].sort((a,b)=>b.score-a.score);
+    const list = [...board].sort((a,b)=>b.score-a.score);
     const winners = list.filter(p=>p.score===list[0].score).map(p=>esc(p.name));
     main.innerHTML = `<section class="stack"><div class="kicker">✦ HAPPY 2027 ✦</div>
       <h1 class="finish">${winners.join(' & ')}</h1><h3>First place · ${list[0].score} points</h3>${score}${change}</section>`;
@@ -89,10 +100,12 @@ function message(channel,event,v){
   state=v;
   me=v.players.find(p=>p.id===id);
   deadline=received+v.until-v.now;
-  if(me && (pending?.join || me.pick!==null || (v.phase==='wager' ? me.committed : v.phase!=='ask')))pending=null;
-  if(pending && !pending.join && pending.turn!==v.turn)pending=null;
+  if(pending?.team){
+    if(!me || !v.teams || v.phase!=='lobby' || me.team===pending.team)pending=null;
+  } else if(me && (pending?.join || me.pick!==null || (v.phase==='wager' ? me.committed : v.phase!=='ask')))pending=null;
+  if(pending && !pending.team && !pending.join && pending.turn!==v.turn)pending=null;
   // Other players locking in must not replace buttons under a finger or interrupt name entry.
-  const signature=JSON.stringify([v.turn,v.phase,v.teams,me,v.phase==='reveal'||v.phase==='finish'?v.players:null]);
+  const signature=JSON.stringify([v.turn,v.phase,v.teams,me,v.phase==='reveal'||v.phase==='finish'||(v.phase==='lobby'&&me&&v.teamNames?.length)?v.players:null]);
   if(signature===last)return;
   last=signature;
   draw();
@@ -113,6 +126,11 @@ main.addEventListener('submit',e=>{
 });
 main.addEventListener('click',e=>{
   const b=e.target.closest('button');
+  if(b && me && state.phase==='lobby' && b.hasAttribute('data-team')){
+    const team=state.teamNames[Number(b.dataset.team)];
+    if(team){pending={id,team};send()}
+    return;
+  }
   if(b && me && !pending && state.phase==='wager' && !me.committed && b.hasAttribute('data-risk')){
     pending={id,turn:state.turn,bet:Number(b.dataset.risk)};
     send();draw();return;
