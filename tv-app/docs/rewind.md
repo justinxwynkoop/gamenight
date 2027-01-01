@@ -2,7 +2,7 @@
 
 Party Show opens directly. Scan the TV code with one phone per player or team, up to 12. The TV runs the clock, validates input and computes scores. TV-only paper mode uses manual awards without wagers or polls.
 
-Each show mixes 12 questions across four rounds. Each round favors a featured North American pop culture story from 2026 while unseen stories remain. The TV remembers displayed questions and room votes independently in UserDefaults. Leaving during an intro or wager keeps the prompt available. Once a pool runs out it starts over, avoiding recent prompts at the boundary. Clearing app data clears history.
+Select 12, 24, 36 (default), 60 or Endless in the lobby. Fixed games split the opening questions evenly across three rounds and save three for High Stakes. In Endless, press Back and choose Start finale to finish the current prompt and play three final questions. Scores carry through the show. Each round favors a featured North American pop culture story from 2026 while unseen stories remain. The TV remembers displayed questions and room votes independently in UserDefaults. Leaving during an intro or wager keeps the prompt available. Once a pool runs out it starts over, avoiding recent prompts at the boundary. Clearing app data clears history.
 
 - Start with 500. The first three rounds pay 100, 150 and 200 per hit. With two or more submitted answers, a lone winner doubles that award on phones.
 - Picture picks, missing titles, timelines and other choices shuffle. True or Bluff keeps True on the left. Two-choice questions have a shorter clock on phones.
