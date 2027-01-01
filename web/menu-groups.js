@@ -20,8 +20,8 @@ export const ZONES = {
   },
   party: {
     title: 'Party', accent: '#ff3fd0',
-    games: ['spynight', 'clue', 'guysvsgals', 'overunder'],
-    blurb: 'The group against each other: secret spies, the Clue mystery, Guys against Gals and More or Less.',
+    games: ['spynight', 'clue', 'guysvsgals', 'overunder', 'wordlink', 'oddonein'],
+    blurb: 'Word games, hidden roles and group challenges.',
   },
   cards: {
     title: 'Cards', accent: '#ff5a3c',

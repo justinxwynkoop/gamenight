@@ -78,6 +78,16 @@ const CARDS = {
     tags: [['👥', '1–12 players'], ['🧠', 'Lose points for misses']],
     blurb: 'Trivia about things you ought to know, scored backwards: a miss costs brain cells, and the easier the question, the more it costs.',
   },
+  wordlink: {
+    title: 'Word Link', art: '/menu/wordlink.webp', accent: '#70f2cd',
+    tags: [['👥', '2–8 players'], ['💬', 'Match your word']],
+    blurb: 'Two players find one word that connects both prompts. Can you think of the same one?',
+  },
+  oddonein: {
+    title: 'Odd One In', art: '/menu/oddonein.webp', accent: '#ffac82',
+    tags: [['👥', '3–8 players'], ['🕵️', 'Secret roles']],
+    blurb: 'Give clues about the secret word, then vote for the player bluffing their way through.',
+  },
   guysvsgals: {
     title: 'Guys vs Gals', art: '/menu/guysvsgals.webp', accent: '#ff4fa3',
     tags: [['⚔️', 'Guys against Gals'], ['🏆', 'Tug of war or pawn race']],
