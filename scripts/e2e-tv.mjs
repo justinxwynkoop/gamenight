@@ -194,7 +194,12 @@ async function checkFeud() {
   const tv2 = await ctx2.newPage(); watch(tv2, 'tv2');
   await tv2.goto(`${base}/tv`);
   // Every game is on one rail, in zones: Trivia, Party, Cards and 2 Player (Singo Night has no website page).
-  await until(async () => (await tv2.locator('.gamepick button').count()) === 14, 'all fourteen games on the rail of a fresh TV');
+  await until(async () => (await tv2.locator('.gamepick button').count()) === 16, 'all sixteen games on the rail of a fresh TV');
+  for (const title of ['Word Link', 'Odd One In']) {
+    if (await tv2.locator(`.gamecard[aria-label="${title}"][data-zone="party"]`).count() !== 1) {
+      fail(`${title} is missing from the Party zone`);
+    }
+  }
   await until(async () => (await tv2.locator('.mn-join .roomcode').count()) > 0, 'the room code on the main menu');
   const lit = async () => (await tv2.locator('.mn-tab.on b').textContent()).trim();
   const cur = async () => (await tv2.locator('.mn-tab.cur b').count()) ? (await tv2.locator('.mn-tab.cur b').textContent()).trim() : null;
