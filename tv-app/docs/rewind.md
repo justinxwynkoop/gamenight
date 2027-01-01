@@ -1,6 +1,6 @@
 # 2026 Rewind
 
-Party Show opens directly. Scan the TV code with one phone per player or team, up to 12. The TV runs the clock, validates input and computes scores. TV-only paper mode uses manual awards without wagers or polls.
+Party Show opens directly. Scan the TV code with one phone per player, up to 12. In Teams, choose or switch colors on each phone before starting. At least two colors must be represented and everyone needs a team. Each player answers, votes and bets individually. The team leaderboard uses each group’s average score rounded to the nearest point. The TV runs the clock, validates input and computes scores. TV-only paper mode uses manual awards without wagers or polls.
 
 Select 12, 24, 36 (default), 60 or Endless in the lobby. Fixed games split the opening questions evenly across three rounds and save three for High Stakes. In Endless, press Back and choose Start finale to finish the current prompt and play three final questions. Scores carry through the show. Each round favors a featured North American pop culture story from 2026 while unseen stories remain. The TV remembers displayed questions and room votes independently in UserDefaults. Leaving during an intro or wager keeps the prompt available. Once a pool runs out it starts over, avoiding recent prompts at the boundary. Clearing app data clears history.
 

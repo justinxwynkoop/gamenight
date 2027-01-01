@@ -116,17 +116,22 @@ struct BlitzView: View {
                         .font(BW.body(25,.semibold)).foregroundColor(gold).lineLimit(1).minimumScaleFactor(0.75)
                 }
                 HStack(spacing: 24) {
-                    action(match.teams ? "Teams  ✓" : "Individuals  ✓", active: true) { match.toggleTeams() }
+                    action("Solo", active: !match.teams) { if match.teams { match.toggleTeams() } }
+                    action("Teams", active: match.teams) { if !match.teams { match.toggleTeams() } }
                     action("\(match.duration) seconds") { match.duration = match.duration == 20 ? 40 : 20 }
                     action(match.local ? "Use phones" : "TV only") {
                         if match.entries.isEmpty { match.setLocal(!match.local) } else { changing = true }
                     }
                 }
                 if match.entries.isEmpty {
-                    Text("Waiting for \(match.teams ? "teams" : "players")…").foregroundColor(BW.mint)
+                    Text(match.pickTeams ? "Join on your own phone and pick a team" : "Waiting for players…").foregroundColor(BW.mint)
                 } else {
                     roster
-                    action("Start game  ·  ▶︎Ⅱ", active: true) { match.start() }
+                    if match.ready {
+                        action("Start game  ·  ▶︎Ⅱ", active: true) { match.start() }
+                    } else {
+                        Text("Pick teams on your phones • At least two teams").foregroundColor(gold)
+                    }
                 }
             }.frame(width: 1030).shadow(color: .black, radius: 7, y: 3)
             VStack(spacing: 18) {
@@ -166,7 +171,7 @@ struct BlitzView: View {
             ForEach(list) { p in
                 let hit = match.phase == .reveal && p.delta > 0
                 let label = VStack(spacing: 0) {
-                    Text(p.name).font(BW.body(lobby ? 27 : 25,.bold))
+                    Text(match.pickTeams && lobby ? p.name + " · " + (p.team ?? "?") : p.name).font(BW.body(lobby ? 27 : 25,.bold))
                         .lineLimit(1).minimumScaleFactor(0.5)
                     if !lobby {
                         if match.phase == .locked {
@@ -268,7 +273,7 @@ struct BlitzView: View {
                         ForEach(match.entries) { p in
                             HStack(spacing:6) {
                                 Image(systemName:p.pick == nil ? "circle" : "lock.fill")
-                                Text(p.name).lineLimit(1).minimumScaleFactor(0.5)
+                                Text(match.pickTeams ? p.name + " · " + (p.team ?? "") : p.name).lineLimit(1).minimumScaleFactor(0.5)
                             }.font(BW.body(26,.bold)).padding(12)
                                 .foregroundColor(p.pick == nil ? .white : BW.ink)
                                 .background(p.pick == nil ? plum : BW.mint, in: Capsule())
@@ -409,9 +414,9 @@ struct BlitzView: View {
             Text(match.winners).modifier(Deal(delay:0.5, slam:true)).font(BW.display(85)).lineLimit(1).minimumScaleFactor(0.4).foregroundColor(gold)
                 .shadow(color: .black, radius: 8, y: 6)
             HStack(alignment:.bottom, spacing: 18) {
-                if match.entries.count > 1 { podiumPlace(1) }
+                if match.ranked.count > 1 { podiumPlace(1) }
                 podiumPlace(0)
-                if match.entries.count > 2 { podiumPlace(2) }
+                if match.ranked.count > 2 { podiumPlace(2) }
             }.frame(height: 380, alignment: .bottom)
             roster
             HStack(spacing: 30) {

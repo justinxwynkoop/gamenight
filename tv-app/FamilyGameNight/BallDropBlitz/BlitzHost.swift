@@ -29,6 +29,7 @@ final class BlitzHost: ObservableObject {
     struct Entry: Identifiable {
         let id: String
         var name: String
+        var team: String?
         var prediction: Int?
         var committed = false
         var score = 500
@@ -39,6 +40,7 @@ final class BlitzHost: ObservableObject {
     struct Message: Decodable {
         let id: String
         var name: String?
+        var team: String?
         var prediction: Int?
         var join: Bool?
         var turn: String?
@@ -110,10 +112,30 @@ final class BlitzHost: ObservableObject {
     var correct: Int { polling ? -1 : card?.number ?? choices.firstIndex(of: card?.choices.first ?? "") ?? -1 }
     var points: Int { [100,150,200,300][act] }
     var locked: Int { entries.filter { $0.pick != nil }.count }
-    var ranked: [Entry] { entries.sorted { $0.score > $1.score } }
+    let teamNames = ["Red", "Blue", "Gold", "Green", "Purple", "Orange"]
+    var pickTeams: Bool { teams && !local }
+    var ready: Bool {
+        !entries.isEmpty && (!pickTeams || (entries.allSatisfy { $0.team != nil } && ranked.count >= 2))
+    }
+    var ranked: [Entry] {
+        if !pickTeams { return entries.sorted { $0.score > $1.score } }
+        var standings: [Entry] = []
+        for name in teamNames {
+            let members = entries.filter { $0.team == name }
+            guard !members.isEmpty else { continue }
+            let now = members.reduce(0) { $0 + $1.score }
+            let before = now - members.reduce(0) { $0 + $1.delta }
+            func average(_ sum: Int) -> Int { (sum + members.count / 2) / members.count }
+            var row = Entry(id: name, name: name)
+            row.score = average(now)
+            row.delta = row.score - average(before)
+            standings.append(row)
+        }
+        return standings.sorted { $0.score > $1.score }
+    }
     var winners: String {
         let best = ranked.first?.score ?? 0
-        let leaders = entries.filter { $0.score == best }
+        let leaders = ranked.filter { $0.score == best }
         if leaders.count > 3 { return "\(leaders.count)-way tie!" }
         return leaders.map(\.name).joined(separator: " & ")
     }
@@ -198,6 +220,12 @@ final class BlitzHost: ObservableObject {
 
     func receive(_ m: Message) {
         guard !local, UUID(uuidString: m.id) != nil else { return }
+        if phase == .lobby, pickTeams, let team = m.team, teamNames.contains(team),
+           let i = entries.firstIndex(where: { $0.id == m.id }) {
+            entries[i].team = team
+            publish()
+            return
+        }
         if phase == .lobby, m.join == true, let raw = m.name {
             guard !entries.contains(where: { $0.id == m.id }) else { publish(); return }
             let name = String(raw.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ").prefix(18))
@@ -239,7 +267,7 @@ final class BlitzHost: ObservableObject {
     }
 
     func start() {
-        guard !entries.isEmpty, !cards.isEmpty, phase == .lobby || phase == .finish else { return }
+        guard ready, !cards.isEmpty, phase == .lobby || phase == .finish else { return }
         usedLines.removeAll()
         poll = nil
         length.endingAt = nil
@@ -257,6 +285,7 @@ final class BlitzHost: ObservableObject {
         if length.endless { return "Play as long as you like. Press Back and choose Start finale for three final questions." }
         if local { return "Write down a letter or a number. Closest guess wins on number questions." }
         if act == 3 { return "Bet before each question. Win triple your bet plus 300 or lose your bet." }
+        if pickTeams && act == 0 { return "Everyone answers on their phone. Your team score is the average of your individual scores." }
         if !groupShow { return "Tap your answer. For numbers, get within 10% or one year." }
         return ["Only one correct answer in the room? That player gets double points.",
                 "Closest number wins. Watch for two choices. That means a shorter clock!",
@@ -442,7 +471,7 @@ final class BlitzHost: ObservableObject {
                 phase = .finish
                 sound.loop("prize", 0.43)
                 sound.cue("cheer")
-                let tied = entries.filter { $0.score == ranked.first?.score }.count > 1
+                let tied = ranked.filter { $0.score == ranked.first?.score }.count > 1
                 sound.say(tied ? "mc__tie" : teams ? "mc__champ" : "mc__nye")
                 publish()
             }
@@ -496,7 +525,7 @@ final class BlitzHost: ObservableObject {
         let hidden = phase == .wager || phase == .ask || (polling && phase == .locked)
         let players: [[String: Any]] = entries.map { p in
             let pick = hidden ? p.pick.map { _ in -1 } : p.pick
-            return ["id": p.id, "name": p.name, "score": p.score, "pick": (pick as Any?) ?? NSNull(),
+            return ["team": p.team ?? "", "id": p.id, "name": p.name, "score": p.score, "pick": (pick as Any?) ?? NSNull(),
                     "prediction": hidden ? -1 : (p.prediction ?? -1), "committed": p.committed, "bet": hidden ? 0 : p.bet, "delta": p.delta]
         }
         var visible: [String: Any] = [:]
@@ -508,7 +537,8 @@ final class BlitzHost: ObservableObject {
             if phase == .reveal || phase == .finish { item["correct"] = correct; item["fact"] = card.fact }
             visible[String(round)] = item
         }
-        send("view", ["poll": polling, "votesA": hidden ? 0 : votesA, "mode": title, "soloHit": phase == .reveal && soloHit, "guess": guess, "total": total, "stage": act, "rule": rule, "maxBet": maxBet, "base": points, "factor": multiplier, "room": room, "teams": teams, "phase": phase.rawValue, "round": round,
+        let standings: [[String: Any]] = pickTeams ? ranked.map { ["name": $0.name, "score": $0.score] } : []
+        send("view", ["teamNames": pickTeams ? teamNames : [], "standings": standings, "poll": polling, "votesA": hidden ? 0 : votesA, "mode": title, "soloHit": phase == .reveal && soloHit, "guess": guess, "total": total, "stage": act, "rule": rule, "maxBet": maxBet, "base": points, "factor": multiplier, "room": room, "teams": teams, "phase": phase.rawValue, "round": round,
                       "turn": turn, "players": players, "deck": visible, "duration": phase == .wager ? 10 : timeLimit,
                       "until": until.timeIntervalSince1970 * 1000, "now": Date().timeIntervalSince1970 * 1000])
     }
